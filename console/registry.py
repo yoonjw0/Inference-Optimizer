@@ -1,0 +1,168 @@
+"""Persistent inventory, bounded telemetry and model-level gateway policy."""
+
+import json
+import os
+from pathlib import Path
+import sqlite3
+from time import time
+from uuid import uuid4
+from contextlib import contextmanager
+
+
+class Registry:
+    def __init__(self, directory=None):
+        root = Path(directory or os.getenv("PIT_DATA", "runs/console"))
+        root.mkdir(parents=True, exist_ok=True)
+        self.path = root / "pit.db"
+        with self.connection() as db:
+            db.executescript("""
+            pragma journal_mode=WAL;
+            create table if not exists targets (id text primary key, config text not null);
+            create table if not exists samples (id integer primary key, target text not null references targets on delete cascade, data text not null);
+            create index if not exists sample_target on samples(target,id desc);
+            create table if not exists policies (target text references targets on delete cascade, model text, cap integer, primary key(target,model));
+            create table if not exists traffic (target text references targets on delete cascade, model text, requests integer, errors integer, tokens integer, last_ms real, primary key(target,model));
+            create table if not exists changes (id integer primary key, target text references targets on delete cascade, model text, at real, cap integer);
+            """)
+
+    @contextmanager
+    def connection(self):
+        db = sqlite3.connect(self.path, timeout=8)
+        db.execute("pragma foreign_keys=on")
+        try:
+            with db:
+                yield db
+        finally:
+            db.close()
+
+    def register(self, config, key=None):
+        key = key or uuid4().hex[:16]
+        with self.connection() as db:
+            db.execute(
+                "insert or ignore into targets values (?,?)", (key, json.dumps(config))
+            )
+        return key
+
+    def targets(self):
+        with self.connection() as db:
+            return [
+                dict(json.loads(c), id=k)
+                for k, c in db.execute("select id,config from targets order by rowid")
+            ]
+
+    def inventory(self):
+        with self.connection() as db:
+            rows = db.execute("""select t.id,t.config,(select data from samples where target=t.id
+                order by id desc limit 1) from targets t order by t.rowid""")
+            return [
+                dict(
+                    target=dict(json.loads(config), id=key),
+                    latest=json.loads(data) if data else {},
+                )
+                for key, config, data in rows
+            ]
+
+    def current(self, key):
+        with self.connection() as db:
+            row = db.execute(
+                "select data from samples where target=? order by id desc limit 1",
+                (key,),
+            ).fetchone()
+            policies = dict(
+                db.execute("select model,cap from policies where target=?", (key,))
+            )
+        return dict(
+            target=self.target(key),
+            latest=json.loads(row[0]) if row else {},
+            policies=policies,
+        )
+
+    def target(self, key):
+        with self.connection() as db:
+            row = db.execute("select config from targets where id=?", (key,)).fetchone()
+        if not row:
+            raise KeyError("등록 대상을 찾을 수 없습니다.")
+        return dict(json.loads(row[0]), id=key)
+
+    def remove(self, key):
+        with self.connection() as db:
+            db.execute("delete from targets where id=?", (key,))
+
+    def record(self, key, sample):
+        with self.connection() as db:
+            if not db.execute("select 1 from targets where id=?", (key,)).fetchone():
+                return
+            db.execute(
+                "insert into samples(target,data) values (?,?)",
+                (key, json.dumps(sample, allow_nan=False)),
+            )
+            db.execute(
+                "delete from samples where target=? and id not in (select id from samples where target=? order by id desc limit 240)",
+                (key, key),
+            )
+
+    def detail(self, key):
+        target = self.target(key)
+        with self.connection() as db:
+            snapshots = [
+                json.loads(row[0])
+                for row in db.execute(
+                    "select data from samples where target=? order by id desc limit 240",
+                    (key,),
+                )
+            ]
+            policies = dict(
+                db.execute("select model,cap from policies where target=?", (key,))
+            )
+            traffic = [
+                dict(zip(("model", "requests", "errors", "tokens", "last_ms"), r))
+                for r in db.execute(
+                    "select model,requests,errors,tokens,last_ms from traffic where target=?",
+                    (key,),
+                )
+            ]
+            changes = [
+                dict(zip(("model", "at", "cap"), r))
+                for r in db.execute(
+                    "select model,at,cap from changes where target=? order by id desc limit 20",
+                    (key,),
+                )
+            ]
+        latest = snapshots[0] if snapshots else {}
+        return dict(
+            target=target,
+            latest=latest,
+            history=[
+                {
+                    k: s.get(k)
+                    for k in ("at", "latency", "waiting", "kv", "gpu_util", "status")
+                }
+                for s in reversed(snapshots)
+            ],
+            policies=policies,
+            traffic=traffic,
+            changes=changes,
+        )
+
+    def policy(self, key, model, cap):
+        with self.connection() as db:
+            if cap is None:
+                db.execute(
+                    "delete from policies where target=? and model=?", (key, model)
+                )
+            else:
+                db.execute(
+                    "insert or replace into policies values (?,?,?)", (key, model, cap)
+                )
+            db.execute(
+                "insert into changes(target,model,at,cap) values (?,?,?,?)",
+                (key, model, time(), cap),
+            )
+
+    def usage(self, key, model, failed, tokens, ms):
+        with self.connection() as db:
+            db.execute(
+                """insert into traffic values (?,?,1,?,?,?) on conflict(target,model) do update set
+                requests=requests+1,errors=errors+excluded.errors,tokens=tokens+excluded.tokens,last_ms=excluded.last_ms""",
+                (key, model, int(failed), tokens, ms),
+            )

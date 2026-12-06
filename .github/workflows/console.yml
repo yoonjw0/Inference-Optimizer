@@ -1,0 +1,27 @@
+name: On-prem console
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PIT_ADMIN_TOKEN: ci-ephemeral-admin
+      PIT_MCP_TOKEN: ci-ephemeral-mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r console/requirements.txt
+      - run: python -m unittest discover -s tests -q
+      - run: python -m unittest discover -s console/tests -q
+      - run: docker compose up -d --build --wait
+      - run: |
+          curl --fail --silent -X POST -H "Authorization: Bearer $PIT_ADMIN_TOKEN" http://127.0.0.1:8787/api/demo -o /dev/null
+      - run: python console/tests/mcp_smoke.py

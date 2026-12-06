@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!*.py
+!recipes.json
+!console/
+!console/**
+!cases/
+!cases/**
+!corpus/
+!corpus/**
+!brand/
+!brand/**
+**/__pycache__
+**/*.pyc

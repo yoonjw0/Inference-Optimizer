@@ -1,0 +1,148 @@
+"""Run the existing paired CLI on an explicitly assigned local host; retain its evidence."""
+
+import asyncio
+import json
+import os
+from pathlib import Path
+import signal
+import sys
+from time import time
+from uuid import uuid4
+
+from autobuild import config_for
+from investigation import recipe_for
+
+
+class Trials:
+    def __init__(self, db):
+        self.db = db
+        self.root = db.path.parent / "trials"
+        self.root.mkdir(exist_ok=True)
+        self.task = None
+        self.process = None
+        with db.connection() as conn:
+            conn.execute("""create table if not exists trials(
+                id text primary key, target text references targets on delete cascade, model text,
+                recipe text, mode text, started real, status text, verdict text)""")
+
+    def mode(self, target):
+        if target.get("demo"):
+            return "fixture"
+        if (
+            target["kind"] == "server"
+            and target["base"] == os.getenv("PIT_TUNING_BASE")
+            and os.getenv("PIT_TUNING_DEVICE")
+            and os.getenv("PIT_TUNING_GPU")
+        ):
+            return "live"
+        return None
+
+    def rows(self, target):
+        with self.db.connection() as conn:
+            records = conn.execute(
+                "select id,model,recipe,mode,started,status,verdict from trials where target=? order by started desc limit 20",
+                (target,),
+            )
+            return [
+                dict(
+                    zip(
+                        (
+                            "id",
+                            "model",
+                            "recipe",
+                            "mode",
+                            "started",
+                            "status",
+                            "verdict",
+                        ),
+                        r,
+                    )
+                )
+                for r in records
+            ]
+
+    def start(self, detail, model, recipe):
+        mode = self.mode(detail["target"])
+        if not mode or self.task and not self.task.done():
+            raise ValueError("현재 연결된 실행기가 없거나 비교가 진행 중입니다.")
+        r = recipe_for(recipe)
+        profiles = r.get("profiles", [])
+        if model not in detail["latest"].get("models", []) or model not in {
+            config_for(p)["model"] for p in profiles
+        }:
+            raise ValueError("선택한 모델과 가설의 기동 프로필이 일치하지 않습니다.")
+        key = uuid4().hex
+        with self.db.connection() as conn:
+            conn.execute(
+                "insert into trials values (?,?,?,?,?,?,?,null)",
+                (key, detail["target"]["id"], model, recipe, mode, time(), "running"),
+            )
+        self.task = asyncio.create_task(self.execute(key, mode, recipe))
+        return {"id": key, "mode": mode, "status": "running"}
+
+    async def execute(self, key, mode, recipe):
+        folder = self.root / key
+        args = ["tune", recipe, "--out", str(folder.resolve()), "--repeats", "2"]
+        env = os.environ.copy()
+        env.pop("LAB_API_KEY", None)
+        if mode == "live":
+            args += ["--start", "--native", "--device", os.environ["PIT_TUNING_DEVICE"]]
+            env["CUDA_VISIBLE_DEVICES"] = os.environ["PIT_TUNING_GPU"]
+        else:
+            args += ["--rehearse", "--count", "6", "--qps", "20"]
+        status = "failed"
+        verdict = None
+        try:
+            with (self.root / (key + ".log")).open("x") as log:
+                self.process = await asyncio.create_subprocess_exec(
+                    sys.executable,
+                    "pitdroid.py",
+                    *args,
+                    cwd=Path(__file__).resolve().parents[1],
+                    env=env,
+                    stdout=log,
+                    stderr=log,
+                )
+                code = await self.process.wait()
+            if code == 0:
+                decision = json.loads((folder / "decision.json").read_text())
+                verdict = decision["verdict"]
+                status = "complete"
+        finally:
+            self.process = None
+            with self.db.connection() as conn:
+                conn.execute(
+                    "update trials set status=?,verdict=? where id=?",
+                    (status, verdict, key),
+                )
+
+    def recover(self):
+        with self.db.connection() as conn:
+            conn.execute(
+                "update trials set status='interrupted' where status='running'"
+            )
+
+    async def close(self):
+        if self.process and self.process.returncode is None:
+            self.process.send_signal(signal.SIGINT)
+        if self.task:
+            await self.task
+
+    def artifact(self, target, key, name):
+        choices = {
+            "decision.json",
+            "decision.md",
+            "autobuild.json",
+            "status.json",
+            "runner.log",
+        }
+        if name not in choices or not any(r["id"] == key for r in self.rows(target)):
+            raise KeyError(key)
+        path = (
+            self.root / (key + ".log")
+            if name == "runner.log"
+            else self.root / key / name
+        )
+        if not path.is_file():
+            raise KeyError(name)
+        return path

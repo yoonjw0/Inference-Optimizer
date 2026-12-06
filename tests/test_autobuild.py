@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import socket
+import shlex
 import sys
 from tempfile import TemporaryDirectory
 import time
@@ -46,8 +47,9 @@ def wire_server(argv):
 @contextmanager
 def fake_native(root):
     shim = root/"vllm"
-    shim.write_text(f"#!{sys.executable}\nimport sys\nsys.path.insert(0,{str(Path(__file__).parent.resolve())!r})\n"
-                    "from test_autobuild import wire_server\nwire_server(sys.argv[1:])\n")
+    script = (f"import sys;sys.path.insert(0,{str(Path(__file__).parent.resolve())!r});"
+              "from test_autobuild import wire_server;wire_server(sys.argv[1:])")
+    shim.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} -c {shlex.quote(script)} "$@"\n')
     shim.chmod(0o755)
     env = dict(PATH=str(root)+os.pathsep+os.environ["PATH"], TEST_PORT_LOG=str(root/"ports"),
                PYTHONPATH=str(Path(__file__).resolve().parents[1]))

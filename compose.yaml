@@ -1,0 +1,20 @@
+services:
+  pit-droid:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      PIT_ADMIN_TOKEN: ${PIT_ADMIN_TOKEN:?Set PIT_ADMIN_TOKEN before starting}
+      PIT_GATEWAY_TOKEN: ${PIT_GATEWAY_TOKEN:-}
+      PIT_CREDENTIALS: ${PIT_CREDENTIALS:-}
+      PIT_POLL_SECONDS: ${PIT_POLL_SECONDS:-30}
+      PIT_AGENT_BASE: ${PIT_AGENT_BASE:-}
+      PIT_AGENT_MODEL: ${PIT_AGENT_MODEL:-}
+      PIT_AGENT_KEY: ${PIT_AGENT_KEY:-}
+      PIT_MCP_TOKEN: ${PIT_MCP_TOKEN:-}
+      PIT_MCP_HOSTS: ${PIT_MCP_HOSTS:-}
+    volumes:
+      - pit-data:/data
+volumes:
+  pit-data:
