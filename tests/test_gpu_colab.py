@@ -1,5 +1,10 @@
 import importlib.util
 from pathlib import Path
+import json
+import shutil
+import sys
+import tempfile
+from zipfile import ZipFile
 import subprocess
 import unittest
 from unittest.mock import patch
@@ -47,6 +52,34 @@ class ColabTest(unittest.TestCase):
             runner.live("unique-session", "A100", 1, "in.zip", "job.py", "out.zip", cli)
         self.assertIn("upload", failure.exception.cmd)
         self.assertEqual(calls[-2:], ["stop", "stop"])
+
+    def test_local_transfer_and_worker(self):
+        runner = module("colab_trial")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            remote = root/"remote"
+            remote.mkdir()
+            payload, script, result = root/"input.zip", root/"job.py", root/"output.zip"
+            runner.bundle(payload)
+            script.write_text(runner.bootstrap("A100", "test-pair", None, True))
+
+            def cli(argv, check, timeout):
+                command = argv[1]
+                if command == "upload":
+                    shutil.copy(argv[-2], remote/argv[-1])
+                elif command == "exec":
+                    subprocess.run([sys.executable, argv[-1]], cwd=remote, check=True, timeout=timeout)
+                elif command == "download":
+                    shutil.copy(remote/argv[-2], argv[-1])
+
+            runner.live("mock-session", "A100", 1, payload, script, result, cli)
+            with ZipFile(result) as archive:
+                for repeat in range(1, 4):
+                    trial = json.loads(archive.read(f"r{repeat}/trial.json"))
+                    self.assertEqual(trial["backend"], "fixture")
+                    self.assertEqual(trial["trial_pair_id"], "test-pair")
+                    self.assertIsNone(trial["cu_per_valid"])
+                    self.assertEqual(len(archive.read(f"r{repeat}/requests.jsonl").splitlines()), 60)
 
     def test_gpu_preflight(self):
         worker = module("worker")

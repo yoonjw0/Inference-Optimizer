@@ -22,7 +22,7 @@ python3 pitdroid.py investigate accelerator runs/mock/A100/r1 runs/mock/H100/r1 
 2. 두 장비에 같은 커밋, 같은 pair ID와 서로 다른 새 출력 경로 사용. 출력 폴더의 session.txt에 고유 세션명 기록. 80GB급 GPU 기종·메모리 확인 후 vLLM 설치 및 기동. 할당 불일치 시 종료.
 3. Qwen/Qwen3-32B-AWQ revision 0499c3ac83fdef8810b907a23894ba91e95eddd8, vLLM 0.32.0 baseline. QA 30문항 두 바퀴, 1 QPS, QA worker 4, FAQ worker 0, 워밍업 3건. 매 반복 서버 재기동. 양쪽 호스트의 드라이버와 CPU·메모리·엔진 환경 차이를 확인해 장비 단독 효과 해석 여부 결정.
 4. 실제 실행 예시는 아래와 같음. MINUTES와 CU_RATE는 해당 장비의 시간 한도(분), 확인한 CU/시간. 시간 한도에 할당·설치·모델 다운로드·측정·결과 회수 포함. 종료 요청 및 공급자 정산 지연으로 실제 소비량 변동 가능. 중도 실패 결과는 완성된 비교에서 제외.
-5. 성공·오류·시간 초과 시 해당 세션 종료 시도. 호스트 절전·통신 단절 시 `colab sessions` 확인 후 `colab stop -s 세션명`으로 회수. 실제 CU는 사용 전후 계정 잔액과 다른 세션 사용 여부로 대조.
+5. 성공·오류·시간 초과 시 해당 세션 종료 시도. 호스트 절전·통신 단절 시 `colab sessions` 확인 후 `colab stop -s 세션명`으로 회수. 할당 단계에서 끊기면 로컬 이름이 저장되기 전일 수 있음. 이때 Colab의 활성 세션 목록에서 이번에 할당된 원격 endpoint를 식별한 뒤 `colab stop -s 해당_endpoint`로 종료. 다른 세션은 유지. 실제 CU는 사용 전후 계정 잔액과 다른 세션 사용 여부로 대조.
 
 ~~~bash
 python3 docs/gpu/colab_trial.py A100 --allocate --minutes "$MINUTES" --cu-hour "$CU_RATE" \
