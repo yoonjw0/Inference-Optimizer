@@ -15,15 +15,15 @@ from pitstop import serve
 
 def check_gpu(requested):
     raw = subprocess.check_output(
-        ["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader,nounits"],
+        ["nvidia-smi", "--query-gpu=name,memory.total,driver_version,mig.mode.current", "--format=csv,noheader,nounits"],
         text=True, timeout=10).strip()
     rows = raw.splitlines()
     if len(rows) != 1:
         raise ValueError("Expected exactly one GPU")
-    name, memory, driver = [field.strip() for field in rows[0].split(",")]
-    if requested not in name or not 79000 <= int(memory) <= 83000 or "MIG" in name:
+    name, memory, driver, mig = [field.strip() for field in rows[0].split(",")]
+    if requested not in name or not 79000 <= int(memory) <= 83000 or mig != "Disabled":
         raise ValueError(f"Expected {requested} 80GB. Assigned: {raw}")
-    return dict(name=name, memory_mib=int(memory), driver=driver)
+    return dict(name=name, memory_mib=int(memory), driver=driver, mig=mig)
 
 
 def main():

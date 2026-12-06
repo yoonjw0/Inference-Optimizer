@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import uuid
+import signal
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -58,8 +59,18 @@ def live(session, gpu, minutes, payload, script, result, invoke=subprocess.run):
         call("exec", "-s", session, "--timeout", "0", "-f", str(script))
         call("download", "-s", session, "results.zip", str(result))
     finally:
-        # This unique name is retained on disk even if allocation or unassignment is interrupted.
-        invoke(["colab", "stop", "-s", session], check=True, timeout=60)
+        # Keep the primary failure and the downloaded evidence if VM release fails.
+        original = sys.exc_info()[1]
+        for attempt in range(2):
+            try:
+                invoke(["colab", "stop", "-s", session], check=True, timeout=30)
+                break
+            except (OSError, subprocess.SubprocessError) as error:
+                if attempt:
+                    hint = f"Release unconfirmed. Check colab sessions and retry colab stop -s {session}: {error}"
+                    if original is None:
+                        raise RuntimeError(hint) from error
+                    print(hint, file=sys.stderr)
 
 
 def main():
@@ -87,7 +98,14 @@ def main():
         script.write_text(bootstrap(args.gpu, args.pair, args.cu_hour, not args.allocate))
         if args.allocate:
             (args.out/"session.txt").write_text(session+"\n")
-            live(session, args.gpu, args.minutes, payload, script, result)
+            result = args.out/"results.zip"
+            def interrupt(signum, frame):
+                raise KeyboardInterrupt(f"Received signal {signum}")
+            previous = signal.signal(signal.SIGTERM, interrupt)
+            try:
+                live(session, args.gpu, args.minutes, payload, script, result)
+            finally:
+                signal.signal(signal.SIGTERM, previous)
         else:
             subprocess.run([sys.executable, str(script)], cwd=work, check=True)
         with ZipFile(result) as archive:
