@@ -116,6 +116,11 @@ def execute(config, index, case, cache, caption_prompt=SPATIAL, *, opener=urlope
             raise ValueError("A retrieval query is required")
         t = time.perf_counter()
         ids = index.search(query)
+        policy = config["agents"][agent].get("policy_document")
+        if policy:
+            if policy not in index.docs:
+                raise ValueError("Configured policy document is missing")
+            ids = [policy, *(item for item in ids if item != policy)][:3]
         spans.append(
             dict(
                 stage="retrieve",
