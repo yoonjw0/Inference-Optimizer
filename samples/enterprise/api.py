@@ -8,7 +8,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from agent import Index, ROOT
+from optimizer.agent import Index, ROOT
 from .__main__ import HERE, execute
 
 

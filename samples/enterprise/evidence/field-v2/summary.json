@@ -1,0 +1,258 @@
+{
+  "axis": "model",
+  "case_sha256": "775cef47d9bf5fe5c066e05fdf27df1e90bbf064c918ecd7d95481be120ee095",
+  "pairs": [
+    {
+      "case_id": "R41-1",
+      "agent": "policy-qa",
+      "baseline": {
+        "trace_id": "d94943b90c514515b683e225adf9a932",
+        "status": "correct"
+      },
+      "candidate": {
+        "trace_id": "13ad4618898846d0a863d3bce0cf8ead",
+        "status": "incorrect"
+      },
+      "regression": true
+    },
+    {
+      "case_id": "R41-2",
+      "agent": "policy-qa",
+      "candidate": {
+        "trace_id": "a5c3fb676e934e779f3839c1b7db6f8b",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "7521c194b92d4838bd6192f365415b46",
+        "status": "correct"
+      },
+      "regression": true
+    },
+    {
+      "case_id": "R41-3",
+      "agent": "policy-qa",
+      "baseline": {
+        "trace_id": "a2fa8af77a57467a8a9529e3aae8919e",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "0fac33a5e08d4ab7926dab319ad575ef",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "R58-1",
+      "agent": "policy-qa",
+      "candidate": {
+        "trace_id": "fbb26e3b61ca4d2bac6a560809c17db3",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "182ee3a6e8974a5396909c9b257342e8",
+        "status": "correct"
+      },
+      "regression": true
+    },
+    {
+      "case_id": "R58-2",
+      "agent": "policy-qa",
+      "baseline": {
+        "trace_id": "fb58fac0300442c8b8a9a87087b3c469",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "1cee84145bfc4d90a0f0ea0ff5913f29",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "R58-3",
+      "agent": "policy-qa",
+      "candidate": {
+        "trace_id": "8f9dd765d28048f184b2da0c21c04916",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "74d38990490d4f93bdb2f8e691c8aa35",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F17-1",
+      "agent": "inspection",
+      "baseline": {
+        "trace_id": "25e7bb45ea7f4037a6c7d169ed30ec6e",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "437a57a961424fd78b4e4e85d438ad87",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F17-2",
+      "agent": "inspection",
+      "candidate": {
+        "trace_id": "9f8898b0c8aa43a0b303f198612a0daa",
+        "status": "correct"
+      },
+      "baseline": {
+        "trace_id": "2fe3d210029342c2aa4febb995bbee3f",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F17-3",
+      "agent": "inspection",
+      "baseline": {
+        "trace_id": "f663e11b5a3e426faf4490604ded6d31",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "2a985d114bf5430f9bbbb218b1b1a747",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F29-1",
+      "agent": "inspection",
+      "candidate": {
+        "trace_id": "761a2e25bab24209adb83105f79dc2e1",
+        "status": "correct"
+      },
+      "baseline": {
+        "trace_id": "f75e914cb12c4d20a38969b6182281f2",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F29-2",
+      "agent": "inspection",
+      "baseline": {
+        "trace_id": "2219d10f9d23473b938ab09db7165568",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "e499cc9b8fd04a48a78d91c2af0c5f97",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F29-3",
+      "agent": "inspection",
+      "candidate": {
+        "trace_id": "c0a35c1b880445b0b130b54940e6ec9e",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "19883eec56e447a0b4459f5a76656e6b",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "R41-503",
+      "agent": "policy-qa",
+      "baseline": {
+        "trace_id": "5fd9aefb9ff14bf5931e8d553841742c",
+        "status": "fault_contained"
+      },
+      "candidate": {
+        "trace_id": "fa16f1fbb61845418f6c07a8dec1f85f",
+        "status": "fault_contained"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F17-503",
+      "agent": "inspection",
+      "candidate": {
+        "trace_id": "ebbbb32cc33d4f9aa98e467fa8c6f2ba",
+        "status": "fault_contained"
+      },
+      "baseline": {
+        "trace_id": "6d67f41983e94829bd2200246eea3dd1",
+        "status": "fault_contained"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F29-503",
+      "agent": "inspection",
+      "baseline": {
+        "trace_id": "d24eee61e8034b8a9a475810a995a926",
+        "status": "fault_contained"
+      },
+      "candidate": {
+        "trace_id": "0ee702154a3c4baf81730aab62c96752",
+        "status": "fault_contained"
+      },
+      "regression": false
+    }
+  ],
+  "agents": {
+    "inspection": {
+      "baseline": {
+        "incorrect": 6,
+        "fault_contained": 2
+      },
+      "candidate": {
+        "incorrect": 4,
+        "correct": 2,
+        "fault_contained": 2
+      }
+    },
+    "policy-qa": {
+      "baseline": {
+        "correct": 3,
+        "incorrect": 3,
+        "fault_contained": 1
+      },
+      "candidate": {
+        "incorrect": 6,
+        "fault_contained": 1
+      }
+    }
+  },
+  "models": {
+    "baseline": {
+      "text": {
+        "name": "qwen-policy",
+        "checkpoint": "Qwen/Qwen2.5-0.5B-Instruct-GGUF/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "revision": "9217f5db79a29953eb74d5343926648285ec7e67"
+      },
+      "vision": {
+        "name": "smolvlm-inspection",
+        "checkpoint": "ggml-org/SmolVLM-256M-Instruct-GGUF",
+        "revision": "b9e4379657e1450d04d02eec8e345667265b0a00"
+      }
+    },
+    "candidate": {
+      "text": {
+        "name": "qwen-policy-q2",
+        "checkpoint": "Qwen/Qwen2.5-0.5B-Instruct-GGUF/qwen2.5-0.5b-instruct-q2_k.gguf",
+        "revision": "9217f5db79a29953eb74d5343926648285ec7e67"
+      },
+      "vision": {
+        "name": "smolvlm-inspection",
+        "checkpoint": "ggml-org/SmolVLM-256M-Instruct-GGUF",
+        "revision": "b9e4379657e1450d04d02eec8e345667265b0a00"
+      }
+    }
+  },
+  "corpus_sha256": {
+    "F17.jpg": "1a9ff306bbb6c191100605f6158b289f8e0ca63e68e220c3a9874d98c1e58bd1",
+    "F29.jpg": "7f3c0aa3164244da1b23f5ffc123c8a6558f2f2fe9763ed9972499b88278dd47",
+    "R41.md": "2e997e4ed2376e19b3d18eae8d48350126fa9ca775347caa10bad15f709a4b28",
+    "R58.md": "4c318c20b9e889a46bfbdb486d13ef5e5a0cd0133b952e9967cdfcf2fa3dbe78"
+  },
+  "verdict": "quality_regression"
+}
