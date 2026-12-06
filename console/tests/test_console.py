@@ -255,6 +255,35 @@ class ConsoleTest(unittest.TestCase):
             c.get(path + "/" + job["id"] + "/autobuild.json").status_code, 404
         )
 
+    def test_regression_trace_is_scoped_to_target_run_and_repeat(self):
+        key = self.register()["target"]["id"]
+        with Registry(self.tmp.name).connection() as conn:
+            conn.execute("insert into trials values (?,?,?,?,?,?,?,?)",
+                         ("run-one", key, MODELS[0], "kv-precision", "fixture", 1, "complete", "rejected"))
+        folder = Path(self.tmp.name) / "trials" / "run-one"
+        folder.mkdir()
+        drop = dict(case_id="Q2", position=1, before_trace="trace-a", after_trace="trace-b")
+        (folder / "decision.json").write_text(json.dumps({
+            "metric": "ttft", "verdict": "rejected", "repetitions": [{"regressions": [drop]}]
+        }))
+        for side, trace in (("baseline", "trace-a"), ("candidate", "trace-b")):
+            arm = folder / "repeat-01" / side
+            arm.mkdir(parents=True)
+            row = dict(case_id="Q2", schedule_index=1, trace_id=trace, answer={"answer": side})
+            (arm / "requests.jsonl").write_text(json.dumps(row))
+            (arm / "traces.jsonl").write_text(json.dumps({"traceId": "unrelated"}) + "\n" +
+                                              json.dumps({"traceId": trace, "name": "generate"}))
+        report = f"/api/reports/{key}/run-one"
+        self.assertEqual(self.client.get(report).json()["repetitions"][0]["failed_cases"], ["Q2"])
+        url = report + "/regressions/1/0"
+        data = self.client.get(url).json()
+        self.assertEqual(data["baseline"]["spans"], [{"traceId": "trace-a", "name": "generate"}])
+        self.assertEqual(data["candidate"]["request"]["answer"]["answer"], "candidate")
+        for invalid in (url.replace(key, "another"), report + "/regressions/0/0", report + "/regressions/1/-1"):
+            self.assertEqual(self.client.get(invalid).status_code, 404)
+        (arm / "requests.jsonl").unlink()
+        self.assertIsNone(self.client.get(url).json()["candidate"]["request"])
+
     def test_live_trial_requires_explicit_host_assignment(self):
         d = self.register("server")
         key = d["target"]["id"]

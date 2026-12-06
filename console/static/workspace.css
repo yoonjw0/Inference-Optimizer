@@ -576,3 +576,7 @@ main .titlebar h1 {
 .service-detail .panel {min-width:0;overflow-wrap:anywhere;}
 
 .tradeoff { background:var(--tint);color:#234979;padding:10px 14px;border-radius:9px;font-size:14px;font-weight:600;margin:12px 0; }
+
+.trace-arm, .trace-question { overflow-wrap: anywhere; }
+.trace-arm .detailrow strong, .trace-arm pre { white-space: pre-wrap; min-width: 0; }
+.trace-arm summary { cursor: pointer; }
