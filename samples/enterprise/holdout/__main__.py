@@ -1,7 +1,7 @@
 """Replay a pinned, independent two-agent workload against two text models."""
 import argparse
 from collections import Counter
-from contextlib import closing
+from contextlib import ExitStack, closing
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -76,7 +76,7 @@ def replay(config, index, folder, case, version="holdout-v1"):
     last = row["spans"][-1] if row["spans"] else {}
     if not stage and last.get("stage") == "answer" and not last.get("error"):
         row["answer_match"] = answer_matches(case, row)
-        row["source_match"] = row.get("source") == case["source"]
+        row["source_match"] = source_matches(case, row)
     if stage and injected and last["stage"] == stage and last.get("error") == "HTTPError" and "error" in row and "answer" not in row:
         status = "fault_contained"
     elif last.get("error") or stage or last.get("stage") != "answer":
@@ -89,8 +89,16 @@ def replay(config, index, folder, case, version="holdout-v1"):
     return row
 
 
+def source_matches(case, row):
+    expected = case["source"]
+    actual = row.get("source")
+    if "|" in expected and isinstance(actual, str):
+        return sorted(part.strip() for part in actual.split("|")) == sorted(expected.split("|"))
+    return actual == expected
+
+
 def correct(case, row):
-    return answer_matches(case, row) and row.get("source") == case["source"]
+    return answer_matches(case, row) and source_matches(case, row)
 
 
 def answer_matches(case, row):
@@ -124,9 +132,11 @@ def decision(summary, rows):
     verdict, reason = {
         "quality_regression": ("reject", "기준 정답 중 후보의 정답·출처 불일치"),
         "hold": ("hold", "요청 미완료 또는 후보의 품질 기준 미달"),
-        "passed_holdout": ("pass", "두 업무의 후보 정답·출처 및 장애 처리 기준 충족"),
+        "passed_holdout": ("pass", "참여 업무의 후보 정답·출처 및 장애 처리 기준 충족"),
     }[summary["verdict"]]
     inputs = {"cases": summary["case_sha256"], "corpus": summary["corpus_sha256"], "caption": CAPTION}
+    if "agent_definitions" in summary:
+        inputs["agents"] = summary["agent_definitions"]
     return {
         "version": 1,
         "trial_pair_id": "shared-text-" + uuid4().hex,
@@ -149,25 +159,43 @@ def run(config, candidate, out, photo_dir=None, suite="original"):
         raise ValueError("Distinct text deployments require distinct deployment_id values")
     arms = {"baseline": config, "candidate": {**config, "models": {**config["models"], "text": candidate}}}
     field = suite == "field-v2"
-    suite_dir = HERE / "field-v2" if field else HERE
+    office = suite == "office-v3"
+    suite_dir = HERE / suite if (field or office) else HERE
     raw = (suite_dir / "cases.jsonl").read_bytes()
     cases = [json.loads(line) for line in raw.splitlines()]
     summary = {"axis": "model", "case_sha256": sha256(raw).hexdigest(), "pairs": [], "agents": {},
                "models": {a: {role: {k: m[k] for k in ("name", "checkpoint", "revision")} for role, m in c["models"].items()} for a, c in arms.items()}}
     by_trace = {}
-    with TemporaryDirectory() as temp:
-        if field:
+    with ExitStack() as stack:
+        temp = stack.enter_context(TemporaryDirectory())
+        if office:
+            folders = {r["agent"]: workflow.document_folder(config, r["agent"]) for r in cases}
+            if any(not f.is_dir() for f in folders.values()):
+                raise ValueError("Missing agent evidence directory")
+            summary["corpus_sha256"] = {
+                agent + "/" + p.name: sha256(p.read_bytes()).hexdigest()
+                for agent, folder in folders.items() for p in sorted(folder.iterdir()) if p.is_file()
+            }
+            summary["agent_definitions"] = config["agents"]
+            indexes = {f: stack.enter_context(closing(Index(f))) for f in set(folders.values())}
+
+        elif field:
             folder = suite_dir / "inputs"
             summary["corpus_sha256"] = {p.name: sha256(p.read_bytes()).hexdigest() for p in sorted(folder.iterdir())}
         else:
             folder = Path(temp)
             summary["corpus_sha256"] = prepare(folder, photo_dir)
         out.mkdir(exist_ok=False, parents=True)
-        with closing(Index(folder)) as index, (out / "requests.jsonl").open("x") as log:
+        if not office:
+            index = stack.enter_context(closing(Index(folder)))
+        with (out / "requests.jsonl").open("x") as log:
             for n, case in enumerate(cases):
+                if office:
+                    folder = folders[case["agent"]]
+                    index = indexes[folder]
                 pair = {"case_id": case["id"], "agent": case["agent"]}
                 for arm in (("baseline", "candidate") if n % 2 == 0 else ("candidate", "baseline")):
-                    row = replay(arms[arm], index, folder, case, "field-v2" if field else "holdout-v1")
+                    row = replay(arms[arm], index, folder, case, suite if field or office else "holdout-v1")
                     log.write(json.dumps({**row, "arm": arm}, ensure_ascii=False) + "\n")
                     log.flush()
                     by_trace[row["trace_id"]] = row
@@ -192,13 +220,14 @@ def run(config, candidate, out, photo_dir=None, suite="original"):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=workflow.HERE / "config.json")
+    parser.add_argument("--config", type=Path)
     parser.add_argument("--candidate-text", type=Path, required=True)
     parser.add_argument("--photo-dir", type=Path)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--suite", choices=["original", "field-v2"], default="original")
+    parser.add_argument("--suite", choices=["original", "field-v2", "office-v3"], default="original")
     args = parser.parse_args()
-    verdict = run(json.loads(args.config.read_text()), json.loads(args.candidate_text.read_text()), args.out, args.photo_dir, args.suite)
+    config = args.config or (HERE / "office-v3/agents.json" if args.suite == "office-v3" else workflow.HERE / "config.json")
+    verdict = run(json.loads(config.read_text()), json.loads(args.candidate_text.read_text()), args.out, args.photo_dir, args.suite)
     print(verdict)
     return {"passed_holdout": 0, "quality_regression": 1, "hold": 2}[verdict]
 

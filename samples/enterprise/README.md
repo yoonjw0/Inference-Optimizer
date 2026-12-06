@@ -1,5 +1,8 @@
 # 업무 Agent 두 개와 모델 호출 추적
 
+[7개 업무 Agent 실행 · 질문 API와 공유 모델 교체 검사](holdout/office-v3/README.md)
+
+
 출장 규정 Agent와 설비 점검 Agent가 Qwen 텍스트 모델을 공유. 설비 점검은 SmolVLM으로 사진을 먼저 읽고, 텍스트 모델이 근거를 인용해 답. 출장 규정 Agent도 이미지가 첨부된 요청에서는 같은 비전 단계를 실행. 입력은 저장소의 합성 문서와 PNG. 각 요청에는 agent, trace ID, 단계별 모델과 revision, 호출 시간, 토큰 사용량, 출처와 답변이 기록.
 
 ## 실행한 두 가지 변경

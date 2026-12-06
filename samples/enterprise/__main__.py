@@ -46,6 +46,11 @@ CASES = [
 ]
 
 
+def document_folder(config, agent):
+    path = config["agents"][agent].get("documents")
+    return HERE / path if path else ROOT / "samples/benchmark/documents"
+
+
 def invoke(model, messages, trace, stage, spans, *, opener=urlopen):
     begin = time.perf_counter()
     sid = uuid4().hex[:16]
@@ -111,6 +116,11 @@ def execute(config, index, case, cache, caption_prompt=SPATIAL, *, opener=urlope
             raise ValueError("A retrieval query is required")
         t = time.perf_counter()
         ids = index.search(query)
+        policy = config["agents"][agent].get("policy_document")
+        if policy:
+            if policy not in index.docs:
+                raise ValueError("Configured policy document is missing")
+            ids = [policy, *(item for item in ids if item != policy)][:3]
         spans.append(
             dict(
                 stage="retrieve",
@@ -131,7 +141,7 @@ def execute(config, index, case, cache, caption_prompt=SPATIAL, *, opener=urlope
             v = models["vision"]
             path = Path(image)
             if not path.is_absolute():
-                path = ROOT / "samples/benchmark/documents" / path
+                path = document_folder(config, agent) / path
             image_sha = sha256(path.read_bytes()).hexdigest()
             cache_key = (v["base"], v["name"], v["revision"], image_sha, caption_prompt)
             if cache is not None and cache_key in cache:
@@ -168,6 +178,7 @@ def execute(config, index, case, cache, caption_prompt=SPATIAL, *, opener=urlope
         prompt = (
             "Answer the question using only the supplied evidence. Copy the source filename exactly. "
             "Return only a JSON object with two string fields, answer and source. If evidence is missing answer UNKNOWN.\n"
+            + (config["agents"][agent].get("instruction", "") + "\n").lstrip("\n")
             + "\n".join(facts)
             + "\nQuestion: "
             + question
@@ -309,10 +320,11 @@ def main():
     )
     args = p.parse_args()
     config = json.loads(args.config.read_text())
-    with closing(Index(ROOT / "samples/benchmark/documents")) as idx:
+    if args.command == "ask" and args.agent not in config["agents"]:
+        p.error("Unknown agent")
+    folder = document_folder(config, args.agent) if args.command == "ask" else ROOT / "samples/benchmark/documents"
+    with closing(Index(folder)) as idx:
         if args.command == "ask":
-            if args.agent not in config["agents"]:
-                p.error("Unknown agent")
             result = execute(
                 config, idx, (args.agent, args.question, args.query, args.image), None
             )

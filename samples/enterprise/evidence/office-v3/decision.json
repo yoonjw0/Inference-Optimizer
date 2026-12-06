@@ -1,0 +1,859 @@
+{
+  "version": 1,
+  "trial_pair_id": "shared-text-3a91bcd69edd4609946407553fce1cbc",
+  "workload_sha256": "4444e7dcf6af47ff55a080e3bc1fce1e7ea055f2700b3e2ab24d8d4f95c3b8d2",
+  "changed_variable": "shared_text_weights",
+  "pairs": [
+    {
+      "case_id": "R41-1",
+      "baseline": {
+        "trace_id": "4916487d4e7f4a0e9058aa4aee44a32e",
+        "agent_version": "policy-qa@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": true,
+      "candidate": {
+        "trace_id": "93bfd939c008489dac04dbe2c7c290f6",
+        "agent_version": "policy-qa@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "R41-2",
+      "baseline": {
+        "trace_id": "f9a6e3c5e04d47b28a2590fa524106c3",
+        "agent_version": "policy-qa@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": true,
+      "candidate": {
+        "trace_id": "e457df50070e467ebb3f0fbfde355912",
+        "agent_version": "policy-qa@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "R41-3",
+      "baseline": {
+        "trace_id": "34a67eba118c4173a452bb06de837f5b",
+        "agent_version": "policy-qa@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "29615e10736d49429dcddda4d671e336",
+        "agent_version": "policy-qa@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "R58-1",
+      "baseline": {
+        "trace_id": "f832c910b63248aba07616324225ef2d",
+        "agent_version": "policy-qa@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": true,
+      "candidate": {
+        "trace_id": "844ad98a5f1349178b332f31018bd624",
+        "agent_version": "policy-qa@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "R58-2",
+      "baseline": {
+        "trace_id": "c4f6cab0760b45d097a1edb383fdf0c1",
+        "agent_version": "policy-qa@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "c28ddca4346845f2ab14804d62a4e050",
+        "agent_version": "policy-qa@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "R58-3",
+      "baseline": {
+        "trace_id": "76c615796ce243529d5c7d63ac2ebbdd",
+        "agent_version": "policy-qa@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "82c000581a224cb29179b42da6b896f5",
+        "agent_version": "policy-qa@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "F17-1",
+      "baseline": {
+        "trace_id": "9e9180d3e670448a9e32f90f757d8f0b",
+        "agent_version": "inspection@office-v3",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "107520c5a929467a8dd2ccef7067fdfd",
+        "agent_version": "inspection@office-v3",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "F17-2",
+      "baseline": {
+        "trace_id": "be57755204d645718139c2447f6d7701",
+        "agent_version": "inspection@office-v3",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "cbdc4fe2d10041b0823ecd831feb1e2b",
+        "agent_version": "inspection@office-v3",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": true
+    },
+    {
+      "case_id": "F17-3",
+      "baseline": {
+        "trace_id": "25b6ae68a64b492eb0b5822129b288ca",
+        "agent_version": "inspection@office-v3",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "d242079d4ad046e48205553853ad5847",
+        "agent_version": "inspection@office-v3",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "F29-1",
+      "baseline": {
+        "trace_id": "441c19b814c2434784f7ba6f925d09a3",
+        "agent_version": "inspection@office-v3",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "bc37c50becfa40b7915ed1c7fd79bdc1",
+        "agent_version": "inspection@office-v3",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": true
+    },
+    {
+      "case_id": "F29-2",
+      "baseline": {
+        "trace_id": "19219d18153b4b41b26d39d9e56f9dbc",
+        "agent_version": "inspection@office-v3",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "5d9fbf75c9d1484fa48356f1e64f04f8",
+        "agent_version": "inspection@office-v3",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "F29-3",
+      "baseline": {
+        "trace_id": "ae634633b44946069693eeb242c32710",
+        "agent_version": "inspection@office-v3",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "2e748bd573c24a2e9cd4f1b2062b1ca7",
+        "agent_version": "inspection@office-v3",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "AP701-1",
+      "baseline": {
+        "trace_id": "63cd0711ca904a9f8ae4d39dc12d42e4",
+        "agent_version": "invoice-review@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "d74dc83c0c104bec82e164b56d1aa6f6",
+        "agent_version": "invoice-review@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "AP701-2",
+      "baseline": {
+        "trace_id": "1cb7474b7ef84af49f29c0952ce25d6b",
+        "agent_version": "invoice-review@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "942f5d527a184b87b4654aebefa698ec",
+        "agent_version": "invoice-review@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "AP702-1",
+      "baseline": {
+        "trace_id": "e9bb6d8c4e3a4864b5c5f9a0cb30ab2e",
+        "agent_version": "invoice-review@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "8d2a49c403f245fea968d0caaf1309e5",
+        "agent_version": "invoice-review@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "AP702-2",
+      "baseline": {
+        "trace_id": "bdd8b51288354c738df93062046e613a",
+        "agent_version": "invoice-review@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "cf7d71d5df7746268cad0917dfc2dee9",
+        "agent_version": "invoice-review@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "WH311-1",
+      "baseline": {
+        "trace_id": "4d7982aae8554803aff381fbd75f2b75",
+        "agent_version": "stock-release@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "e17c8a6e158d4a22a46186e8af884bfb",
+        "agent_version": "stock-release@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "WH311-2",
+      "baseline": {
+        "trace_id": "6f8fa961c5f84b5a8755a87f4f13e0ec",
+        "agent_version": "stock-release@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "3d07b923adf04a988b18c2d37a13b74e",
+        "agent_version": "stock-release@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "WH312-1",
+      "baseline": {
+        "trace_id": "067ebc7641bd41489735db17f129a440",
+        "agent_version": "stock-release@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "659327bca4fb43c187bcec4eb4f7d328",
+        "agent_version": "stock-release@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "WH312-2",
+      "baseline": {
+        "trace_id": "f9a9e0108c3b4a52952310c6cd65ed64",
+        "agent_version": "stock-release@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "7fba3dfbd8334c3f9d0b5cd2841e1d40",
+        "agent_version": "stock-release@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "AS210-1",
+      "baseline": {
+        "trace_id": "8847f8ab0fe7490ebce1749712086485",
+        "agent_version": "warranty@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "2c6c0057a0034793816f6b86ab4fd302",
+        "agent_version": "warranty@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "AS210-2",
+      "baseline": {
+        "trace_id": "e1695d5ce0b14ffa94d10aefc1f0941e",
+        "agent_version": "warranty@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "42d1908b79804a979f33c3d1592a7881",
+        "agent_version": "warranty@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "AS211-1",
+      "baseline": {
+        "trace_id": "cce0640d922742db82808a47f21231c4",
+        "agent_version": "warranty@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "e4a907f4dcd54527b0807ac98ff388a4",
+        "agent_version": "warranty@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "AS211-2",
+      "baseline": {
+        "trace_id": "7de593814b05420a92195466ab04f96d",
+        "agent_version": "warranty@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "2bc1c01b044142bcb485ac39d17b0980",
+        "agent_version": "warranty@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "INC440-1",
+      "baseline": {
+        "trace_id": "7a5b734c34d042c39323aecb55cd8886",
+        "agent_version": "it-triage@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "b44315e5312347879eefb33f5aff4e54",
+        "agent_version": "it-triage@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "INC440-2",
+      "baseline": {
+        "trace_id": "1f3e2ae22a6747bbaededb333a0a57bb",
+        "agent_version": "it-triage@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "a46afe8e9f274465a72a10bb683f48fa",
+        "agent_version": "it-triage@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "INC441-1",
+      "baseline": {
+        "trace_id": "17633cc48956403cb966a0b07b936ef0",
+        "agent_version": "it-triage@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "b4f63259d7cb46fab5763c2f2914b8b1",
+        "agent_version": "it-triage@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "INC441-2",
+      "baseline": {
+        "trace_id": "78a95331681041289f6906955f2c050b",
+        "agent_version": "it-triage@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "46cc26f4a9164590a4bb6146f732f018",
+        "agent_version": "it-triage@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "CH084-1",
+      "baseline": {
+        "trace_id": "dcd0ace516ea41cbb81fd66c7a27ffa8",
+        "agent_version": "change-control@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "7fd74cf9e1674dd99b600cc9ea5460c8",
+        "agent_version": "change-control@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "CH084-2",
+      "baseline": {
+        "trace_id": "233adbde14294c91ba0cb1bced807ef3",
+        "agent_version": "change-control@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": true,
+      "candidate": {
+        "trace_id": "c04de2296f354ba8b6c2421c8b41a0de",
+        "agent_version": "change-control@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "CH085-1",
+      "baseline": {
+        "trace_id": "b794a0316e87417891555bf9633994fd",
+        "agent_version": "change-control@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": false,
+      "candidate": {
+        "trace_id": "d32ac306ee154e2ab4fcd835fe2ad6e3",
+        "agent_version": "change-control@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    },
+    {
+      "case_id": "CH085-2",
+      "baseline": {
+        "trace_id": "b92f83a0160142f1b68aa0460e81b2da",
+        "agent_version": "change-control@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": true,
+      "candidate": {
+        "trace_id": "74f98e32f7104bf09f02e910691fcc91",
+        "agent_version": "change-control@office-v3",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy-q2@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate_pass": false
+    }
+  ],
+  "verdict": "reject",
+  "reason": "기준 정답 중 후보의 정답·출처 불일치",
+  "evidence": "measured"
+}

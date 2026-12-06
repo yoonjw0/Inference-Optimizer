@@ -1,0 +1,91 @@
+{
+  "models": {
+    "text": {
+      "name": "qwen-policy",
+      "base": "http://127.0.0.1:18791/v1",
+      "checkpoint": "Qwen/Qwen2.5-0.5B-Instruct-GGUF/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "revision": "9217f5db79a29953eb74d5343926648285ec7e67"
+    },
+    "vision": {
+      "name": "smolvlm-inspection",
+      "base": "http://127.0.0.1:18792/v1",
+      "checkpoint": "ggml-org/SmolVLM-256M-Instruct-GGUF",
+      "revision": "b9e4379657e1450d04d02eec8e345667265b0a00"
+    }
+  },
+  "agents": {
+    "policy-qa": {
+      "steps": [
+        "retrieve",
+        "vision_if_image",
+        "text"
+      ],
+      "title": "출장 정산",
+      "documents": "holdout/field-v2/inputs"
+    },
+    "inspection": {
+      "steps": [
+        "retrieve",
+        "vision",
+        "text"
+      ],
+      "title": "설비 사진 점검",
+      "documents": "holdout/field-v2/inputs"
+    },
+    "invoice-review": {
+      "title": "매입 대금 지급",
+      "owner": "매입 담당자",
+      "steps": [
+        "retrieve",
+        "text"
+      ],
+      "documents": "holdout/office-v3/inputs/invoice-review",
+      "instruction": "매입 담당자 업무. 전표에서 지급가능 또는 지급보류 중 판정만 반환. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열.",
+      "policy_document": "SOP.md"
+    },
+    "stock-release": {
+      "title": "창고 출고",
+      "owner": "물류 담당자",
+      "steps": [
+        "retrieve",
+        "text"
+      ],
+      "documents": "holdout/office-v3/inputs/stock-release",
+      "instruction": "물류 담당자 업무. 로트 할당 여부를 할당가능 또는 할당보류로 답변. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열.",
+      "policy_document": "SOP.md"
+    },
+    "warranty": {
+      "title": "수리 보증 접수",
+      "owner": "서비스센터 상담사",
+      "steps": [
+        "retrieve",
+        "text"
+      ],
+      "documents": "holdout/office-v3/inputs/warranty",
+      "instruction": "서비스센터 상담사 업무. 무상접수 또는 유상접수로 분류. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열.",
+      "policy_document": "SOP.md"
+    },
+    "it-triage": {
+      "title": "IT 장애 배정",
+      "owner": "서비스데스크",
+      "steps": [
+        "retrieve",
+        "text"
+      ],
+      "documents": "holdout/office-v3/inputs/it-triage",
+      "instruction": "서비스데스크 업무. 장애 등급을 P1 또는 P2로 반환. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열.",
+      "policy_document": "SOP.md"
+    },
+    "change-control": {
+      "title": "운영 변경 심사",
+      "owner": "변경 관리자",
+      "steps": [
+        "retrieve",
+        "text"
+      ],
+      "documents": "holdout/office-v3/inputs/change-control",
+      "instruction": "변경 관리자 업무. 변경 창 진입 여부를 진행가능 또는 변경보류로 반환. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열.",
+      "policy_document": "SOP.md"
+    }
+  }
+}
