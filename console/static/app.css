@@ -429,7 +429,7 @@ footer {
 }
 .setup > div:first-child {
   z-index: 1;
-  width: 57%;
+  width: 100%;
 }
 .setup h2 {
   font-size: clamp(24px, 2.5vw, 36px);
@@ -441,13 +441,6 @@ footer {
 }
 .light {
   color: var(--ink);
-}
-.machine {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 42%;
-  background: url("/brand.png") right center / auto 96% no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #000 8%);
 }
 .target-picker {
   display: flex;
@@ -629,9 +622,6 @@ pre {
     grid-template-columns: 1fr;
     gap: 0;
   }
-  .machine {
-    background-size: auto 71%;
-  }
 }
 @media (max-width: 560px) {
   .workspace {
@@ -674,13 +664,6 @@ pre {
   .setup > div:first-child {
     width: 100%;
   }
-  .machine {
-    position: static;
-    align-self: center;
-    width: 215px;
-    height: 120px;
-    background-size: auto 100%;
-  }
   .pair {
     grid-template-columns: 1fr;
   }
@@ -717,8 +700,4 @@ pre {
 .range b {
   font: 500 12px var(--mono);
   color: #e0e7eb;
-}
-.machine {
-  background-size: 185% auto;
-  background-position: right center;
 }
