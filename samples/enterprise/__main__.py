@@ -46,7 +46,7 @@ CASES = [
 ]
 
 
-def invoke(model, messages, trace, stage, spans):
+def invoke(model, messages, trace, stage, spans, *, opener=urlopen):
     begin = time.perf_counter()
     sid = uuid4().hex[:16]
     body = {
@@ -76,7 +76,7 @@ def invoke(model, messages, trace, stage, spans):
             json.dumps(body).encode(),
             headers,
         )
-        with urlopen(req, timeout=180) as response:
+        with opener(req, timeout=180) as response:
             result = json.load(response)
         span["usage"] = result.get("usage", {})
         span["served_model"] = result.get("model")
@@ -92,7 +92,7 @@ def invoke(model, messages, trace, stage, spans):
         spans.append(span)
 
 
-def execute(config, index, case, cache, caption_prompt=SPATIAL):
+def execute(config, index, case, cache, caption_prompt=SPATIAL, *, opener=urlopen):
     agent, question, query, image = case[:4]
     trace = uuid4().hex
     start = time.perf_counter()
@@ -159,6 +159,7 @@ def execute(config, index, case, cache, caption_prompt=SPATIAL):
                     trace,
                     "describe_image",
                     spans,
+                    opener=opener,
                 )
                 if cache is not None:
                     cache[cache_key] = (caption, trace)
@@ -177,6 +178,7 @@ def execute(config, index, case, cache, caption_prompt=SPATIAL):
             trace,
             "answer",
             spans,
+            opener=opener,
         )
         row["raw"] = raw
         data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip()))
