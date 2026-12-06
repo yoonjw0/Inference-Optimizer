@@ -13,7 +13,7 @@
 
 첫 비교의 기존 답은 `Orange` 또는 `UNKNOWN`, 수정 후 답은 `orange, gray` 또는 `orange and gray`. 출장 규정 질문의 답과 근거는 `80000원`, `TRV00V0.md`. 파일 지문·고정 지시문·서빙 모델·revision이 일치할 때만 이미지 판독을 재사용. 새로운 질문에 대한 최종 답은 매번 생성. 파일럿은 한 조직의 한 프로세스 안에서 동작. 조직 공유 캐시를 도입할 때는 테넌트·문서 접근권·만료까지 키와 검증에 포함 필요.
 
-두 변경은 같은 작은 질문 세트에서 탐색·측정. 독립 평가 세트와 GPU 비교가 남아 있음. 운영비, GPU 절감률, 일반적인 속도 향상은 이 기록으로 추정 불가. [지시문 전후 요청](evidence/caption-prompt/requests.jsonl) · [재사용 전후 요청](evidence/caption-cache/requests.jsonl) · [측정 환경](evidence/environment.json)
+두 변경은 같은 작은 질문 세트에서 탐색·측정. 새 규정·사진의 [공유 모델 교체 회귀 검사](holdout/README.md)는 별도 실행. GPU 비교는 미측정. 운영비, GPU 절감률, 일반적인 속도 향상은 이 기록으로 추정 불가. [지시문 전후 요청](evidence/caption-prompt/requests.jsonl) · [재사용 전후 요청](evidence/caption-cache/requests.jsonl) · [측정 환경](evidence/environment.json)
 
 ## 재현
 

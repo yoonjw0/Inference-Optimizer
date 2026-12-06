@@ -1,0 +1,6 @@
+{
+  "name": "qwen-policy-q2",
+  "base": "http://127.0.0.1:18793/v1",
+  "checkpoint": "Qwen/Qwen2.5-0.5B-Instruct-GGUF/qwen2.5-0.5b-instruct-q2_k.gguf",
+  "revision": "9217f5db79a29953eb74d5343926648285ec7e67"
+}
