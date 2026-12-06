@@ -131,7 +131,7 @@ def execute(config, index, case, cache, caption_prompt=SPATIAL, *, opener=urlope
             v = models["vision"]
             path = Path(image)
             if not path.is_absolute():
-                path = ROOT / "corpus" / path
+                path = ROOT / "samples/benchmark/documents" / path
             image_sha = sha256(path.read_bytes()).hexdigest()
             cache_key = (v["base"], v["name"], v["revision"], image_sha, caption_prompt)
             if cache is not None and cache_key in cache:
@@ -280,7 +280,7 @@ def compare(config, index, out, change):
         warmup="one text and one image request before measurement",
         order=["as_is,to_be", "to_be,as_is"],
         workload_sha256=sha256(json.dumps(CASES).encode()).hexdigest(),
-        image_sha256=sha256((ROOT / "corpus/tray.png").read_bytes()).hexdigest(),
+        image_sha256=sha256((ROOT / "samples/benchmark/documents/tray.png").read_bytes()).hexdigest(),
         models={
             k: {i: v[i] for i in ("checkpoint", "revision", "name")}
             for k, v in config["models"].items()
@@ -309,7 +309,7 @@ def main():
     )
     args = p.parse_args()
     config = json.loads(args.config.read_text())
-    with closing(Index(ROOT / "corpus")) as idx:
+    with closing(Index(ROOT / "samples/benchmark/documents")) as idx:
         if args.command == "ask":
             if args.agent not in config["agents"]:
                 p.error("Unknown agent")

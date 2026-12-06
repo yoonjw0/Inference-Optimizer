@@ -11,9 +11,10 @@ from contextlib import contextmanager
 
 class Registry:
     def __init__(self, directory=None):
-        root = Path(directory or os.getenv("PIT_DATA", "runs/console"))
+        root = Path(directory or os.getenv("INFERENCE_OPTIMIZER_DATA", "runs/console"))
         root.mkdir(parents=True, exist_ok=True)
-        self.path = root / "pit.db"
+        legacy = root / "pit.db"
+        self.path = legacy if legacy.exists() else root / "optimizer.db"
         with self.connection() as db:
             db.executescript("""
             pragma journal_mode=WAL;

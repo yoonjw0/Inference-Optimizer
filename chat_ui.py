@@ -6,8 +6,7 @@ import streamlit as st
 from agent import ROOT, Index, run_agent
 from engine import AWQ
 
-st.set_page_config(page_title="Pit Droid · 문서 대화")
-st.image(str(ROOT / "brand" / "pit-droid.png"))
+st.set_page_config(page_title="Inference-Optimizer · 문서 대화")
 st.title("문서 대화")
 with st.sidebar:
     mode=st.radio("실행 환경",["fixture","live"],format_func=lambda s:{"fixture":"CPU 예제","live":"모델 서버"}[s])
@@ -23,7 +22,7 @@ for turn in st.session_state.turns:
 item=st.chat_input("문서에 대해 질문하거나 이미지를 첨부하세요.",accept_file=True,file_type=["png","jpg","jpeg","webp"])
 if item and item.text:
     history=[{"role":t["role"],"content":t["content"]} for t in st.session_state.turns[-8:]]
-    idx=Index(Path(os.getenv("LAB_CORPUS",ROOT/"corpus")))
+    idx=Index(Path(os.getenv("LAB_CORPUS",ROOT/"samples/benchmark/documents")))
     with TemporaryDirectory() as tmp:
         key=None
         if item.files:

@@ -37,7 +37,7 @@ function error(e) {
   $("#error").textContent = e?.message || "";
 }
 async function api(path, method = "GET", data) {
-  const token = sessionStorage.getItem("pit.token");
+  const token = sessionStorage.getItem("inference-optimizer.token");
   const r = await fetch(path, {
     method,
     headers: {
@@ -359,7 +359,7 @@ function workflow() {
   const d = state.detail;
   return (
     '<section class="panel">' +
-    moduleHead("PIT CREW", "대상별 진단") +
+    moduleHead("진단", "대상별 진단") +
     (d
       ? "<p>" +
         esc(d.target.name) +
@@ -462,7 +462,7 @@ function render() {
     list() +
     "</section>";
   const hero =
-    '<div class="hero"><div><div class="module">PIT DROID / FLEET</div><h2>' +
+    '<div class="hero"><div><div class="module">Inference-Optimizer / FLEET</div><h2>' +
     (!state.rows.length
       ? "첫 추론 서버를 연결하세요"
       : state.rows.some((r) => r.latest.status !== "online")
@@ -477,7 +477,7 @@ function render() {
           ? "선택한 대상은 합성 데모입니다."
           : "각 대상을 선택하면 모델과 리소스를 확인할 수 있습니다.")
       : "등록한 서버와 모델 API의 상태를 한곳에서 확인합니다.") +
-    '</p></div><img src="/brand.png" alt="GPU 모듈을 정비하는 핏 드로이드"></div>';
+    '</p></div></div>';
   const body = {
     overview: () =>
       hero +
@@ -682,8 +682,8 @@ document.addEventListener("click", async (e) => {
       const r = await fetch(
         "/api/targets/" + state.selected + "/trials/" + d.job + "/" + d.file,
         {
-          headers: sessionStorage.getItem("pit.token")
-            ? { Authorization: "Bearer " + sessionStorage.getItem("pit.token") }
+          headers: sessionStorage.getItem("inference-optimizer.token")
+            ? { Authorization: "Bearer " + sessionStorage.getItem("inference-optimizer.token") }
             : {},
         },
       );
@@ -736,7 +736,7 @@ document.addEventListener("click", async (e) => {
           row("계획 대상 모델", p.candidate?.model) +
           '<p class="sub">준비한 GPU 호스트에서 실행하면 기준·후보를 기동해 비교합니다.</p><pre>' +
           esc(
-            "python3 pitdroid.py tune " +
+            "python3 inference_optimizer.py tune " +
               d.plan +
               " --start --device GPU --repeats 2 --out runs/" +
               d.plan,
@@ -805,7 +805,7 @@ $("#ask").onsubmit = (e) => {
 };
 $("#authform").onsubmit = async (e) => {
   e.preventDefault();
-  sessionStorage.setItem("pit.token", $("#authvalue").value);
+  sessionStorage.setItem("inference-optimizer.token", $("#authvalue").value);
   $("#authvalue").value = "";
   $("#access").close();
   try {

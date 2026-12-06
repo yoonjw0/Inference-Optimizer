@@ -28,7 +28,7 @@ class SharedModelRegression(unittest.TestCase):
         candidate = {**config["models"]["text"], "revision": "a" * 40, "name": "candidate"}
 
         def prepare(folder, _):
-            for doc in (holdout.HERE / "corpus").glob("*.md"):
+            for doc in (holdout.HERE / "documents").glob("*.md"):
                 (folder / doc.name).write_bytes(doc.read_bytes())
             for name in holdout.PHOTOS:
                 (folder / name).write_bytes(b"fixture")

@@ -35,7 +35,7 @@ def prepare(folder, photo_dir):
             raise ValueError("Photo SHA-256 mismatch: " + original)
         (folder / name).write_bytes(data)
         hashes[name] = digest
-    for doc in sorted((HERE / "corpus").glob("*.md")):
+    for doc in sorted((HERE / "documents").glob("*.md")):
         data = doc.read_bytes()
         (folder / doc.name).write_bytes(data)
         hashes[doc.name] = sha256(data).hexdigest()
