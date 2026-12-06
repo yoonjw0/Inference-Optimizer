@@ -1,0 +1,20 @@
+{
+  "backend": "fixture",
+  "model": "Qwen/Qwen3-32B-AWQ",
+  "platform": "macOS-27.0-arm64-arm-64bit-Mach-O",
+  "gpu": null,
+  "device_label": "unspecified",
+  "engine_label": "unspecified",
+  "revision": "unspecified",
+  "scenario": "qa",
+  "profile": "baseline",
+  "faq_workers": 2,
+  "qa_workers": 8,
+  "qa_count": 30,
+  "qps": 30.0,
+  "warmup": 1,
+  "cases_sha": "c98c6fc2de54f4f457f684d812bb32b1d7899e5c257a94eb0265e492c93923c3",
+  "corpus_sha": "2a20a3d2902c03c9c8a2b1ddfb9c1ea7fd9261a125959229579f5143e84112e9",
+  "code_sha": "b67aec7a5850e21336119a04a7fe01f375262d26dff3fcc776903d318dfbea9a",
+  "started_utc": "2026-12-06T05:49:08Z"
+}

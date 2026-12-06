@@ -1,0 +1,2 @@
+{"id": "tray-top", "question": "트레이 그림 윗줄에 사용 중인 슬롯은 몇 개인가? 숫자만 답해.", "image": "tray.png", "answer": "3", "source": "tray.png"}
+{"id": "tray-bottom", "question": "트레이 그림 아랫줄에 사용 중인 슬롯은 몇 개인가? 숫자만 답해.", "image": "tray.png", "answer": "2", "source": "tray.png"}

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+.venv/
+runs/
+inference-jones-*/
+*-plan.json
+baseline.json
+vision.json
+cold-*.json
