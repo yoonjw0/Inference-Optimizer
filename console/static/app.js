@@ -26,8 +26,9 @@ const state = {
 const views = {
   overview: ["관제 개요", "서빙 인프라의 연결 상태와 주요 성능 지표"],
   fleet: ["서빙 대상", "엔드포인트별 연결 정보와 하드웨어 구성"],
-  models: ["모델", "서빙 중인 모델과 게이트웨이 사용량"],
+  models: ["모델 벤치마크", "모델별 공개 평가 결과와 내 서빙 환경의 관측값"],
   opt: ["최적화 실험", "대상의 병목 진단부터 설정 비교와 결과 검토까지"],
+  wiki: ["스터디 백서", "추론 엔진의 동작 원리, 재현 가능한 실습과 실험 기록"],
   mcp: ["MCP 연결", "외부 클라이언트에서 사용할 연결 주소와 조회 도구"],
 };
 const fmt = (v, unit = "") =>
@@ -79,7 +80,7 @@ async function sync() {
     state.model = d?.latest.models?.[0] || "";
   $("#clock").textContent = "동기화 " + when(data.now);
   error(null);
-  render();
+  if (state.view !== "wiki") render();
 }
 const pill = (s) =>
   '<span class="pill ' +
@@ -105,7 +106,7 @@ function list() {
         '" data-target="' +
         esc(t.id) +
         '"><span class="cluster"><i class="tile">' +
-        (t.kind === "api" ? "◇" : "▤") +
+        (t.kind === "api" ? '<i class="ui-icon" style="--glyph:url(/static/assets/icons/network.svg)" aria-hidden="true"></i>' : '<i class="ui-icon" style="--glyph:url(/static/assets/icons/server.svg)" aria-hidden="true"></i>') +
         "</i><span><b>" +
         esc(t.name) +
         "</b><small>" +
@@ -122,29 +123,13 @@ function list() {
     )
     .join("");
 }
-function models(all = false) {
-  const rows = all
-    ? state.rows
-    : state.rows.filter((r) => r.target.id === state.selected);
-  return (
-    rows
-      .flatMap(({ target: t, latest: s }) =>
-        (s.models || []).map(
-          (m) =>
-            '<div class="modelrow"><div class="stack"><b>' +
-            esc(m) +
-            '</b><small class="sub">' +
-            esc(t.name) +
-            (t.demo ? " · DEMO" : "") +
-            '</small></div><button class="quiet" data-model="' +
-            esc(m) +
-            '" data-owner="' +
-            esc(t.id) +
-            '">진단</button></div>',
-        ),
-      )
-      .join("") || empty("최근 수집된 모델이 없습니다.")
-  );
+function models() {
+  const detail = state.detail;
+  return (detail?.latest.models || []).map(name =>
+    `<div class="modelrow"><span class="rank-name">${modelBoard.logo(name)}<span class="stack"><b>${esc(name)}</b>
+    <small>${esc(detail.target.name)}${detail.target.demo ? " · 합성 데모" : ""}</small></span></span>
+    <button class="quiet" data-model="${esc(name)}" data-owner="${esc(detail.target.id)}">진단</button></div>`
+  ).join("") || empty("최근 수집된 모델이 없습니다.");
 }
 function cards() {
   const total = state.rows.length,
@@ -295,14 +280,14 @@ function draw() {
   ctx.font = "10px monospace";
   for (const fraction of [0, 0.5, 1]) {
     const y = bottom - fraction * (bottom - top);
-    ctx.fillStyle = "#34454e";
+    ctx.fillStyle = "#dce4f1";
     ctx.fillRect(left, y, right - left, 1);
-    ctx.fillStyle = "#afc0ca";
+    ctx.fillStyle = "#637083";
     ctx.fillText(fmt(ceiling * fraction), right + 6, y + 3);
   }
   const start = samples[0]?.at,
     duration = samples.at(-1)?.at - start;
-  ctx.strokeStyle = ctx.fillStyle = "#b4e6ba";
+  ctx.strokeStyle = ctx.fillStyle = "#2265c4";
   ctx.lineWidth = 2.5;
   let previous;
   for (const sample of samples) {
@@ -476,7 +461,7 @@ function workflow() {
   return `<div class="grid experiments"><section class="panel">
     ${moduleHead("비교할 설정")}
     ${plans.map(([key, title, purpose]) =>
-      `<button class="plan-choice" data-recipe="${key}" aria-pressed="${key === state.recipe}"><span class="stack"><strong>${title}</strong><small>${purpose}</small></span><span aria-hidden="true">→</span></button>`
+      `<button class="plan-choice" data-recipe="${key}" aria-pressed="${key === state.recipe}"><span class="stack"><strong>${title}</strong><small>${purpose}</small></span><i class="ui-icon" style="--glyph:url(/static/assets/icons/arrow-up-right.svg)" aria-hidden="true"></i></button>`
     ).join("")}</section>
     <section class="panel preview">${moduleHead(esc(planTitle(state.recipe)), "<small>실행 계획</small>")}
       <div id="planPreview" data-recipe="${state.recipe}">계획 조회 중…</div></section></div>
@@ -524,23 +509,10 @@ function gatewayPanel() {
   if (!d) return "";
   return (
     '<section class="panel">' +
-    moduleHead("모델별 사용 현황") +
-    (d.traffic
-      .map((r) =>
-        row(
-          esc(r.model),
-          r.requests +
-            "건 · 오류 " +
-            r.errors +
-            " · 출력 " +
-            r.tokens +
-            " tokens",
-        ),
-      )
-      .join("") || empty("게이트웨이를 경유한 요청이 아직 없습니다.")) +
-    Object.entries(d.policies)
+    moduleHead("모델별 출력 정책") +
+    (Object.entries(d.policies)
       .map(([m, c]) => row(esc(m), "출력 한도 " + c))
-      .join("") +
+      .join("") || empty("설정한 출력 한도가 없어요.")) +
     (d.changes.length
       ? "<h3>최근 변경</h3>" +
         d.changes
@@ -559,10 +531,10 @@ function gatewayPanel() {
   );
 }
 function render() {
+  document.body.dataset.view = state.view;
   const [title, description] = views[state.view];
-  $("#demo").hidden = state.rows.some((r) => r.target.demo) || (state.loaded && !state.rows.length && state.view === "overview");
-  $("#add").hidden =
-    state.loaded && !state.rows.length && state.view === "overview";
+  $("#demo").hidden = !["overview","fleet"].includes(state.view) || state.rows.some((r) => r.target.demo) || (state.loaded && !state.rows.length && state.view === "overview");
+  $("#add").hidden = !["fleet","overview"].includes(state.view) || (state.loaded && !state.rows.length && state.view === "overview");
   $("#heading").textContent = title;
   $("#description").textContent = description;
   document.title = title + " · Inference-Optimizer";
@@ -571,6 +543,12 @@ function render() {
       button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
+  const wiki = state.view === "wiki";
+  $("#clock").hidden = wiki;
+  if (wiki) {
+    $("#demo").hidden = $("#add").hidden = true;
+    return;
+  }
   const inventory = `<section class="panel">${moduleHead("서빙 대상", state.view === "overview" ? inline("fleet", "대상 관리 →") : "")}${list()}</section>`;
   const setup = `<section class="setup"><div><h2>첫 서빙 대상을 연결하세요</h2>
     <p>사용 중인 추론 서버나 모델 API에서 수집을 시작하세요.</p>
@@ -589,13 +567,13 @@ function render() {
   const body = {
     overview: () =>
       state.detail
-        ? cards() +
-          `<div class="grid"><div>${signalView()}${modelPanel}</div><div>${attentionPanel()}${inventory}${telemetry()}</div></div>`
+        ? `<div class="overview-lead">${signalView()}<section class="panel scope-metrics">${moduleHead("서빙 현황")}${cards()}</section></div>
+          <div class="grid"><div>${attentionPanel()}${modelPanel}</div><div>${inventory}${telemetry()}</div></div>`
         : setup,
     fleet: () =>
       `<div class="grid inventory"><div>${inventory}</div><div>${detailPanel()}${state.detail ? telemetry() : ""}</div></div>`,
     models: () =>
-      `<section class="panel">${moduleHead("전체 모델")}${models(true)}</section>${context}${gatewayPanel()}`,
+      modelBoard.view(context, trialPanel() + gatewayPanel()),
     opt: () => context + workflow(),
     mcp: () => `<div class="grid"><section class="panel">${moduleHead("연결 방식")}
       <h3>Streamable HTTP</h3><pre>${esc(location.origin)}/mcp</pre>
@@ -933,7 +911,8 @@ $("#authform").onsubmit = async (e) => {
   $("#authvalue").value = "";
   $("#access").close();
   try {
-    await sync();
+    if (state.view === "wiki") studyWiki.open(location.hash.slice(6));
+    else await sync();
   } catch (x) {
     error(x);
   }
@@ -969,14 +948,17 @@ document.addEventListener("change", (event) => {
     selectTarget(event.target.value).catch(error);
 });
 function navigate() {
-  const view = location.hash.slice(1);
+  const hash = location.hash.slice(1);
+  const view = hash.startsWith("wiki/") ? "wiki" : hash;
   state.view = Object.hasOwn(views, view) ? view : "overview";
   render();
+  if (state.view === "wiki") studyWiki.open(hash.slice(5));
+  else if (!state.loaded) sync().catch(error);
 }
 window.addEventListener("hashchange", navigate);
 window.addEventListener("resize", draw);
 navigate();
-sync().catch(error);
 setInterval(() => {
-  if (!document.hidden) sync().catch(error);
+  if (document.hidden || state.view === "wiki" || (state.view === "models" && modelBoard.isPublic())) return;
+  if (!document.activeElement?.matches("select")) sync().catch(error);
 }, 10000);

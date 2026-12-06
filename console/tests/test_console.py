@@ -170,6 +170,21 @@ class ConsoleTest(unittest.TestCase):
                 m, json.loads(self.seen[-1].content)["messages"][0]["content"]
             )
 
+    def test_whitepaper_import_search_and_workspace_persistence(self):
+        client = self.client
+        md = "# 측정 일지\n\n첫 비교 기록\n\n## 조건\n\n토큰도착률 <script>x</script>"
+        data = {"category": "record", "markdown": md}
+        article = client.post("/api/wiki", json=data).json()["id"]
+        self.assertEqual(client.post("/api/wiki", json=data).json()["id"], article)
+        self.assertEqual([a["id"] for a in client.get("/api/wiki?q=토큰도착률&category=record").json()], [article])
+        self.assertEqual(client.get("/api/wiki?q=토큰도착률&category=lab").json(), [])
+        with TestClient(create(self.tmp.name, polling=False)) as reopened:
+            saved = reopened.get("/api/wiki/" + article, headers=client.headers).json()
+        self.assertEqual(saved["outline"][0]["text"], "조건")
+        self.assertNotIn("<script>", saved["html"])
+        self.assertEqual(client.post("/api/wiki", json={**data, "markdown": "본문만"}).status_code, 400)
+        self.assertEqual(client.get("/api/wiki/missing").status_code, 404)
+
     def test_demo_executes_existing_comparison_and_returns_evidence(self):
         c = self.client
         d = c.post("/api/demo").json()
