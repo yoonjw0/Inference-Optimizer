@@ -40,7 +40,8 @@
         "text"
       ],
       "documents": "holdout/office-v3/inputs/invoice-review",
-      "instruction": "매입 담당자 업무. 전표에서 지급가능 또는 지급보류 중 판정만 반환. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열."
+      "instruction": "매입 담당자 업무. 전표에서 지급가능 또는 지급보류 중 판정만 반환. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열.",
+      "policy_document": "SOP.md"
     },
     "stock-release": {
       "title": "창고 출고",
@@ -50,7 +51,8 @@
         "text"
       ],
       "documents": "holdout/office-v3/inputs/stock-release",
-      "instruction": "물류 담당자 업무. 로트 할당 여부를 할당가능 또는 할당보류로 답변. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열."
+      "instruction": "물류 담당자 업무. 로트 할당 여부를 할당가능 또는 할당보류로 답변. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열.",
+      "policy_document": "SOP.md"
     },
     "warranty": {
       "title": "수리 보증 접수",
@@ -60,7 +62,8 @@
         "text"
       ],
       "documents": "holdout/office-v3/inputs/warranty",
-      "instruction": "서비스센터 상담사 업무. 무상접수 또는 유상접수로 분류. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열."
+      "instruction": "서비스센터 상담사 업무. 무상접수 또는 유상접수로 분류. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열.",
+      "policy_document": "SOP.md"
     },
     "it-triage": {
       "title": "IT 장애 배정",
@@ -70,7 +73,8 @@
         "text"
       ],
       "documents": "holdout/office-v3/inputs/it-triage",
-      "instruction": "서비스데스크 업무. 장애 등급을 P1 또는 P2로 반환. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열."
+      "instruction": "서비스데스크 업무. 장애 등급을 P1 또는 P2로 반환. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열.",
+      "policy_document": "SOP.md"
     },
     "change-control": {
       "title": "운영 변경 심사",
@@ -80,7 +84,8 @@
         "text"
       ],
       "documents": "holdout/office-v3/inputs/change-control",
-      "instruction": "변경 관리자 업무. 변경 창 진입 여부를 진행가능 또는 변경보류로 반환. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열."
+      "instruction": "변경 관리자 업무. 변경 창 진입 여부를 진행가능 또는 변경보류로 반환. 판단에는 기준 문서와 해당 건의 기록만 사용. source에는 사용한 두 파일명을 | 로 구분. 자료에 없으면 answer는 UNKNOWN, source는 빈 문자열.",
+      "policy_document": "SOP.md"
     }
   }
 }
