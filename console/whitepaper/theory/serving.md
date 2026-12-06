@@ -17,4 +17,4 @@ Continuous batching은 생성이 끝난 요청이 빠져나간 자리에 새 요
 
 반복 문구에서는 추측 토큰이 잘 맞더라도 자유 생성에서는 채택률이 낮아질 수 있다. 두 종류의 입력을 분리해서 기록한다. 분리 서빙은 각 단계의 용량을 독립적으로 조절할 수 있지만, prefill 결과를 decode worker로 보내는 비용이 생긴다. 장비가 한 대뿐이면 분리 구성은 설계 검토로 남기고 측정한 경로를 명시한다.
 
-[혼합 부하 실습](#wiki/mixed-load) · [NVIDIA Dynamo](https://docs.nvidia.com/dynamo/) · [vLLM 추측 디코딩](https://docs.vllm.ai/en/latest/features/speculative_decoding/)
+[혼합 부하 검증 절차](#wiki/mixed-load) · [NVIDIA Dynamo](https://docs.nvidia.com/dynamo/) · [vLLM 추측 디코딩](https://docs.vllm.ai/en/latest/features/speculative_decoding/)

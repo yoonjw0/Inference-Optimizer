@@ -14,6 +14,7 @@ const state = {
   recipe: "prefix-cache",
   loaded: false,
   rows: [],
+  recipes: [],
   selected: "",
   detail: null,
   model: "",
@@ -24,11 +25,16 @@ const state = {
   agent: null,
 };
 const views = {
-  overview: ["관제 개요", "서빙 인프라의 연결 상태와 주요 성능 지표"],
+  overview: ["대시보드", "서빙 인프라의 연결 상태와 주요 성능 지표"],
+  pipeline: ["최적화 파이프라인", "계획한 기법, 진행 중인 비교와 검토할 판정"],
+  activity: ["활동 기록", "선택한 서빙 대상의 비교 실행, 정책 변경과 운영 메모"],
+  reports: ["성능 리포트", "동일 워크로드에서 측정한 지연·처리량과 응답 품질"],
+  integrations: ["연동", "추론 서버, 모델 API와 외부 클라이언트 연결"],
+  settings: ["설정", "시작 화면, 자동 갱신과 콘솔 접속 설정"],
   fleet: ["서빙 대상", "엔드포인트별 연결 정보와 하드웨어 구성"],
   models: ["모델 벤치마크", "모델별 공개 평가 결과와 내 서빙 환경의 관측값"],
-  opt: ["최적화 실험", "대상의 병목 진단부터 설정 비교와 결과 검토까지"],
-  wiki: ["스터디 백서", "추론 엔진의 동작 원리, 재현 가능한 실습과 실험 기록"],
+  opt: ["비교 실행", "대상의 병목 진단부터 설정 비교와 결과 검토까지"],
+  wiki: ["기술 백서", "추론 엔진의 동작 원리, 구성별 적용 절차와 검증 기록"],
   mcp: ["MCP 연결", "외부 클라이언트에서 사용할 연결 주소와 조회 도구"],
 };
 const fmt = (v, unit = "") =>
@@ -68,6 +74,7 @@ async function sync() {
     data = await api("/api/inventory");
   if (mine !== generation) return;
   state.rows = data.targets;
+  state.recipes = data.recipes || [];
   state.poll = data.poll_seconds;
   state.agent = data.agent_model;
   if (!state.rows.some((r) => r.target.id === state.selected))
@@ -81,6 +88,7 @@ async function sync() {
   $("#clock").textContent = "동기화 " + when(data.now);
   error(null);
   if (state.view !== "wiki") render();
+  else scope();
 }
 const pill = (s) =>
   '<span class="pill ' +
@@ -387,7 +395,7 @@ const decisionReasons = {
   objective_unavailable: "목표 지표 미수집", objective_did_not_improve: "목표 지표 개선 없음",
   improved: "채택 기준 충족",
 };
-const planTitle = id => plans.find(([key]) => key === id)?.[1] || id;
+const planTitle = id => plans.find(([key]) => key === id)?.[1] || state.recipes.find(r=>r.id===id)?.name || id;
 
 const planRequests = new Map();
 function loadPlan(id) {
@@ -459,7 +467,8 @@ function updatePreview(expanded) {
 function workflow() {
   const d = state.detail;
   return `<div class="grid experiments"><section class="panel">
-    ${moduleHead("비교할 설정")}
+    ${moduleHead("비교할 설정", '<a class="action-link" href="#pipeline">보드로 →</a>')}
+    <label>전체 기법<select id="configRecipe">${state.recipes.map(r=>`<option value="${esc(r.id)}" ${r.id===state.recipe?"selected":""}>${esc(planTitle(r.id))}</option>`).join("")}</select></label>
     ${plans.map(([key, title, purpose]) =>
       `<button class="plan-choice" data-recipe="${key}" aria-pressed="${key === state.recipe}"><span class="stack"><strong>${title}</strong><small>${purpose}</small></span><i class="ui-icon" style="--glyph:url(/static/assets/icons/arrow-up-right.svg)" aria-hidden="true"></i></button>`
     ).join("")}</section>
@@ -539,13 +548,15 @@ function render() {
   $("#description").textContent = description;
   document.title = title + " · Inference-Optimizer";
   document.querySelectorAll("[data-nav]").forEach((button) => {
-    if (button.dataset.nav === state.view)
+    const parent = {opt:"pipeline",fleet:"integrations",mcp:"integrations"};
+    if (button.dataset.nav === (parent[state.view] || state.view))
       button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
   const wiki = state.view === "wiki";
   $("#clock").hidden = wiki;
   if (wiki) {
+    scope();
     $("#demo").hidden = $("#add").hidden = true;
     return;
   }
@@ -565,10 +576,15 @@ function render() {
         .join("")}</select></label>`
     : "";
   const body = {
+    pipeline: () => workspace.pipeline(context),
+    activity: () => workspace.activity(context),
+    reports: () => workspace.reports(context),
+    integrations: () => workspace.integrations(),
+    settings: () => workspace.settings(),
     overview: () =>
       state.detail
         ? `<div class="overview-lead">${signalView()}<section class="panel scope-metrics">${moduleHead("서빙 현황")}${cards()}</section></div>
-          <div class="grid"><div>${attentionPanel()}${modelPanel}</div><div>${inventory}${telemetry()}</div></div>`
+          ${workspace.dashboard(state.detail)}<div class="grid"><div>${attentionPanel()}${modelPanel}</div><div>${inventory}${telemetry()}</div></div>`
         : setup,
     fleet: () =>
       `<div class="grid inventory"><div>${inventory}</div><div>${detailPanel()}${state.detail ? telemetry() : ""}</div></div>`,
@@ -597,6 +613,7 @@ function render() {
     ? body[state.view]()
     : empty("워크스페이스를 불러오는 중입니다.");
   updatePreview(expanded);
+  if(state.view === "reports") workspace.hydrateReport();
   requestAnimationFrame(draw);
   scope();
 }
@@ -624,6 +641,9 @@ const threadKey = () => JSON.stringify([state.selected, state.model]);
 function chatRender() {
   const key = threadKey(),
     msgs = state.threads.get(key) || [];
+  const thread = $("#thread");
+  const nearEnd = thread.scrollHeight-thread.scrollTop-thread.clientHeight < 50;
+  $("#chatMode").textContent = state.agent ? "운영 모델 · "+state.agent : "관측 데이터 기반 진단";
   $("#thread").innerHTML =
     msgs
       .map(
@@ -658,28 +678,28 @@ function chatRender() {
           "</div>",
       )
       .join("") ||
-    '<div class="empty">' +
-      (state.selected
-        ? (state.agent
-            ? "운영 모델 · " + esc(state.agent)
-            : "수집값 기반 진단 모드") +
-          "<br>현재 선택한 대상의 상태를 물어보세요."
-        : "대상을 먼저 등록하거나 데모를 연결하세요.") +
-      "</div>";
+    `<div class="chat-welcome"><span class="chat-mark">${workspaceIcon()}</span><h3>${state.selected?"어떤 상태를 확인할까요?":"서빙 대상을 연결하세요"}</h3>
+      <p>${state.selected?esc(state.detail?.target.name || "")+"의 관측값으로 병목과 비교할 설정을 확인하세요.":"추론 서버 또는 모델 API를 연결하면 이곳에서 진단을 시작할 수 있어요."}</p>
+      ${state.selected?"":'<a href="#integrations" id="chatConnect">연동 열기 →</a>'}</div>`;
   $("#chips").innerHTML = state.selected
     ? ["병목 진단", "GPU 사양", "출력 한도 512 적용"]
-        .map((x) => '<button data-ask="' + x + '">' + x + "</button>")
-        .join("")
+        .map(x => '<button data-ask="' + x + '">' + x + '</button>').join("")
     : "";
   $("#ask button").disabled = !state.selected || state.busy.has(key);
   $("#question").disabled = !state.selected;
-  $("#thread").scrollTop = $("#thread").scrollHeight;
+  if (nearEnd || state.busy.has(key)) thread.scrollTop = thread.scrollHeight;
+}
+const workspaceIcon = () => '<i class="ui-icon" style="--glyph:url(/static/assets/icons/messages-square.svg)" aria-hidden="true"></i>';
+function closeChat() {
+  $("#chat").hidden = true;
+  $("#launcher").setAttribute("aria-expanded", "false");
+  $("#launcher").focus();
 }
 function openChat() {
   $("#chat").hidden = false;
   $("#launcher").setAttribute("aria-expanded", "true");
   chatRender();
-  $("#question").focus();
+  if ($("#question").disabled) $("#closeChat").focus(); else $("#question").focus();
 }
 async function ask(text) {
   const key = threadKey();
@@ -724,6 +744,7 @@ function showInfo(title, markup) {
   if (!$("#info").open) $("#info").showModal();
 }
 document.addEventListener("click", async (e) => {
+  if (e.target.closest("#chatConnect")) closeChat();
   const b = e.target.closest("button");
   if (!b) return;
   const d = b.dataset;
@@ -816,7 +837,7 @@ document.addEventListener("click", async (e) => {
       });
       m.job = job.id;
       m.content +=
-        "\n비교를 시작했습니다. 최적화 화면에서 판정서를 확인할 수 있습니다.";
+        "\n비교 실행을 시작했어요. 완료 후 성능 리포트에서 판정서를 확인하세요.";
       location.hash = "opt";
       await sync();
       return;
@@ -879,8 +900,7 @@ document.addEventListener("click", async (e) => {
     if (b.id === "launcher" || b.id === "closeChat") {
       if ($("#chat").hidden) openChat();
       else {
-        $("#chat").hidden = true;
-        $("#launcher").setAttribute("aria-expanded", "false");
+        closeChat();
       }
       return;
     }
@@ -912,7 +932,7 @@ $("#authform").onsubmit = async (e) => {
   $("#access").close();
   try {
     if (state.view === "wiki") studyWiki.open(location.hash.slice(6));
-    else await sync();
+    await sync();
   } catch (x) {
     error(x);
   }
@@ -944,21 +964,24 @@ $("#regform").onsubmit = async (e) => {
   }
 };
 document.addEventListener("change", (event) => {
+  if (event.target.id === "configRecipe") {state.recipe=event.target.value;render();$("#configRecipe")?.focus();}
   if (event.target.id === "targetPicker")
     selectTarget(event.target.value).catch(error);
 });
 function navigate() {
-  const hash = location.hash.slice(1);
+  const hash = location.hash.slice(1) || workspace.pref("home") || "overview";
   const view = hash.startsWith("wiki/") ? "wiki" : hash;
   state.view = Object.hasOwn(views, view) ? view : "overview";
   render();
   if (state.view === "wiki") studyWiki.open(hash.slice(5));
-  else if (!state.loaded) sync().catch(error);
+  if (!state.loaded) sync().catch(error);
 }
 window.addEventListener("hashchange", navigate);
 window.addEventListener("resize", draw);
 navigate();
 setInterval(() => {
-  if (document.hidden || state.view === "wiki" || (state.view === "models" && modelBoard.isPublic())) return;
-  if (!document.activeElement?.matches("select")) sync().catch(error);
+  if (workspace.pref("refresh")==="off" || document.querySelector("dialog[open]") || document.hidden || state.view === "wiki" || (state.view === "models" && modelBoard.isPublic())) return;
+  if (!document.activeElement?.matches("select,textarea,input")) sync().catch(error);
 }, 10000);
+
+document.addEventListener("keydown", e => { if(e.key==="Escape" && !$("#chat").hidden && !document.querySelector("dialog[open]")) closeChat(); });

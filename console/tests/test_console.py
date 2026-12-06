@@ -2,6 +2,7 @@
 
 import json
 import os
+from pathlib import Path
 from tempfile import TemporaryDirectory
 import time
 import unittest
@@ -170,6 +171,14 @@ class ConsoleTest(unittest.TestCase):
                 m, json.loads(self.seen[-1].content)["messages"][0]["content"]
             )
 
+    def test_product_vocabulary_in_console_and_bundled_chapters(self):
+        root = Path(__file__).resolve().parents[1]
+        sources = [root / "static/index.html", *(root / "static").glob("*.js"),
+                   *(root / "whitepaper").rglob("*.md")]
+        for source in sources:
+            with self.subTest(path=source.name):
+                self.assertNotRegex(source.read_text(), "스터디|실험")
+
     def test_whitepaper_import_search_and_workspace_persistence(self):
         client = self.client
         md = "# 측정 일지\n\n첫 비교 기록\n\n## 조건\n\n토큰도착률 <script>x</script>"
@@ -192,6 +201,11 @@ class ConsoleTest(unittest.TestCase):
         self.assertEqual(d["latest"]["gpu_util"], d["latest"]["gpus"][0]["util"])
         self.assertEqual(d["latest"]["cores"], 32)
         path = f"/api/targets/{key}/trials"
+        plan = f"/api/targets/{key}/planned/kv-precision"
+        for _ in range(2):
+            self.assertEqual(c.put(plan).status_code, 200)
+        self.assertEqual(c.post(f"/api/targets/{key}/notes", json={"body":"다음 실행 조건 확인"}).status_code, 201)
+        self.assertEqual(len(c.get("/api/targets/"+key).json()["planned"]), 1)
         bad = c.post(path, json={"model": MODELS[1], "recipe": "kv-precision"})
         self.assertEqual(bad.status_code, 400)
         job = c.post(path, json={"model": MODELS[0], "recipe": "kv-precision"}).json()
@@ -203,6 +217,17 @@ class ConsoleTest(unittest.TestCase):
                 break
             time.sleep(0.1)
         self.assertEqual(info["verdict"], "inconclusive")
+        detail = c.get("/api/targets/"+key).json()
+        self.assertEqual(detail["planned"], [])
+        self.assertEqual(len(detail["plan_history"]), 1)
+        self.assertEqual(detail["notes"][0]["body"], "다음 실행 조건 확인")
+        url = f"/api/reports/{key}/{job['id']}"
+        report = c.get(url).json()
+        for pair in report["repetitions"]:
+            self.assertIsNone(pair["baseline"]["qa_p95_ttft_ms"])
+            self.assertIsNotNone(pair["candidate"]["qa_p95_e2e_ms"])
+            self.assertEqual(pair["candidate"]["qa_quality"], 1)
+        self.assertEqual(c.get(url.replace(key,"unknown")).status_code, 404)
         decision = c.get(path + "/" + job["id"] + "/decision.json").json()
         self.assertEqual(decision["verdict"], "inconclusive")
         load = c.get("/api/targets/" + key).json()["fixture_load"]
