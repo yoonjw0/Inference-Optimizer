@@ -11,6 +11,7 @@ const esc = (v) =>
 const state = {
   view: "overview",
   signal: "",
+  recipe: "prefix-cache",
   loaded: false,
   rows: [],
   selected: "",
@@ -18,6 +19,7 @@ const state = {
   model: "",
   threads: new Map(),
   busy: new Set(),
+  startingRehearsal: false,
   poll: 30,
   agent: null,
 };
@@ -300,7 +302,7 @@ function draw() {
   }
   const start = samples[0]?.at,
     duration = samples.at(-1)?.at - start;
-  ctx.strokeStyle = ctx.fillStyle = "#ffb04b";
+  ctx.strokeStyle = ctx.fillStyle = "#b4e6ba";
   ctx.lineWidth = 2.5;
   let previous;
   for (const sample of samples) {
@@ -334,12 +336,15 @@ function trialPanel() {
       .map(
         (r) =>
           '<div class="modelrow"><div class="stack"><b>' +
-          esc(r.recipe) +
+          esc(planTitle(r.recipe)) +
           "</b><small>" +
           esc(r.mode === "live" ? "GPU" : "CPU 리허설") +
           " · " +
-          esc(r.verdict || r.status) +
+          esc(verdicts[r.verdict || r.status] || r.verdict || r.status) +
+          " · " + esc(new Date(r.started * 1000).toLocaleString("ko-KR")) +
+          " · " + esc(r.model) +
           "</small></div><div>" +
+          (r.status === "complete" ? `<button class="inline" data-result="${esc(r.id)}">결과 비교</button> ` : "") +
           (r.status === "complete"
             ? [
                 "decision.md",
@@ -372,30 +377,126 @@ function trialPanel() {
     "</section>"
   );
 }
+const plans = [
+  ["prefix-cache", "프리픽스 캐시", "반복 입력의 첫 응답 시간"],
+  ["kv-precision", "KV 캐시 정밀도", "요청 완료 시간"],
+  ["ngram", "N-gram 추측 디코딩", "출력 토큰당 시간"],
+  ["weight-precision", "가중치 정밀도", "양자화에 따른 응답 성능"],
+  ["attention-kernel", "어텐션 커널", "출력 토큰당 시간"],
+];
+const metricNames = {
+  followup_ttft: ["후속 턴 첫 응답 중앙값", "ms"], ttft: ["첫 응답 P95", "ms"],
+  e2e: ["요청 완료 P95", "ms"], tpot: ["출력 토큰당 시간 P95", "ms"],
+  faq_goodput: ["유효 FAQ 처리량", "건/분"],
+};
+const verdicts = {
+  consistent_improvement: "반복 개선", single_run_improvement: "단일 실행 개선",
+  rejected: "채택 보류", inconclusive: "판정 유보", running: "실행 중",
+  failed: "실행 실패", interrupted: "실행 중단", complete: "완료",
+};
+const decisionReasons = {
+  fixture_only: "CPU 리허설 표본", baseline_unusable: "기준 측정 조건 미충족",
+  missing_ttft: "첫 토큰 측정 누락", request_errors: "요청 오류 발생",
+  answer_or_citation_regression: "응답·인용 품질 기준 미달",
+  ttft_budget_exceeded: "첫 응답 지연 한도 초과", paired_qa_regression: "동일 질문의 정답 회귀",
+  objective_unavailable: "목표 지표 미수집", objective_did_not_improve: "목표 지표 개선 없음",
+  improved: "채택 기준 충족",
+};
+const planTitle = id => plans.find(([key]) => key === id)?.[1] || id;
+
+const planRequests = new Map();
+function loadPlan(id) {
+  if (!planRequests.has(id)) {
+    planRequests.set(id, api("/api/plans/" + id).catch(e => {
+      planRequests.delete(id);
+      throw e;
+    }));
+  }
+  return planRequests.get(id);
+}
+function engineOptions(args) {
+  const options = new Map();
+  let flag;
+  for (const arg of args || []) {
+    if (arg.startsWith("--")) {
+      flag = arg;
+      options.set(flag, "");
+    } else if (flag) {
+      options.set(flag, (options.get(flag) + " " + arg).trim());
+    }
+  }
+  return options;
+}
+function planPreview(id, p, fixtureLoad = null) {
+  const intro = `<p class="result-intro">${esc(p.hypothesis || p.setup)}</p>`;
+  if (!p.baseline) return intro;
+  const configs = [p.baseline, p.candidate];
+  const options = configs.map(c => engineOptions(c.engine_args));
+  const load = fixtureLoad || p.workload;
+  const profiles = configs.map((config, i) => {
+    const other = options[1 - i];
+    const changes = [...options[i]].filter(([flag, value]) => other.get(flag) !== value);
+    return `<section><small>${i ? "후보 설정" : "기준 설정"}</small>
+      <h3>${esc(config.profile)}</h3><p>${esc(config.model)}</p>
+      ${changes.map(([flag, value]) => `<code>${esc([flag, value].filter(Boolean).join(" "))}</code>`).join("")}</section>`;
+  }).join("");
+  return intro + `<div class="profile-pair">${profiles}</div>
+    ${row("평가 지표", metricNames[p.metric]?.[0] || p.metric)}
+    ${row(fixtureLoad ? "CPU 리허설 부하" : "CLI 기본 부하", p.workload.scenario + " · " + load.count + "건 · " + load.qps + " QPS · " + load.repeats + "회 반복")}
+    ${row("최소 품질", fmt(p.guards.min_quality * 100, "%"))}
+    <details><summary>GPU 실행 명령</summary><pre>${esc("python3 inference_optimizer.py tune " + id + " --start --device GPU --repeats 2 --out runs/" + id)}</pre></details>`;
+}
+function updatePreview(expanded) {
+  const panel = $("#planPreview");
+  if (!panel) return;
+  const id = state.recipe;
+  loadPlan(id).then(plan => {
+    if (panel.isConnected && state.recipe === id) {
+      panel.innerHTML = planPreview(id, plan, state.detail?.fixture_load);
+      if (state.detail?.runner === "fixture" && plan.baseline) {
+        const model = [plan.baseline.model, plan.candidate.model].find(
+          name => state.detail.latest.models?.includes(name),
+        );
+        if (model) {
+          const running = state.startingRehearsal || state.detail.trials.some(t => t.status === "running");
+          panel.insertAdjacentHTML("beforeend", `<div class="rehearsal-action"><span>합성 데모 · CPU</span>
+            <button class="primary" data-rehearse="${esc(id)}" data-trial-model="${esc(model)}"
+              data-trial-target="${esc(state.detail.target.id)}" ${running ? "disabled" : ""}>${running ? "비교 진행 중" : "이 설정으로 비교 실행"}</button></div>`);
+        }
+      }
+      if (expanded && panel.querySelector("details")) panel.querySelector("details").open = true;
+    }
+  }).catch(e => {
+    if (panel.isConnected && state.recipe === id) panel.textContent = e.message;
+  });
+}
+
 function workflow() {
   const d = state.detail;
-  const plans = [
-    ["prefix-cache", "프리픽스 캐시", "반복되는 입력 접두부의 재사용"],
-    ["kv-precision", "KV 캐시 정밀도", "캐시 메모리와 응답 품질"],
-    ["ngram", "N-gram 추측 디코딩", "출력 토큰 생성 속도"],
-    ["weight-precision", "가중치 정밀도", "양자화에 따른 처리량과 품질"],
-    ["attention-kernel", "어텐션 커널", "연산 구현별 지연 시간"],
-  ];
   return `<div class="grid experiments"><section class="panel">
-    ${moduleHead("서빙 설정 비교")}
-    ${plans
-      .map(
-        ([
-          key,
-          title,
-          purpose,
-        ]) => `<div class="modelrow"><div class="stack"><strong>${title}</strong><small>${purpose}</small></div>
-      <button class="quiet" data-plan="${key}">계획 보기</button></div>`,
-      )
-      .join("")}</section>
-    <div><section class="instrument diagnosis"><span>병목 진단</span><h2>${d ? esc(d.target.name) : "대상 연결 대기"}</h2>
-    <p>${d ? "수집된 지표를 토대로 비교할 설정을 검토합니다." : "서빙 대상을 등록하면 수집 지표로 진단할 수 있습니다."}</p>
-    ${d ? inline("diagnose", "대상 진단 →") : inline("register", "대상 등록 →")}</section>${trialPanel()}</div></div>`;
+    ${moduleHead("비교할 설정")}
+    ${plans.map(([key, title, purpose]) =>
+      `<button class="plan-choice" data-recipe="${key}" aria-pressed="${key === state.recipe}"><span class="stack"><strong>${title}</strong><small>${purpose}</small></span><span aria-hidden="true">→</span></button>`
+    ).join("")}</section>
+    <section class="panel preview">${moduleHead(esc(planTitle(state.recipe)), "<small>실행 계획</small>")}
+      <div id="planPreview" data-recipe="${state.recipe}">계획 조회 중…</div></section></div>
+    <div class="diagnosis-strip"><span>${d ? esc(d.target.name) : "연결된 대상 없음"}${d?.target.demo ? " · 합성 데모" : ""}</span>
+    ${d ? inline("diagnose", "병목 진단 →") : inline("register", "대상 등록 →")}</div>${trialPanel()}`;
+}
+
+function attentionPanel() {
+  const items = state.rows.map(({target, latest}) => {
+    const issues = latest.issues || [];
+    const queue = latest.waiting;
+    const reason = latest.status !== "online" ? "모델 목록 응답 확인 필요"
+      : issues.length ? "수집 항목 확인 필요" : queue > 0 ? `대기 요청 ${fmt(queue)}건` : "";
+    const priority = latest.status !== "online" ? 0 : issues.length ? 1 : 2;
+    return {target, reason, priority, queue};
+  }).filter(item => item.reason).sort((a,b) => a.priority - b.priority || (b.queue || 0) - (a.queue || 0));
+  return `<section class="panel attention">${moduleHead("먼저 볼 대상", `<small>${items.length}개</small>`)}
+    ${items.map(({target, reason}) =>
+      `<button class="attention-row" data-inspect="${esc(target.id)}"><span class="stack"><strong>${esc(target.name)}</strong><small>${esc(reason)}${target.demo ? " · 합성 데모" : ""}</small></span><span>상세 →</span></button>`
+    ).join("") || empty("현재 연결·수집 오류나 대기 요청이 없습니다.")}</section>`;
 }
 function detailPanel() {
   const d = state.detail;
@@ -459,7 +560,7 @@ function gatewayPanel() {
 }
 function render() {
   const [title, description] = views[state.view];
-  $("#demo").hidden = state.rows.some((r) => r.target.demo);
+  $("#demo").hidden = state.rows.some((r) => r.target.demo) || (state.loaded && !state.rows.length && state.view === "overview");
   $("#add").hidden =
     state.loaded && !state.rows.length && state.view === "overview";
   $("#heading").textContent = title;
@@ -472,8 +573,10 @@ function render() {
   });
   const inventory = `<section class="panel">${moduleHead("서빙 대상", state.view === "overview" ? inline("fleet", "대상 관리 →") : "")}${list()}</section>`;
   const setup = `<section class="setup"><div><h2>첫 서빙 대상을 연결하세요</h2>
-    <p>추론 서버나 모델 API를 등록하면 수집이 시작됩니다.<br>데모에서는 샘플 서버의 GPU와 요청 큐를 살펴볼 수 있습니다.</p>
-    <button class="light" data-op="register">대상 등록 →</button></div></section>`;
+    <p>사용 중인 추론 서버나 모델 API에서 수집을 시작하세요.</p>
+    <button class="light" data-op="register">대상 등록 →</button></div>
+    <div class="setup-demo"><h3>샘플 환경 둘러보기</h3><p>합성 A100 서버와 모델 2개로 병목을 진단하고,<br>CPU에서 설정 비교부터 판정서 확인까지 체험</p>
+    <button class="inline" data-op="demo">데모 연결 →</button></div></section>`;
   const modelPanel = `<section class="panel">${moduleHead("서빙 모델")}${models()}</section>`;
   const context = state.rows.length
     ? `<label class="target-picker">조회 대상<select id="targetPicker">${state.rows
@@ -487,7 +590,7 @@ function render() {
     overview: () =>
       state.detail
         ? cards() +
-          `<div class="grid"><div>${signalView()}${modelPanel}</div><div>${inventory}${telemetry()}</div></div>`
+          `<div class="grid"><div>${signalView()}${modelPanel}</div><div>${attentionPanel()}${inventory}${telemetry()}</div></div>`
         : setup,
     fleet: () =>
       `<div class="grid inventory"><div>${inventory}</div><div>${detailPanel()}${state.detail ? telemetry() : ""}</div></div>`,
@@ -511,9 +614,11 @@ function render() {
         )
         .join("")}</section></div>`,
   };
+  const expanded = $("#planPreview")?.dataset.recipe === state.recipe && $("#planPreview details")?.open;
   $("#body").innerHTML = state.loaded
     ? body[state.view]()
     : empty("워크스페이스를 불러오는 중입니다.");
+  updatePreview(expanded);
   requestAnimationFrame(draw);
   scope();
 }
@@ -659,6 +764,38 @@ document.addEventListener("click", async (e) => {
       document.querySelector('[data-signal="' + d.signal + '"]').focus();
       return;
     }
+    if (d.inspect) {
+      await selectTarget(d.inspect);
+      location.hash = "fleet";
+      return;
+    }
+    if (d.rehearse) {
+      if (state.startingRehearsal || state.detail?.runner !== "fixture" ||
+          state.selected !== d.trialTarget) return;
+      state.startingRehearsal = true;
+      b.disabled = true;
+      try {
+        await api(`/api/targets/${d.trialTarget}/trials`, "POST", {
+          model: d.trialModel, recipe: d.rehearse,
+        });
+      } finally {
+        state.startingRehearsal = false;
+      }
+      await sync();
+      return;
+    }
+    if (d.result) {
+      const trial = state.detail.trials.find(t => t.id === d.result);
+      const result = await api(`/api/targets/${state.selected}/trials/${d.result}/decision.json`);
+      const [metric, unit] = metricNames[result.metric] || [result.metric, ""];
+      const rows = result.repetitions || [];
+      showInfo(planTitle(result.recipe), `<p class="result-intro">${esc(trial.mode === "live" ? "GPU 실측" : "CPU 리허설")} · ${esc(verdicts[result.verdict] || result.verdict)} · ${rows.length}회 비교</p>
+        <h3>${esc(metric)} (${esc(unit)})</h3>
+        <div class="table-wrap"><table><thead><tr><th>반복</th><th>기준</th><th>후보</th><th>개선율</th><th>QA 쌍</th></tr></thead><tbody>
+        ${rows.map((r,i) => `<tr><th>${i+1}</th><td>${fmt(r.before)}</td><td>${fmt(r.after)}</td><td>${fmt(r.improvement_pct, "%")}</td><td>${fmt(r.paired_questions)}</td></tr>`).join("")}</tbody></table></div>
+        ${rows.map((r,i) => row(`${i+1}회 판정 근거`, (r.reasons?.length ? r.reasons : [r.outcome]).map(key => decisionReasons[key] || key).join(" · "))).join("")}`);
+      return;
+    }
     if (d.target) {
       await selectTarget(d.target);
       return;
@@ -719,24 +856,17 @@ document.addEventListener("click", async (e) => {
       await sync();
       return;
     }
+    if (d.recipe) {
+      state.recipe = d.recipe;
+      render();
+      document.querySelector('button[data-recipe="' + d.recipe + '"]').focus();
+      return;
+    }
     if (d.plan) {
-      const p = await api("/api/plans/" + d.plan);
+      const p = await loadPlan(d.plan);
       showInfo(
-        d.plan,
-        "<p>" +
-          esc(p.hypothesis) +
-          "</p>" +
-          row("기준", p.baseline?.profile) +
-          row("후보", p.candidate?.profile) +
-          row("계획 대상 모델", p.candidate?.model) +
-          '<p class="sub">준비한 GPU 호스트에서 실행하면 기준·후보를 기동해 비교합니다.</p><pre>' +
-          esc(
-            "python3 inference_optimizer.py tune " +
-              d.plan +
-              " --start --device GPU --repeats 2 --out runs/" +
-              d.plan,
-          ) +
-          "</pre>",
+        planTitle(d.plan),
+        planPreview(d.plan, p, state.detail?.fixture_load),
       );
       return;
     }
@@ -762,7 +892,7 @@ document.addEventListener("click", async (e) => {
       await sync();
       return;
     }
-    if (b.id === "demo") {
+    if (b.id === "demo" || d.op === "demo") {
       b.disabled = true;
       const r = await api("/api/demo", "POST");
       await selectTarget(r.target.id);

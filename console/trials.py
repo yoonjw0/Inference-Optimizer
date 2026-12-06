@@ -13,6 +13,10 @@ from autobuild import config_for
 from investigation import recipe_for
 
 
+TRIAL_REPEATS = 2
+FIXTURE_LOAD = {"count": 6, "qps": 20}
+
+
 class Trials:
     def __init__(self, db):
         self.db = db
@@ -24,6 +28,11 @@ class Trials:
             conn.execute("""create table if not exists trials(
                 id text primary key, target text references targets on delete cascade, model text,
                 recipe text, mode text, started real, status text, verdict text)""")
+
+    def runner_details(self, target):
+        mode = self.mode(target)
+        load = {**FIXTURE_LOAD, "repeats": TRIAL_REPEATS} if mode == "fixture" else None
+        return {"runner": mode, "fixture_load": load}
 
     def mode(self, target):
         if target.get("demo"):
@@ -82,14 +91,14 @@ class Trials:
 
     async def execute(self, key, mode, recipe):
         folder = self.root / key
-        args = ["tune", recipe, "--out", str(folder.resolve()), "--repeats", "2"]
+        args = ["tune", recipe, "--out", str(folder.resolve()), "--repeats", str(TRIAL_REPEATS)]
         env = os.environ.copy()
         env.pop("LAB_API_KEY", None)
         if mode == "live":
             args += ["--start", "--native", "--device", os.environ["INFERENCE_OPTIMIZER_TUNING_DEVICE"]]
             env["CUDA_VISIBLE_DEVICES"] = os.environ["INFERENCE_OPTIMIZER_TUNING_GPU"]
         else:
-            args += ["--rehearse", "--count", "6", "--qps", "20"]
+            args += ["--rehearse", "--count", str(FIXTURE_LOAD["count"]), "--qps", str(FIXTURE_LOAD["qps"])]
         status = "failed"
         verdict = None
         try:

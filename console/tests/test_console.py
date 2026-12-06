@@ -188,10 +188,12 @@ class ConsoleTest(unittest.TestCase):
                 break
             time.sleep(0.1)
         self.assertEqual(info["verdict"], "inconclusive")
-        self.assertEqual(
-            c.get(path + "/" + job["id"] + "/decision.json").json()["verdict"],
-            "inconclusive",
-        )
+        decision = c.get(path + "/" + job["id"] + "/decision.json").json()
+        self.assertEqual(decision["verdict"], "inconclusive")
+        load = c.get("/api/targets/" + key).json()["fixture_load"]
+        self.assertEqual(len(decision["repetitions"]), load["repeats"])
+        for run in decision["repetitions"]:
+            self.assertEqual(run["paired_questions"], load["count"])
         self.assertEqual(
             c.get(path + "/" + job["id"] + "/autobuild.json").status_code, 404
         )
