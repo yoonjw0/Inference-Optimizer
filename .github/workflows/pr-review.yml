@@ -1,0 +1,63 @@
+name: Pull request review
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  description:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR summary
+        shell: python
+        run: |
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          pr = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["pull_request"]
+          body = re.sub(r"<!--.*?-->", "", pr["body"] or "", flags=re.S)
+          prose = re.sub(r"```.*?```|`[^`\n]*`", "", body, flags=re.S)
+          lines = [line.strip() for line in prose.splitlines() if line.strip()]
+          if not lines or not re.sub(r"[#*\s]", "", lines[0]).removesuffix("목적"):
+              raise SystemExit("첫 줄에 변경 목적을 작성해 주세요.")
+          if re.search(r"[가-힣]다[.!?](?=\s|$)", pr["title"] + "\n" + prose):
+              raise SystemExit("한국어 제목·본문은 개조식 또는 명사형으로 작성해 주세요.")
+
+  diff-review:
+    runs-on: ubuntu-latest
+    env:
+      REVIEWDOG_GITHUB_API_TOKEN: ${{ github.token }}
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: reviewdog/action-setup@d8a7baabd7f3e8544ee4dbde3ee41d0011c3a93f # v1.5.0
+        with:
+          reviewdog_version: v0.21.3
+      - name: Install analyzers
+        run: |
+          python -m pip install ruff==0.17.6
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+      - name: Review changed Python lines
+        run: |
+          ruff check --isolated --select E9,F63,F7,F82 --exit-zero --output-format concise --no-cache . > "$RUNNER_TEMP/ruff.txt"
+          reviewdog -name=Ruff -efm='%f:%l:%c: %m' -reporter=github-pr-review -filter-mode=added -level=error -fail-level=error < "$RUNNER_TEMP/ruff.txt"
+      - name: Review changed workflows
+        if: success() || failure()
+        run: |
+          # actionlint returns 1 for diagnostics and 2 or higher for tool errors.
+          status=0
+          "$(go env GOPATH)/bin/actionlint" -oneline -no-color > "$RUNNER_TEMP/workflow.txt" || status=$?
+          if [ "$status" -gt 1 ]; then exit "$status"; fi
+          reviewdog -name=actionlint -efm='%f:%l:%c: %m' -reporter=github-pr-review -filter-mode=added -level=error -fail-level=error < "$RUNNER_TEMP/workflow.txt"
