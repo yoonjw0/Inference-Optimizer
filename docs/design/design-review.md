@@ -1,15 +1,4 @@
-# README와 콘솔 디자인 검토
-
-## 최근 성장한 저장소에서 가져온 결정
-
-2026-12-06 한국시간 조회. GitHub Trending의 **This month**, 전체 언어 목록에서 최근 증가량을 읽고 README의 첫 화면과 대표 사용 장면이 서로 다른 세 제품과 디자인 도구 모음 한 곳을 선정. 아래 수치는 해당 페이지의 당시 표시값. 현재 순위와 수치는 바뀔 수 있으며, README가 스타 증가의 원인이라는 의미로 해석 불가. [GitHub 월간 Trending](https://github.com/trending?since=monthly)
-
-| 저장소 | 당시 순위 / 월간 증가 | 확인한 구성 | 반영한 결정 |
-|---|---|---|---|
-| [T3 Code](https://github.com/pingdotgg/t3code) | 7위 / +43,200 | 짧은 정의 다음에 실제 데스크톱 작업과 휴대전화 승인이 함께 표시. 설치 방법은 이후에 플랫폼별로 분리. [대표 화면](https://github.com/pingdotgg/t3code/blob/main/.github/readme/hero.webp) | 첫 문단에서 운영팀이 내릴 결정 하나를 설명. 대표 근거는 저장소의 실제 기록으로 제한 |
-| [Plannotator](https://github.com/backnotprop/plannotator) | 1위 / +6,788 | 변경된 코드가 중앙을 차지하고 파일 탐색과 주석이 양옆에 있음. 작업 대상과 피드백을 같이 확인. [리뷰 화면](https://github.com/backnotprop/plannotator/blob/main/.github/assets/review.webp) | 기준·후보의 같은 문항을 중앙에서 읽고, 판정 근거에서 trace로 이동 |
-| [Agent Browser](https://github.com/vercel-labs/agent-browser) | 12위 / +10,182 | 첫 문장에서 입력·행동·결과를 설명. 설치와 짧은 명령 뒤에 별도 사용 가이드가 연결. | README에는 설치, 첫 결과, 실제 GPU 실행 하나만 남기고 상세 예제를 CLI 가이드로 이동 |
-| [Stitch Skills](https://github.com/google-labs-code/stitch-skills) | 2위 / +8,026 | 디자인 도구를 조합하는 사례. Stitch MCP와 인증이 전제. | 공급자 서비스 없이 검토할 수 있는 자체 포함 HTML 시안으로 작업 흐름을 먼저 검증 |
+# 콘솔 화면 설계와 검수 기준
 
 ## 기존 화면에서 실제로 막힌 지점
 
@@ -22,8 +11,6 @@
 | 채팅창 최대 폭 390px·높이 540px, 맥락 선택과 버튼이 같은 공간을 점유 | 설정 차이, 장문 답변, 출처를 동시에 읽기 어려움 | 개체 옆 ‘분석 열기’로 진입. 데스크톱 보조면은 약 460–560px까지 조절하고 전체 너비 작업면으로 전환. 작은 화면은 한 작업면과 뒤로 가기 |
 | ‘Pit Crew’, ‘운영 에이전트’, 별 장식, GPU 도우미가 주어인 문장 | 실제 변경 대상·실행 책임자가 흐려짐 | 사용자 동작으로 표기. ‘이 결과 분석’, ‘실패 요청 열기’, ‘두 설정 비교’. 모델 답변과 변경 버튼 사이에 범위·이전 값·예상 영향을 표시 |
 | 판정과 근거가 파일 다운로드와 다른 화면에 분산 | 평균 품질이 같은 두 설정의 차이를 찾기 어려움 | 워크로드·변경 변수, 기준/후보, 깨진 문항과 trace를 하나의 비교 건에 배치 |
-
-코드 검사도 수행. `unslop-anything 3.4.1 detect --json console/static` 결과는 파일 3개, minor 4건(hover 3건, 상태 점 1건). hover 강조만으로 터치에서 기능이 사라진다는 근거는 없음. 반대로 가장 큰 문제였던 390px 대화 폭과 판정 흐름의 단절은 검사 결과에 잡히지 않았음. 코드의 크기 제약, 실화면, 실제 질문의 길이를 함께 검토. [검사 도구](https://github.com/erkamyaman/unslop-anything) · [작업 중심 UI와 카피 검토 기준](https://github.com/pbakaus/impeccable)
 
 ## 화면 언어와 컴포넌트
 

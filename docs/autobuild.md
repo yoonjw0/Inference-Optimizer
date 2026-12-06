@@ -9,7 +9,7 @@
 | `autobuild verify FILE` | 양쪽 설정과 비교 조건을 출력. `--start --device GPU --out DIR`를 추가하면 두 서버를 새로 기동해 재판정. |
 | `autobuild verify FILE --new-workload` | `--cases`, `--faq-cases`, `--corpus`, `--scenario`로 입력을 바꿀 수 있음. 대상 입력으로 양쪽을 모두 측정. |
 
-예를 들어 A100에서 통과한 구성이 H100의 사내 규정 문서에서도 통하는지 다음처럼 확인. 같은 장비에서 문서만 바꿔 재검증 가능. prefix-cache의 목표는 후속 턴이므로 새 질문에도 `turn`과 고정 대화 이력을 포함. 입력 스키마는 [실행 규약](../AGENTS.md)에 있음.
+예를 들어 A100에서 통과한 구성이 H100의 사내 규정 문서에서도 통하는지 다음처럼 확인. 같은 장비에서 문서만 바꿔 재검증 가능. prefix-cache의 목표는 후속 턴이므로 새 질문에도 `turn`과 고정 대화 이력을 포함. 입력 스키마는 [벤치마크 입력 형식](benchmarking.md)에 있음.
 
 ~~~bash
 python3 pitdroid.py autobuild verify runs/prefix/autobuild.json \

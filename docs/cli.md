@@ -42,6 +42,8 @@ python3 pitdroid.py autobuild verify runs/prefix/autobuild.json --start --device
 
 교재 6개 영역의 가설 19개 중 9개는 `tune --start`로 엔진 교체까지 자동화. 나머지 10개는 필요한 엔진·모델·장비를 준비해 같은 요청과 판정 규칙으로 비교. 기법별 입력 조건과 지원 경로는 [가설 목록](catalog.md), 새 문서에 적용하는 방법은 [Autobuild 사용법](autobuild.md), 도구별 설계 선택은 [경쟁 도구 비교](positioning.md)에 정리.
 
+문항 스키마와 결과 파일의 필드는 [벤치마크 입력과 판정](benchmarking.md) 참고.
+
 ## GPU 없이 첫 실행
 
 저장소를 복제하고 `pit-droid` 디렉터리에서 실행. 핵심 CLI는 Python 3.10 이상과 SQLite FTS5를 사용. 샘플 문서, PNG, 정답 세트가 포함되어 있음.
