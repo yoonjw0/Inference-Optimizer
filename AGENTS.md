@@ -1,5 +1,13 @@
 # 범용 AI 도구용 실행 규약
 
+## 가독성
+
+- 이슈·PR·설계문서의 첫 줄에 변경 결과나 결정할 질문 명시. 한국어 설명은 짧은 명사형으로 종결.
+- 판단에 필요한 수치·비교 조건·예외만 본문에 기재. 상세 로그는 원자료 링크로 제공.
+- 코드 주석에는 구현 이유와 제약만 기록. 코드와 중복되는 설명 삭제.
+- AI 기능은 기획과 출시 검수에서 대표 응답 확인. 첫 화면에 판정과 핵심 근거, 보류 시 부족한 자료 표시. 문항별 trace는 상세 보기로 제공.
+
+
 이 프로젝트의 루트에서 `python3 pitdroid.py --help`로 사용 가능한 명령을 확인. 외부 SDK가 없는 환경에서도 `chat`, `bench`, `compare`, `engine`, `kv`는 JSON을 표준 출력으로 반환. 서버를 기동하려면 `engine`, `tune`, `autobuild apply/verify`에 명시적으로 `--start`를 지정. `tune`과 `autobuild verify`는 실행이 끝나면 자신이 띄운 서버를 종료.
 
 1. 요청받은 가설을 한 문장으로 쓰고 axis를 load, profile, model, engine, hardware, deployment 중 하나로 결정. 한 실행에 여러 설정을 동시에 바꾸면 변수별 영향 분리 불가.
@@ -23,4 +31,4 @@
 
 ## 병렬 세션 통합
 
-A·B·D 작업 시작 시 [담당 경로와 브랜치](docs/design/parallel.md), [전후 비교 계약](contracts/v1/README.md) 확인. PR마다 저장소의 pit-droid-review 절차 적용. 독립 검토와 필수 검사 통과 후 검토된 SHA 병합. 한국어 문서의 설명은 ‘전후 비교’, ‘결과 기록’과 같은 간결한 명사형으로 종결.
+A·B·D 작업 시작 시 [담당 경로와 브랜치](docs/design/parallel.md), [전후 비교 계약](contracts/v1/README.md) 확인. PR마다 저장소의 pit-droid-review 절차 적용. 독립 검토와 필수 검사 통과 후 검토된 SHA 병합.

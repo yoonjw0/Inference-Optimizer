@@ -6,9 +6,15 @@
 
 ![설비 점검 Agent의 판독 결과 재사용 전후 비교 시안](compare.jpg)
 
-## 경쟁 제품에서 채택할 방식
+## 경쟁 제품과 검증 기준
 
-[Langfuse](https://langfuse.com/docs/observability/overview)의 요청별 trace와 단계별 지연·토큰을 업무 경로의 기본 표현으로 채택. [NVIDIA AIConfigurator](https://github.com/ai-dynamo/aiconfigurator)의 장비·서빙 구성 탐색은 GPU 후보를 좁히는 데 사용 가능. Pit Droid의 차별화 목표는 두 정보를 한 변경 결정에 사용하는 방식. 가령 두 Agent가 공유하는 답변 모델을 다른 GPU로 옮길 때, 장비별 예상 처리량으로 후보를 고른 다음 두 업무의 골든셋을 모두 재생. 보고서에는 예상치와 실측치, 품질이 깨진 요청, SLO 내 성공 건당 비용, 채택한 설정의 복원 방법을 함께 기록. 두 제품과의 자동 연동은 향후 검토 대상.
+| 비교 대상 | 겹치는 업무 |
+|---|---|
+| [Metrum AI Bench](https://www.metrum.ai/bench) | 자체 장비에서 엔진·부하 조합별 성능과 Agent 업무 품질 비교. 첫 직접 비교 대상 |
+| [Fits on Chips](https://blog.squeezebits.com/fits-on-chips-saving-llm-costs-became-easier-than-ever-38187) | 노드·모델·데이터 등록, 변수 고정, 실험 실행과 결과 비교. 국내 콘솔 설계 참고 사례. 현재 판매 여부 미확인 |
+| [Inferact](https://inferact.ai/) | 고객 클러스터의 추론 튜닝과 운영 지원. 최적화를 맡기려는 팀의 구매 대안 |
+
+차별화 가설은 공유 모델 변경 시 여러 업무의 회귀를 찾아내는 시간 단축. 같은 두 업무를 재생해 실패 문항 확인 시간과 품질·지연 기준을 모두 충족한 요청당 비용 비교. 제품 간 실측 전.
 
 ## 업무의 시작과 끝
 
