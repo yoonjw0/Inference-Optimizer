@@ -10,13 +10,13 @@ from autobuild import PASS, config_for, digest, make_build, read_build, spec
 from bench import dump, fingerprint, run
 from engine import launch
 from investigation import investigate, recipe_for, report
-from pitstop import serve
+from trial_server import serve
 
 SCENARIOS = ["qa", "prefix", "rotated", "vision", "unknown"]
 
 
 def input_paths(p):
-    p.add_argument("--corpus", type=Path, default=ROOT/"corpus")
+    p.add_argument("--corpus", type=Path, default=ROOT/"samples/benchmark/documents")
     p.add_argument("--cases", type=Path)
     p.add_argument("--faq-cases", type=Path)
 

@@ -85,7 +85,7 @@ def create(directory=None, transport=None, polling=True):
             db.record(key, sample)
         return public(db.detail(key))
 
-    interval = max(5, int(os.getenv("PIT_POLL_SECONDS", "30")))
+    interval = max(5, int(os.getenv("INFERENCE_OPTIMIZER_POLL_SECONDS", "30")))
 
     async def poll():
         while True:
@@ -103,8 +103,8 @@ def create(directory=None, transport=None, polling=True):
                 targets=rows,
                 poll_seconds=interval,
                 now=time(),
-                agent_model=os.getenv("PIT_AGENT_MODEL")
-                if os.getenv("PIT_AGENT_BASE")
+                agent_model=os.getenv("INFERENCE_OPTIMIZER_AGENT_MODEL")
+                if os.getenv("INFERENCE_OPTIMIZER_AGENT_BASE")
                 else None,
             )
         if op == "plan":
@@ -142,7 +142,7 @@ def create(directory=None, transport=None, polling=True):
                         await task
 
     app = FastAPI(
-        title="Pit Droid",
+        title="Inference-Optimizer",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
@@ -153,10 +153,10 @@ def create(directory=None, transport=None, polling=True):
     async def access(req, call_next):
         path = req.url.path
         if path.startswith(("/api/", "/mcp", "/v1/")):
-            token = os.getenv("PIT_GATEWAY_TOKEN") if path.startswith("/v1/") else None
+            token = os.getenv("INFERENCE_OPTIMIZER_GATEWAY_TOKEN") if path.startswith("/v1/") else None
             if path.startswith("/mcp"):
-                token = os.getenv("PIT_MCP_TOKEN")
-            secret = token or os.getenv("PIT_ADMIN_TOKEN")
+                token = os.getenv("INFERENCE_OPTIMIZER_MCP_TOKEN")
+            secret = token or os.getenv("INFERENCE_OPTIMIZER_ADMIN_TOKEN")
             origin = req.headers.get("origin")
             if origin and urlsplit(origin).netloc != req.headers.get("host"):
                 return JSONResponse({"detail": "허용되지 않은 Origin"}, 403)
@@ -185,10 +185,6 @@ def create(directory=None, transport=None, polling=True):
     @app.get("/")
     async def index():
         return FileResponse(ROOT / "static/index.html")
-
-    @app.get("/brand.png")
-    async def brand():
-        return FileResponse(ROOT.parent / "brand/pit-droid.png")
 
     @app.get("/healthz")
     async def health():
