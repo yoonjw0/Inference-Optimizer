@@ -4,9 +4,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from investigation import investigate, RECIPES, METRICS
-from engine import PROFILES
-from lab import parser, run_sweep
+from optimizer.investigation import investigate, RECIPES, METRICS
+from optimizer.engine import PROFILES
+from optimizer.cli import parser, run_sweep
 
 
 def trial(folder, profile, latency, correct=(True,False), backend="live"):

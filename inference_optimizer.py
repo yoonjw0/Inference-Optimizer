@@ -1,7 +1,7 @@
 """Inference-Optimizer command line."""
 import subprocess
 import sys
-from lab import main
+from optimizer.cli import main
 
 if __name__ == "__main__":
     try:

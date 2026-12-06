@@ -13,7 +13,7 @@ import time
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
-from agent import Index, ROOT, image_part
+from optimizer.agent import Index, ROOT, image_part
 
 HERE = Path(__file__).parent
 ORIGINAL = "Identify the two main colors of the rectangular slots in this image. Only list the colors."
