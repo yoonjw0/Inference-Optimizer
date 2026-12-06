@@ -151,7 +151,7 @@ def run_workload(a,idx):
             row = run_agent(idx,case["question"],mode=mode,query=case.get("query"),image=case.get("image"),
                             history=case.get("history",()),scheduled=origin,**common)
             completed = time.monotonic()
-            row.update(question=case["question"],case_id=case["id"],schedule_index=schedule_index,turn=case.get("turn"),valid=score(case,row),
+            row.update(case_id=case["id"],question=case["question"],schedule_index=schedule_index,turn=case.get("turn"),valid=score(case,row),
                        retrieval_hit=case["source"] in row["sources"] if case["source"] else None,
                        in_window=completed <= deadline, finish_s=completed-start)
             spans = row.pop("spans")
