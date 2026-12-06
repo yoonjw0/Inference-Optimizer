@@ -152,11 +152,43 @@ class Trials:
                 pair[side] = {k: summary.get(k) for k in metrics}
             repeats.append({**pair, "paired": result.get("paired_questions"),
                             "regressions": len(result["regressions"]) if "regressions" in result else None,
+                            "failed_cases": [r["case_id"] for r in result.get("regressions", [])],
                             "reasons": result.get("reasons", []), "before": result.get("before"),
                             "after": result.get("after")})
         return {"metric": decision["metric"], "verdict": decision["verdict"],
                 "retest": decision.get("retest"), "controls": decision.get("controls", {}),
                 "min_quality": decision.get("min_quality"), "repetitions": repeats}
+
+    def regression(self, target, key, repeat, index):
+        decision_file = self.artifact(target, key, "decision.json")
+        repetitions = json.loads(decision_file.read_text())["repetitions"]
+        if not 1 <= repeat <= len(repetitions):
+            raise KeyError("측정 회차를 찾을 수 없습니다.")
+        drops = repetitions[repeat - 1].get("regressions", [])
+        if not 0 <= index < len(drops):
+            raise KeyError("회귀 문항을 찾을 수 없습니다.")
+        drop = drops[index]
+        evidence = {"case_id": drop["case_id"], "position": drop["position"]}
+        for arm, trace_key in (("baseline", "before_trace"), ("candidate", "after_trace")):
+            folder = decision_file.parent / f"repeat-{repeat:02d}" / arm
+            trace_id = drop[trace_key]
+            requests = folder / "requests.jsonl"
+            request = None
+            if requests.is_file():
+                with requests.open() as lines:
+                    for line in lines:
+                        row = json.loads(line)
+                        if (row["trace_id"] == trace_id and row["case_id"] == drop["case_id"]
+                                and row.get("schedule_index") == drop["position"]):
+                            request = row
+                            break
+            spans = []
+            traces = folder / "traces.jsonl"
+            if request and traces.is_file():
+                with traces.open() as lines:
+                    spans = [span for line in lines if (span := json.loads(line))["traceId"] == trace_id]
+            evidence[arm] = {"trace_id": trace_id, "request": request, "spans": spans}
+        return evidence
 
     def artifact(self, target, key, name):
         choices = {
