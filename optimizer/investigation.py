@@ -63,7 +63,8 @@ def evaluate_pair(recipe, before, after, factor, min_quality):
     a,b = [request_pairs(p) for p in folders]
     if not a or a.keys() != b.keys() or len(a)!=reference["qa_count"]:
         raise ValueError("Mismatched or incomplete paired QA requests")
-    regressions = [dict(case_id=key[0],position=key[1],before_trace=a[key]["trace_id"],after_trace=b[key]["trace_id"])
+    regressions = [dict(case_id=key[0],position=key[1],before_trace=a[key]["trace_id"],after_trace=b[key]["trace_id"],
+                        request_error=bool(b[key].get("error")))
                    for key in a if a[key]["valid"] and not b[key]["valid"]]
     metric = recipe["metric"]
     old,new = [metric_value(metric, rows.values(), summary) for rows,summary in zip((a,b),sums)]
@@ -77,13 +78,19 @@ def evaluate_pair(recipe, before, after, factor, min_quality):
         reasons.append("objective_unavailable")
     elif gain <= 0:
         reasons.append("objective_did_not_improve")
-    if guard["passes"] is None or gain is None:
+    # A measured request that lost its answer or citation remains evidence even
+    # when latency instrumentation is incomplete. Fixtures only verify the path.
+    quality_regression = any(not r["request_error"] for r in regressions)
+    if quality_regression and reference["backend"] == "live":
+        outcome = "rejected"
+    elif guard["passes"] is None or gain is None:
         outcome = "inconclusive"
     elif reasons:
         outcome = "rejected"
     else:
         outcome = "improved"
     return dict(reference=str(before),candidate=str(after),outcome=outcome,reasons=reasons,
+                measured_quality_regression=quality_regression and reference["backend"] == "live",
                 before=old,after=new,improvement_pct=gain,paired_questions=len(a),regressions=regressions,
                 ttft_margin_ms=guard["ttft_margin_ms"]), meta
 
@@ -104,8 +111,12 @@ def investigate(recipe_id, pairs, factor=1.2, min_quality=.9):
             raise ValueError("Conditions changed between repetitions")
         signatures=current
         results.append(row)
+    if not results:
+        raise ValueError("At least one paired comparison is required")
     states={r["outcome"] for r in results}
-    if "inconclusive" in states:
+    if any(row["measured_quality_regression"] for row in results):
+        verdict="rejected"
+    elif "inconclusive" in states:
         verdict="inconclusive"
     elif "rejected" in states:
         verdict="rejected"
@@ -114,7 +125,28 @@ def investigate(recipe_id, pairs, factor=1.2, min_quality=.9):
     gains=[r["improvement_pct"] for r in results if r["improvement_pct"] is not None]
     return dict(recipe=recipe_id,hypothesis=recipe["hypothesis"],axis=recipe["axis"],metric=recipe["metric"],
                 verdict=verdict,median_improvement_pct=median(gains) if gains and len(gains)==len(results) else None,
-                ttft_factor=factor,min_quality=min_quality,repetitions=results)
+                ttft_factor=factor,min_quality=min_quality,repetitions=results,
+                controls={k: value for k, value in signatures[0].items()
+                          if value == signatures[1].get(k)
+                          and k in ("backend", "model", "revision", "profile", "engine_label",
+                                   "device_label", "cases_sha", "corpus_sha", "scenario", "qa_workers",
+                                   "faq_workers", "qa_count", "qps", "warmup", "code_sha")},
+                retest=retest_condition(verdict, results))
+
+
+def retest_condition(verdict, results):
+    reasons = {reason for row in results for reason in row["reasons"]}
+    if "fixture_only" in reasons:
+        return "동일 입력과 부하로 승인된 실측을 수행하고 품질·지연 표본을 다시 확인"
+    if any(row["measured_quality_regression"] for row in results):
+        return "회귀 문항의 답과 출처를 대조하고 후보 설정을 조정한 뒤 같은 전체 워크로드로 재검증"
+    if "request_errors" in reasons:
+        return "실패한 요청의 연결·서빙 오류를 확인하고 같은 워크로드를 다시 실행"
+    if verdict == "inconclusive":
+        return "누락된 기준·후보 측정값을 확보한 뒤 같은 조건으로 다시 비교"
+    if verdict == "rejected":
+        return "실패한 품질·지연 기준과 변경 설정을 확인한 뒤 같은 워크로드로 재검증"
+    return "적용할 배포에서 같은 품질 기준과 대표 부하로 개선 재현 여부 확인"
 
 
 def report(result):
@@ -130,4 +162,9 @@ def report(result):
     for r in result["repetitions"]:
         for drop in r["regressions"]:
             lines.append(f"\n- {drop['case_id']} · 기준 trace {drop['before_trace']} → 후보 trace {drop['after_trace']}")
+    if result.get("controls"):
+        lines.extend(["", "고정한 조건", ""])
+        lines.extend(f"- {key} · {value}" for key, value in result["controls"].items())
+    if result.get("retest"):
+        lines.extend(["", "재검증 · " + result["retest"]])
     return "\n".join(lines)+"\n"

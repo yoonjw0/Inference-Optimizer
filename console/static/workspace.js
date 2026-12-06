@@ -218,9 +218,13 @@ const workspace = (() => {
       <section class="panel"><div class="panelhead"><h2>품질과 채택 판정</h2><strong>${esc(verdicts[data.verdict] || data.verdict)}</strong></div>
       ${tradeoff}
       ${row("정답·근거 통과율", quality(a.qa_quality) + " → " + quality(b.qa_quality) + (qdiff == null ? "" : " (" + (qdiff > 0 ? "+" : "") + number(qdiff) + "%p)"))}
-      ${row("최소 통과율", quality(data.min_quality))}${row("짝지은 질문 / 품질 회귀", number(pair.paired) + "건 / " + number(pair.regressions) + "건")}<button class="inline" data-quality-detail>질문별 응답 확인 →</button>
+      ${row("최소 통과율", quality(data.min_quality))}${row("짝지은 질문 / 품질 회귀", number(pair.paired) + "건 / " + number(pair.regressions) + "건")}
+      ${(pair.failed_cases || []).map((id, i) => `<button class="quiet" data-regression="${i}" data-repeat="${repeat + 1}" data-regression-job="${esc(run.id)}">${esc(id)} · 회귀 근거 보기</button>`).join("")}
+      <button class="inline" data-quality-detail>선택한 요청 비교 →</button>
       ${row("요청 오류 · 기준 → 후보", number(a.errors) + " → " + number(b.errors))}
       ${row("목표 지표", (metricNames[data.metric]?.[0] || data.metric) + " · " + number(pair.before) + " → " + number(pair.after) + " " + (metricNames[data.metric]?.[1] || ""))}
+      ${data.retest ? `<p><strong>재검증 조건</strong>　${esc(data.retest)}</p>` : ""}
+      ${Object.keys(data.controls || {}).length ? `<details><summary>고정한 측정 조건</summary>${Object.entries(data.controls).map(([key,value]) => row(esc(key),esc(value))).join("")}</details>` : ""}
       ${pair.reasons.length ? `<p class="sub">${pair.reasons.map((k) => esc(decisionReasons[k] || k)).join(" · ")}</p>` : ""}
       ${run.mode === "fixture" ? '<p class="sub">CPU 리허설의 지연은 합성 요청 경로에서 측정한 값이에요. GPU 엔진 속도는 전용 장비 비교 후 확인할 수 있어요.</p>' : ""}
       <button class="quiet" data-job="${esc(run.id)}" data-file="decision.md">판정서 다운로드</button></section>${requestReview.panel("reports", run, repeat)}`;
@@ -256,6 +260,29 @@ const workspace = (() => {
       }
     } catch (e) {
       if (node.isConnected) node.textContent = e.message;
+    }
+  }
+  async function openRegression(button) {
+    const {regressionJob, repeat, regression} = button.dataset;
+    showInfo("회귀 요청 비교", '<p id="traceLoading">원본 요청 조회 중…</p>');
+    const loading = $("#traceLoading");
+    try {
+      const path = `/api/reports/${state.selected}/${regressionJob}/regressions/${repeat}/${regression}`;
+      const data = await api(path);
+      if (!loading.isConnected || !$("#info").open) return;
+      const arm = (title, item) => {
+        const req = item.request;
+        const body = req ? row("응답", req.answer?.answer ?? "응답 없음") +
+          row("출처", req.answer?.source ?? "미기록") + (req.error ? row("오류", req.error) : "") +
+          `<details><summary>원본 요청과 호출 단계 (${item.spans.length})</summary><pre>${esc(JSON.stringify(item, null, 2))}</pre></details>`
+          : "<p>원본 요청 기록 없음</p>";
+        return `<section class="trace-arm"><h3>${title}</h3>${row("Trace ID", item.trace_id)}${body}</section>`;
+      };
+      const question = data.baseline.request?.question ?? data.candidate.request?.question;
+      showInfo(data.case_id + " · 회귀 요청 비교", (question ? `<p class="trace-question">${esc(question)}</p>` : "") +
+        arm("기준", data.baseline) + arm("후보", data.candidate));
+    } catch (err) {
+      if (loading.isConnected) loading.textContent = err.message;
     }
   }
   function integrations() {
@@ -338,6 +365,7 @@ const workspace = (() => {
     if (b.id === "menuBackdrop" || b.closest("#sidebar")) menu(false);
     if (b.hasAttribute("data-new-plan")) modal("plan");
     if (b.hasAttribute("data-new-note")) modal("note");
+    if (b.hasAttribute("data-regression")) openRegression(b);
     if (b.dataset.eventKind) {
       activityType = b.dataset.eventKind;
       render();

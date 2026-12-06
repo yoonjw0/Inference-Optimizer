@@ -71,6 +71,23 @@ class ConsoleTest(unittest.TestCase):
         self.assertEqual(r.status_code, 201, r.text)
         return r.json()
 
+    def test_sample_reviews_resolve_the_recorded_request_pairs(self):
+        field = self.client.get("/api/sample-reviews/field-v2").json()
+        self.assertEqual(field["verdict"], "reject")
+        self.assertEqual([p["case_id"] for p in field["pairs"] if p["regression"]],
+                         ["R41-1", "R41-2", "R58-1"])
+        case = field["pairs"][0]
+        self.assertEqual(case["expected"]["source"], "R41.md")
+        self.assertEqual(case["baseline"]["answer"], case["candidate"]["answer"])
+        self.assertEqual(case["baseline"]["source"], "R41.md")
+        self.assertEqual(case["candidate"]["source"], "District")
+        self.assertNotEqual(case["baseline"]["trace_id"], case["candidate"]["trace_id"])
+        cache = self.client.get("/api/sample-reviews/caption-cache").json()
+        self.assertEqual(cache["verdict"], "pass")
+        self.assertEqual(len(cache["pairs"]), 6)
+        self.assertTrue(all(p["candidate"]["passed"] for p in cache["pairs"]))
+        self.assertEqual(self.client.get("/api/sample-reviews/unknown").status_code, 422)
+
     def test_discovery_scope_partial_failure_and_persistence(self):
         d = self.register("server")
         key = d["target"]["id"]
@@ -253,6 +270,35 @@ class ConsoleTest(unittest.TestCase):
         self.assertEqual(
             c.get(path + "/" + job["id"] + "/autobuild.json").status_code, 404
         )
+
+    def test_regression_trace_is_scoped_to_target_run_and_repeat(self):
+        key = self.register()["target"]["id"]
+        with Registry(self.tmp.name).connection() as conn:
+            conn.execute("insert into trials values (?,?,?,?,?,?,?,?)",
+                         ("run-one", key, MODELS[0], "kv-precision", "fixture", 1, "complete", "rejected"))
+        folder = Path(self.tmp.name) / "trials" / "run-one"
+        folder.mkdir()
+        drop = dict(case_id="Q2", position=1, before_trace="trace-a", after_trace="trace-b")
+        (folder / "decision.json").write_text(json.dumps({
+            "metric": "ttft", "verdict": "rejected", "repetitions": [{"regressions": [drop]}]
+        }))
+        for side, trace in (("baseline", "trace-a"), ("candidate", "trace-b")):
+            arm = folder / "repeat-01" / side
+            arm.mkdir(parents=True)
+            row = dict(case_id="Q2", schedule_index=1, trace_id=trace, answer={"answer": side})
+            (arm / "requests.jsonl").write_text(json.dumps(row))
+            (arm / "traces.jsonl").write_text(json.dumps({"traceId": "unrelated"}) + "\n" +
+                                              json.dumps({"traceId": trace, "name": "generate"}))
+        report = f"/api/reports/{key}/run-one"
+        self.assertEqual(self.client.get(report).json()["repetitions"][0]["failed_cases"], ["Q2"])
+        url = report + "/regressions/1/0"
+        data = self.client.get(url).json()
+        self.assertEqual(data["baseline"]["spans"], [{"traceId": "trace-a", "name": "generate"}])
+        self.assertEqual(data["candidate"]["request"]["answer"]["answer"], "candidate")
+        for invalid in (url.replace(key, "another"), report + "/regressions/0/0", report + "/regressions/1/-1"):
+            self.assertEqual(self.client.get(invalid).status_code, 404)
+        (arm / "requests.jsonl").unlink()
+        self.assertIsNone(self.client.get(url).json()["candidate"]["request"])
 
     def test_live_trial_requires_explicit_host_assignment(self):
         d = self.register("server")

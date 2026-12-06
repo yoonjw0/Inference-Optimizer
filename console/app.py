@@ -19,6 +19,7 @@ from console.demo import CONFIG as DEMO, endpoint as demo_endpoint
 from console.advisor import converse, diagnose
 from console.collect import address, collect, credentials
 from console.mcp_tools import make_mcp
+from console.evidence import recorded_review
 from console.registry import Registry
 from console.trials import Trials
 from console.wiki import routes as wiki_routes
@@ -198,6 +199,10 @@ def create(directory=None, transport=None, polling=True):
     async def health():
         return {"ok": True}
 
+    @app.get("/api/sample-reviews/{sample}")
+    def sample_review(sample: Literal["field-v2", "caption-cache"]):
+        return recorded_review(sample)
+
     @app.get("/api/inventory")
     async def inventory():
         return await reader("inventory", None, None)
@@ -287,6 +292,10 @@ def create(directory=None, transport=None, polling=True):
     @app.get("/api/reports/{key}/{job}/requests/{repeat}")
     def request_review(key: str, job: str, repeat: int):
         return trials.request_review(key, job, repeat)
+
+    @app.get("/api/reports/{key}/{job}/regressions/{repeat}/{index}")
+    def regression(key: str, job: str, repeat: int, index: int):
+        return trials.regression(key, job, repeat, index)
 
     @app.put("/api/targets/{key}/policy")
     async def policy(key: str, q: Policy):

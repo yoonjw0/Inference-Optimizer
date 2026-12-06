@@ -8,6 +8,10 @@ COPY optimizer ./optimizer
 COPY console ./console
 COPY samples/benchmark/cases ./samples/benchmark/cases
 COPY samples/benchmark/documents ./samples/benchmark/documents
+COPY contracts/v1/examples/pass.json ./contracts/v1/examples/pass.json
+COPY samples/enterprise/evidence/field-v2/decision.json samples/enterprise/evidence/field-v2/requests.jsonl ./samples/enterprise/evidence/field-v2/
+COPY samples/enterprise/evidence/caption-cache/requests.jsonl ./samples/enterprise/evidence/caption-cache/
+COPY samples/enterprise/holdout/field-v2/cases.jsonl ./samples/enterprise/holdout/field-v2/cases.jsonl
 USER optimizer
 EXPOSE 8787
 HEALTHCHECK --interval=30s --timeout=4s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/healthz',timeout=2).read()"
