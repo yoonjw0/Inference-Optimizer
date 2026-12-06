@@ -19,9 +19,10 @@ GPU_DIR = Path(__file__).resolve().parent
 def bundle(target):
     # Only benchmark code and committed workload files. Never package local credentials or runs.
     with ZipFile(target, "x", ZIP_DEFLATED) as archive:
-        for name in ("agent.py", "bench.py", "engine.py", "trial_server.py"):
+        for name in ("optimizer/__init__.py", "optimizer/agent.py", "optimizer/bench.py",
+                     "optimizer/engine.py", "optimizer/trial_server.py"):
             archive.write(ROOT/name, name)
-        for name in ("cases/qa.jsonl", "cases/faq.jsonl"):
+        for name in ("samples/benchmark/cases/qa.jsonl", "samples/benchmark/cases/faq.jsonl"):
             archive.write(ROOT/name, name)
         paths = subprocess.check_output(["git", "ls-files", "-z", "samples/benchmark/documents"], cwd=ROOT).decode().split("\0")
         for name in filter(None, paths):

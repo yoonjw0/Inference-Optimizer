@@ -22,9 +22,9 @@ from console.mcp_tools import make_mcp
 from console.registry import Registry
 from console.trials import Trials
 from console.wiki import routes as wiki_routes
-from investigation import RECIPES
-from lab import parser
-from tuning import dispatch
+from optimizer.investigation import RECIPES
+from optimizer.cli import parser
+from optimizer.tuning import dispatch
 
 ROOT = Path(__file__).resolve().parent
 

@@ -8,11 +8,11 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
 
-from agent import ROOT, Index, Trace, image_part, run_agent, stream_chat
-from analysis_tools import case_report, export_traces
-from bench import compare, load_rows, run, score, summarize
-from engine import PROFILES, plan
-from lab import parser
+from optimizer.agent import ROOT, Index, Trace, image_part, run_agent, stream_chat
+from optimizer.analysis_tools import case_report, export_traces
+from optimizer.bench import compare, load_rows, run, score, summarize
+from optimizer.engine import PROFILES, plan
+from optimizer.cli import parser
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -71,14 +71,14 @@ class LabTest(unittest.TestCase):
 
     def test_cases_and_negative(self):
         for suite in ["qa","prefix","rotated","unknown","faq"]:
-            for c in load_rows(ROOT/"cases"/(suite+".jsonl")):
+            for c in load_rows(ROOT/"samples/benchmark/cases"/(suite+".jsonl")):
                 r=run_agent(self.idx,c["question"],backend="fixture",base="",model="",query=c.get("query"),
                             mode="faq" if suite=="faq" else "qa",history=c.get("history",[]))
                 self.assertTrue(score(c,r),c)
                 self.assertIsNone(r["ttft_ms"])
 
     def test_image_bytes_and_abstention(self):
-        case=load_rows(ROOT/"cases/vision.jsonl")[0]
+        case=load_rows(ROOT/"samples/benchmark/cases/vision.jsonl")[0]
         r=self.live("picture",image=case["image"])
         blocks=self.s.captured[-1]["messages"][1]["content"]
         self.assertTrue(any(b.get("image_url",{}).get("url","").startswith("data:image/png;base64,") for b in blocks))
@@ -100,7 +100,7 @@ class LabTest(unittest.TestCase):
     def test_failures(self):
         self.assertIn("Citation outside",self.live("bogus",query="TRV00V0")["error"])
         self.assertIn("Incomplete stream",self.live("broken",query="TRV00V0")["error"])
-        c=load_rows(ROOT/"cases/faq.jsonl")[0]
+        c=load_rows(ROOT/"samples/benchmark/cases/faq.jsonl")[0]
         self.assertFalse(score(c,dict(error=None,mode="faq",answer={"answer":c["answer"],"source":c["source"],"question":"다른 질문?"})))
 
     def test_run_compare_report_export(self):

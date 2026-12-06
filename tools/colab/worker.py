@@ -7,10 +7,10 @@ from pathlib import Path
 import subprocess
 import sys
 
-from agent import ROOT
-from bench import dump, load_rows, run
-from engine import AWQ, REVISIONS, VERSION, plan
-from trial_server import serve
+from optimizer.agent import ROOT
+from optimizer.bench import dump, load_rows, run
+from optimizer.engine import AWQ, REVISIONS, VERSION, plan
+from optimizer.trial_server import serve
 
 
 def check_gpu(requested):
