@@ -1,24 +1,8 @@
 # Pit Droid
 
-여러 업무 Agent가 모델을 공유하는 환경에서, **어느 호출을 먼저 바꿔야 하는지** 판단하는 온프레미스 추론 최적화 도구. 같은 업무 요청을 두 설정에 재생해 답변·출처·지연을 비교하고, 채택하거나 기각한 이유를 요청 trace에 기록.
+Pit Droid는 AI 모델과 서빙 인프라의 추론 성능을 모니터링하고 병목을 진단해 서빙 구성을 최적화하는 온프레미스 도구입니다.
 
 [설치](docs/console.md) · [두 Agent 실행하기](samples/enterprise/README.md) · [최적화 기법](docs/catalog.md) · [MCP 연결](docs/console.md#mcp-연결)
-
-## 같은 사진을 두 번 읽을 필요가 있을까?
-
-출장 규정 Agent와 설비 점검 Agent가 텍스트 모델을 공유. 설비 점검은 사진을 비전 모델에 보낸 뒤 판독 결과를 인용해 답변 생성.
-
-![출장 규정과 설비 점검이 답변 모델을 공유하는 구조](docs/design/agent-paths.png)
-
-같은 트레이에서 두 가지 색을 물었는데 기존 모델의 답변은 주황색 한 가지. 판독 지시문을 바꿔 회색까지 읽게 한 뒤, 같은 사진을 다시 받았을 때 판독 결과를 재사용.
-
-| 한 번에 바꾼 조건 | 기준 | 후보 |
-|---|---:|---:|
-| 비전 지시문 변경 · 답과 출처가 맞은 요청 | 2 / 6 | **6 / 6** |
-| 지시문 고정 후 같은 사진의 판독 결과 재사용 · 비전 호출 | 4회 | **2회** |
-| 재사용 전후 · 답과 출처가 맞은 요청 | 6 / 6 | **6 / 6** |
-
-Qwen과 SmolVLM을 Apple Silicon CPU에서 실제 호출한 결과. 질문 3개를 두 번 재생. 재사용 전후 전체 요청의 중앙 지연은 336.3ms → 330.5ms. 정답·출처 일치 건수를 유지하며 비전 호출 두 번 절약. [지시문 변경 보고서](samples/enterprise/evidence/caption-prompt/report.md) · [판독 재사용 보고서](samples/enterprise/evidence/caption-cache/report.md)
 
 ## 시작하기
 
@@ -46,3 +30,19 @@ python3 pitdroid.py tune prefix-cache --start --device A100-80GB \
 판정은 `runs/prefix/decision.md`에 기록. 실서버에서 개선이 확인되고 품질·지연 기준을 통과하면 `autobuild.json`이 생성. 이 파일에서 모델 revision과 엔진 인자를 복원하고, 다른 GPU나 새 문서에서 두 설정을 다시 비교 가능. [GPU 준비와 지원 범위](docs/cli.md) · [Autobuild](docs/autobuild.md)
 
 모델 API의 내부 GPU 상태는 제공사가 공개하는 범위에 따름. 자체 서버에서는 엔진·호스트·GPU 수집기를 연결하고, 외부 API는 모델 목록의 연결 상태와 Pit Droid를 경유한 실제 요청의 오류·출력 토큰·완료 지연을 구분해 확인. [수집 항목](docs/console.md)
+
+## 적용 사례 · 설비 사진의 중복 판독 줄이기
+
+출장 규정 Agent와 설비 점검 Agent가 텍스트 모델을 공유. 설비 점검은 사진을 비전 모델에 보낸 뒤 판독 결과를 인용해 답변 생성.
+
+![출장 규정과 설비 점검이 답변 모델을 공유하는 구조](docs/design/agent-paths.png)
+
+같은 트레이에서 두 가지 색을 물었는데 기존 모델의 답변은 주황색 한 가지. 판독 지시문을 바꿔 회색까지 읽게 한 뒤, 같은 사진을 다시 받았을 때 판독 결과를 재사용.
+
+| 한 번에 바꾼 조건 | 기준 | 후보 |
+|---|---:|---:|
+| 비전 지시문 변경 · 답과 출처가 맞은 요청 | 2 / 6 | **6 / 6** |
+| 지시문 고정 후 같은 사진의 판독 결과 재사용 · 비전 호출 | 4회 | **2회** |
+| 재사용 전후 · 답과 출처가 맞은 요청 | 6 / 6 | **6 / 6** |
+
+Qwen과 SmolVLM을 Apple Silicon CPU에서 실제 호출한 결과. 질문 3개를 두 번 재생. 재사용 전후 전체 요청의 중앙 지연은 336.3ms → 330.5ms. 정답·출처 일치 건수를 유지하며 비전 호출 두 번 절약. [지시문 변경 보고서](samples/enterprise/evidence/caption-prompt/report.md) · [판독 재사용 보고서](samples/enterprise/evidence/caption-cache/report.md)
