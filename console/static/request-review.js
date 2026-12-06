@@ -82,10 +82,12 @@ const requestReview = (() => {
       }
       content += `<button class="inline" data-report="${esc(run.id)}" data-report-repeat="${Number(node.dataset.repeat)-1}">이 회차 리포트 →</button>`;
     } else {
-      const measures = [["실행 대기",sample.dispatch],["문서 검색",sample.stages.retrieve],["프롬프트 구성",sample.stages.build_prompt],["모델 호출 전체",sample.stages.generate]];
+      const measures = [["요청 발행 지연",sample.dispatch],["문서 검색",sample.stages.retrieve],["프롬프트 구성",sample.stages.build_prompt],[run.mode === "fixture" ? "합성 응답 생성" : "모델 호출 전체",sample.stages.generate]];
       content = `<label>기준 요청 ${data.count}건 중 완료 시간이 긴 ${data.slow.length}건<select data-review-sample>${data.slow.map(r=>`<option value="${esc(r.baseline.trace)}" ${r===sample?"selected":""}>${esc(r.question || r.case)} · ${ms(r.baseline.e2e)}</option>`).join("")}</select></label>
         <div class="req-times">${measures.map(([label,value])=>`<div><small>${label}</small><b>${ms(value)}</b></div>`).join("")}</div>
         <p>요청 시작 기준 · 첫 토큰 ${ms(sample.ttft)} · 완료 ${ms(sample.baseline.e2e)}</p>
+        ${sample.baseline.e2e > 0 && sample.dispatch > sample.baseline.e2e / 2
+          ? `<p class="sub">부하 생성기가 요청을 발행하기까지 완료 시간의 ${Math.round(100 * sample.dispatch / sample.baseline.e2e)}%를 사용했습니다.</p>` : ""}
         <a class="action-link" href="#pipeline" data-review-pipeline="${esc(run.id)}" data-report-repeat="${Number(node.dataset.repeat)-1}">이 요청의 비교 후보 보기 →</a>`;
     }
     node.innerHTML = `<h2>${title}</h2>${meta}${content}`;
