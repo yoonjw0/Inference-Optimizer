@@ -29,6 +29,7 @@
 | 어떤 설정을 비교할지 | **Pipeline → Run Board**에서 계획 추가, **Configuration**에서 기준·후보 확인 |
 | 언제 정책을 바꿨는지 | **Activity → Timeline**에서 대상별 이력 조회 |
 | 빨라진 설정에서 기존 정답이 깨졌는지 | **Reports → Performance**에서 같은 회차의 지연·처리량·회귀 문항 대조 |
+| 출장·설비 샘플에서 출처가 바뀐 이유 | **Reports → Quality Reviews**에서 회귀 문항 선택. 기준·후보 답변, 출처, trace와 재시험 조건 확인 |
 
 **Model Benchmarks**는 공개 평가 점수를, **Technical Library**는 기법 설명과 적용 가이드를 제공합니다. 내 서버의 실측은 **Performance**에서 확인하세요.
 
