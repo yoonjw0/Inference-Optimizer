@@ -649,6 +649,8 @@ function render() {
     : empty("워크스페이스를 불러오는 중입니다.");
   updatePreview(expanded);
   if(state.view === "reports") workspace.hydrateReport();
+  requestReview.hydrate();
+
   if(state.view === "evidence") recordedReviews.hydrate();
   requestAnimationFrame(draw);
   scope();

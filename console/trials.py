@@ -9,6 +9,7 @@ import sys
 from time import time
 from uuid import uuid4
 
+from console.request_evidence import review
 from optimizer.autobuild import config_for
 from optimizer.investigation import recipe_for
 
@@ -158,6 +159,16 @@ class Trials:
         return {"metric": decision["metric"], "verdict": decision["verdict"],
                 "retest": decision.get("retest"), "controls": decision.get("controls", {}),
                 "min_quality": decision.get("min_quality"), "repetitions": repeats}
+
+    def request_review(self, target, key, number):
+        decision = self.artifact(target, key, "decision.json")
+        results = json.loads(decision.read_text())["repetitions"]
+        if not 1 <= number <= len(results):
+            raise KeyError(number)
+        cases = Path(__file__).resolve().parents[1] / "samples/benchmark/cases"
+        evidence = review(decision.parent / f"repeat-{number:02d}", results[number - 1], cases)
+        profile = recipe_for("prefix-cache")["profiles"][0]
+        return {**evidence, "prefix_model": config_for(profile)["model"]}
 
     def regression(self, target, key, repeat, index):
         decision_file = self.artifact(target, key, "decision.json")

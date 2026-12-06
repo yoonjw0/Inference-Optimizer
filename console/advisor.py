@@ -25,8 +25,7 @@ def diagnose(detail, model=None):
         recipe = "continuous-batching"
         msg = f"{name}에서 요청 {s['waiting']:g}건이 대기 중입니다. 혼합 부하에서 배치 토큰 예산을 바꾸고 QA 지연과 유효 처리량을 함께 비교하세요."
     else:
-        recipe = "prefix-cache"
-        msg = f"{name}의 현재 표본만으로 병목을 특정하기 어렵습니다. 동일 문서의 후속 질문이 많은 서비스라면 prefix caching 전후의 후속 턴 TTFT가 첫 비교 대상입니다."
+        msg = f"{name}의 현재 표본만으로 병목을 특정하기 어렵습니다. 대표 요청의 TTFT와 반복 문서 사용 여부를 확인하세요."
     if recipe:
         r = recipe_for(recipe)
         evidence += [r["hypothesis"], "목표 지표 · " + r["metric"]]
