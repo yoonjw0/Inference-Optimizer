@@ -1,10 +1,10 @@
-"""Optional local interface for the same agent used by lab.py bench."""
+"""Optional local interface for the same agent used by the benchmark CLI."""
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import streamlit as st
-from agent import ROOT, Index, run_agent
-from engine import AWQ
+from optimizer.agent import ROOT, Index, run_agent
+from optimizer.engine import AWQ
 
 st.set_page_config(page_title="Inference-Optimizer · 문서 대화")
 st.title("문서 대화")

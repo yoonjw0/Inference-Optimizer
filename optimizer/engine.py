@@ -89,7 +89,7 @@ def launch(a):
 
 
 def cold_probe(path, launch_plan, start):
-    from agent import ROOT, Index, run_agent
+    from optimizer.agent import ROOT, Index, run_agent
     record={"profile":launch_plan["profile"],"revision":launch_plan["revision"],"status":"waiting"}
     try:
         while time.monotonic()-start<1800:

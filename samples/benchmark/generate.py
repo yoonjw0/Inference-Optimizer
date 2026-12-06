@@ -24,7 +24,7 @@ def diagram():
 
 
 def write(name, rows):
-    (ROOT/"cases"/f"{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False)+"\n" for r in rows))
+    (ROOT/"samples/benchmark/cases"/f"{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False)+"\n" for r in rows))
 
 
 def main():

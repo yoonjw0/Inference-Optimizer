@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from statistics import median
 
-from bench import compare, load_rows, pct
+from optimizer.bench import compare, load_rows, pct
 
 RECIPES = json.loads(Path(__file__).with_name("recipes.json").read_text())
 METRICS = {
@@ -118,7 +118,7 @@ def investigate(recipe_id, pairs, factor=1.2, min_quality=.9):
 
 
 def report(result):
-    from analysis_tools import fmt
+    from optimizer.analysis_tools import fmt
     name,unit,_=METRICS[result["metric"]]
     lines=["# Inference-Optimizer · "+result["recipe"],"",result["hypothesis"],"",
            f"판정 **{result['verdict']}** · 목표 지표 **{name} ({unit})**","",

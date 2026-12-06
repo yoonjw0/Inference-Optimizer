@@ -3,9 +3,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 INFERENCE_OPTIMIZER_DATA=/data
 WORKDIR /app
 COPY console/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt && useradd -u 10001 --create-home optimizer && mkdir /data && chown optimizer:optimizer /data
-COPY *.py recipes.json ./
+COPY inference_optimizer.py ./
+COPY optimizer ./optimizer
 COPY console ./console
-COPY cases ./cases
+COPY samples/benchmark/cases ./samples/benchmark/cases
 COPY samples/benchmark/documents ./samples/benchmark/documents
 USER optimizer
 EXPOSE 8787

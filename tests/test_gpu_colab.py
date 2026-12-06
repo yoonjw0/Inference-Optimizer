@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def module(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT/"docs/gpu"/(name+".py"))
+    spec = importlib.util.spec_from_file_location(name, ROOT/"tools/colab"/(name+".py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

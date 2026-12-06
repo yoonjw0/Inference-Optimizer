@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import re
 from urllib.request import Request, urlopen
-from bench import load_rows
+from optimizer.bench import load_rows
 
 
 def counter(path,name):

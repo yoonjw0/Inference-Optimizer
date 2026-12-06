@@ -11,7 +11,7 @@ import time
 from urllib.error import URLError
 from urllib.request import urlopen
 
-from engine import check_native_version
+from optimizer.engine import check_native_version
 
 
 def wait_for_model(base, model, alive, timeout):

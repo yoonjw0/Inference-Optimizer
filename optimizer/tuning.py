@@ -5,12 +5,12 @@ import json
 import math
 from pathlib import Path
 
-from agent import ROOT
-from autobuild import PASS, config_for, digest, make_build, read_build, spec
-from bench import dump, fingerprint, run
-from engine import launch
-from investigation import investigate, recipe_for, report
-from trial_server import serve
+from optimizer.agent import ROOT
+from optimizer.autobuild import PASS, config_for, digest, make_build, read_build, spec
+from optimizer.bench import dump, fingerprint, run
+from optimizer.engine import launch
+from optimizer.investigation import investigate, recipe_for, report
+from optimizer.trial_server import serve
 
 SCENARIOS = ["qa", "prefix", "rotated", "vision", "unknown"]
 
@@ -66,8 +66,8 @@ def workload(a, recipe):
 
 
 def data_hashes(a, settings):
-    cases = a.cases or ROOT/"cases"/(settings["scenario"]+".jsonl")
-    faq = a.faq_cases or ROOT/"cases"/"faq.jsonl"
+    cases = a.cases or ROOT/"samples/benchmark/cases"/(settings["scenario"]+".jsonl")
+    faq = a.faq_cases or ROOT/"samples/benchmark/cases"/"faq.jsonl"
     if not a.corpus.is_dir():
         raise ValueError(f"Missing corpus: {a.corpus}")
     return dict(cases_sha=fingerprint([cases,faq]),

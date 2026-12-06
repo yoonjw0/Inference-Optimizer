@@ -15,7 +15,7 @@ import time
 from urllib.parse import urlsplit, urlunsplit
 from urllib.request import urlopen
 
-from agent import ROOT, Index, run_agent
+from optimizer.agent import ROOT, Index, run_agent
 
 
 def load_rows(path):
@@ -115,8 +115,8 @@ def run(a):
 
 def run_workload(a,idx):
     out = Path(a.out)
-    cases = Path(a.cases) if a.cases else ROOT/"cases"/(a.scenario+".jsonl")
-    faq_path = Path(a.faq_cases) if a.faq_cases else ROOT/"cases/faq.jsonl"
+    cases = Path(a.cases) if a.cases else ROOT/"samples/benchmark/cases"/(a.scenario+".jsonl")
+    faq_path = Path(a.faq_cases) if a.faq_cases else ROOT/"samples/benchmark/cases/faq.jsonl"
     qa, faq = load_rows(cases), load_rows(faq_path)
     if not qa or (a.faq_workers and not faq):
         raise ValueError("Empty workload")
@@ -129,7 +129,7 @@ def run_workload(a,idx):
                     profile=a.profile, faq_workers=a.faq_workers, qa_workers=a.qa_workers, qa_count=a.count,
                     qps=a.qps, warmup=a.warmup, cases_sha=fingerprint([cases,faq_path]),
                     corpus_sha=fingerprint(p for p in corpus.rglob("*") if p.is_file()),
-                    code_sha=fingerprint(ROOT.glob("*.py")), started_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()))
+                    code_sha=fingerprint(Path(__file__).parent.glob("*.py")), started_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()))
     dump(out/"manifest.json",manifest)
     common = dict(backend=a.backend,base=a.base,model=a.model)
     if a.backend=="live":
