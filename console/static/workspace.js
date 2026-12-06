@@ -37,11 +37,16 @@ const workspace = (() => {
     }
     return groups;
   }
+  function requestPanel(view, d) {
+    const run = d.trials.find(r => r.id === reportId && r.status === "complete")
+      || d.trials.find(r => r.status === "complete");
+    return requestReview.gatewayPanel(view, d) + requestReview.panel(view, run, run?.id === reportId ? repeat : 0);
+  }
   function pipeline(context) {
     const d = state.detail;
     if (!d) return needTarget();
     return (
-      context +
+      context + requestPanel("pipeline", d) +
       `<div class="work-heading"><span>최근 비교 실행 ${d.trials.length}건</span><button class="primary" data-new-plan>${glyph("plus")} 계획 추가</button></div>
       <div class="kanban">${stages(d)
         .map(
@@ -147,7 +152,7 @@ const workspace = (() => {
     );
   }
   function dashboard(d) {
-    return `<div class="grid"><section class="panel">${moduleHead("최적화 파이프라인", link("pipeline", "보드 열기"))}
+    return requestPanel("overview", d) + `<div class="grid"><section class="panel">${moduleHead("최적화 파이프라인", link("pipeline", "보드 열기"))}
       <div class="stage-totals">${stages(d)
         .map(
           (items, i) =>
@@ -215,13 +220,14 @@ const workspace = (() => {
       ${row("정답·근거 통과율", quality(a.qa_quality) + " → " + quality(b.qa_quality) + (qdiff == null ? "" : " (" + (qdiff > 0 ? "+" : "") + number(qdiff) + "%p)"))}
       ${row("최소 통과율", quality(data.min_quality))}${row("짝지은 질문 / 품질 회귀", number(pair.paired) + "건 / " + number(pair.regressions) + "건")}
       ${(pair.failed_cases || []).map((id, i) => `<button class="quiet" data-regression="${i}" data-repeat="${repeat + 1}" data-regression-job="${esc(run.id)}">${esc(id)} · 회귀 근거 보기</button>`).join("")}
+      <button class="inline" data-quality-detail>선택한 요청 비교 →</button>
       ${row("요청 오류 · 기준 → 후보", number(a.errors) + " → " + number(b.errors))}
       ${row("목표 지표", (metricNames[data.metric]?.[0] || data.metric) + " · " + number(pair.before) + " → " + number(pair.after) + " " + (metricNames[data.metric]?.[1] || ""))}
       ${data.retest ? `<p><strong>재검증 조건</strong>　${esc(data.retest)}</p>` : ""}
       ${Object.keys(data.controls || {}).length ? `<details><summary>고정한 측정 조건</summary>${Object.entries(data.controls).map(([key,value]) => row(esc(key),esc(value))).join("")}</details>` : ""}
       ${pair.reasons.length ? `<p class="sub">${pair.reasons.map((k) => esc(decisionReasons[k] || k)).join(" · ")}</p>` : ""}
       ${run.mode === "fixture" ? '<p class="sub">CPU 리허설의 지연은 합성 요청 경로에서 측정한 값이에요. GPU 엔진 속도는 전용 장비 비교 후 확인할 수 있어요.</p>' : ""}
-      <button class="quiet" data-job="${esc(run.id)}" data-file="decision.md">판정서 다운로드</button></section>`;
+      <button class="quiet" data-job="${esc(run.id)}" data-file="decision.md">판정서 다운로드</button></section>${requestReview.panel("reports", run, repeat)}`;
   }
   function reports(context) {
     const d = state.detail;
@@ -248,7 +254,10 @@ const workspace = (() => {
     try {
       const data = await api("/api/reports/" + state.selected + "/" + id);
       cache.set(id, data);
-      if (node.isConnected) node.innerHTML = reportBody(run, data);
+      if (node.isConnected) {
+        node.innerHTML = reportBody(run, data);
+        requestReview.hydrate();
+      }
     } catch (e) {
       if (node.isConnected) node.textContent = e.message;
     }
@@ -364,13 +373,24 @@ const workspace = (() => {
         .querySelector('[data-event-kind="' + activityType + '"]')
         ?.focus();
     }
+    if (b.hasAttribute("data-quality-detail")) {
+      const panel = document.querySelector('[data-review-view="reports"]');
+      panel?.scrollIntoView({block:"start"});
+      panel?.focus({preventScroll:true});
+      const drop = panel?.querySelector("[data-review-drop]");
+      if (drop) { drop.value = "0"; drop.dispatchEvent(new Event("change")); }
+    }
     if (b.dataset.configure) {
       state.recipe = b.dataset.configure;
       location.hash = "opt";
     }
+    if (b.dataset.reviewPipeline) {
+      reportId = b.dataset.reviewPipeline;
+      repeat = Number(b.dataset.reportRepeat || 0);
+    }
     if (b.dataset.report) {
       reportId = b.dataset.report;
-      repeat = 0;
+      repeat = Number(b.dataset.reportRepeat || 0);
       location.hash = "reports";
     }
     if (b.dataset.connect) {
