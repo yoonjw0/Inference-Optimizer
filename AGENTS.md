@@ -1,6 +1,6 @@
 # 범용 AI 도구용 실행 규약
 
-이 프로젝트의 루트에서 `python3 divergence.py --help`로 사용 가능한 명령을 확인한다. 외부 SDK가 없는 환경에서도 `chat`, `bench`, `compare`, `engine`, `kv`는 JSON을 표준 출력으로 반환한다. `engine --start`만이 서버를 띄우는 명시적 옵션이다.
+이 프로젝트의 루트에서 `python3 pitdroid.py --help`로 사용 가능한 명령을 확인한다. 외부 SDK가 없는 환경에서도 `chat`, `bench`, `compare`, `engine`, `kv`는 JSON을 표준 출력으로 반환한다. 서버를 기동하려면 `engine`, `tune`, `autobuild apply/verify`에 명시적으로 `--start`를 준다. `tune`과 `autobuild verify`는 실행이 끝나면 자신이 띄운 서버를 종료한다.
 
 1. 요청받은 가설을 한 문장으로 쓰고 axis를 load, profile, model, engine, hardware, deployment 중 하나로 정한다. 한 실행에 여러 설정을 동시에 바꾸면 인과를 분리할 수 없다.
 2. 처음에는 `python3 -m unittest discover -s tests -v`와 fixture `bench`로 경로를 점검한다. 사용자가 준비한 GPU로 실행할 때 `--backend live --plan ... --device ...`를 지정한다.
@@ -17,4 +17,6 @@
 
 ## 가설별 판정
 
-첫 명령은 `python3 divergence.py recipes`다. 각 항목이 axis, 지표, 가설, 준비 조건을 돌려준다. 가설에 맞게 두 서버를 실행한 뒤 같은 QA를 재생한다. `investigate ID 기준 후보 --repeat 기준2 후보2 --report 판정.md`는 같은 문항과 도착 순서를 대조한다. 평균 정확도가 같아도 기존 정답이 깨지면 두 trace ID가 반환된다. `sweep`은 혼합 부하의 동시성을 탐색할 때 사용한다. `consistent_improvement`는 참여한 반복에서 방향이 일치했다는 뜻이며 모집단에 대한 신뢰구간을 제공하지 않는다.
+첫 명령은 `python3 pitdroid.py recipes`다. 각 항목이 axis, 지표, 가설, 준비 조건을 돌려준다. 가설에 맞게 두 서버를 실행한 뒤 같은 QA를 재생한다. `investigate ID 기준 후보 --repeat 기준2 후보2 --report 판정.md`는 같은 문항과 도착 순서를 대조한다. 평균 정확도가 같아도 기존 정답이 깨지면 두 trace ID가 반환된다. `sweep`은 혼합 부하의 동시성을 탐색할 때 사용한다. `consistent_improvement`는 참여한 반복에서 방향이 일치했다는 뜻이며 모집단에 대한 신뢰구간을 제공하지 않는다.
+
+기동 가능한 프로필 쌍은 `tune ID`로 계획을 확인하고 `tune ID --start --device 장비 --repeats 2 --out 새폴더`로 검증한다. 성공적으로 끝난 실행에도 기각·보류 판정이 있을 수 있으므로 종료 코드와 별도로 `decision.json`의 verdict를 읽는다. 새 환경에서는 `autobuild verify`로 새 판정을 남긴다. [Autobuild](docs/autobuild.md)

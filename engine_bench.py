@@ -23,7 +23,7 @@ def build(plan, shape, rate, count, output, native=False):
          "--percentile-metrics","ttft,tpot,itl,e2el","--metric-percentiles","50,95,99",
          "--save-result","--result-dir",str(output.parent) if native else "/tmp",
          "--result-filename",output.name]
-    return cmd if native else ["docker","exec","divergence-meter-vllm",*cmd]
+    return cmd if native else ["docker","exec","pit-droid-vllm",*cmd]
 
 
 if __name__=="__main__":
@@ -45,4 +45,4 @@ if __name__=="__main__":
         dest.parent.mkdir(parents=True,exist_ok=True)
         subprocess.run(cmd,check=True)
         if not a.native:
-            subprocess.run(["docker","cp","divergence-meter-vllm:/tmp/"+dest.name,str(dest)],check=True)
+            subprocess.run(["docker","cp","pit-droid-vllm:/tmp/"+dest.name,str(dest)],check=True)

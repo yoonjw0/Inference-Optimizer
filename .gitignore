@@ -5,7 +5,7 @@ __pycache__/
 .env.*
 .venv/
 runs/
-divergence-meter-*/
+pit-droid-*/
 *-plan.json
 baseline.json
 vision.json

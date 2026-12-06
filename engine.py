@@ -1,5 +1,6 @@
 """Runnable, version-pinned vLLM launch profiles. No cloud resources are provisioned."""
 import json
+import os
 import socket
 import threading
 import time
@@ -45,10 +46,20 @@ def plan(profile, revision, native=False):
     if native:
         cmd = ["vllm","serve",*opts,"--host","127.0.0.1","--port","8000"]
     else:
-        cmd = ["docker","run","--rm","--name","divergence-meter-vllm","--gpus","device=0","--ipc=host",
-               "-p","127.0.0.1:8000:8000","-v","divergence-meter-hf:/root/.cache/huggingface",IMAGE,*opts]
+        cmd = ["docker","run","--rm","--name","pit-droid-vllm","--gpus","device=0","--ipc=host",
+               "-p","127.0.0.1:8000:8000","-v",os.getenv("PIT_DROID_HF_VOLUME", "pit-droid-hf")+":/root/.cache/huggingface",IMAGE,*opts]
     return dict(profile=profile, model=model, revision=revision,engine="vllm-"+VERSION,
                 image=None if native else IMAGE, argv=cmd, command=shlex.join(cmd))
+
+
+def check_native_version():
+    from importlib.metadata import PackageNotFoundError, version
+    try:
+        installed = version("vllm").split("+")[0]
+    except PackageNotFoundError:
+        installed = None
+    if installed != VERSION:
+        raise ValueError("Native launch requires vllm==" + VERSION)
 
 
 def launch(a):
@@ -59,9 +70,7 @@ def launch(a):
     result = plan(a.profile, rev or REVISIONS[model], a.native)
     if a.start:
         if a.native:
-            from importlib.metadata import version
-            if version("vllm").split("+")[0] != VERSION:
-                raise ValueError("Native launch requires vllm=="+VERSION)
+            check_native_version()
         path = Path(a.plan)
         path.parent.mkdir(parents=True,exist_ok=True)
         path.write_text(json.dumps(result,indent=2)+"\n")

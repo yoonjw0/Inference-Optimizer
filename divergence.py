@@ -1,9 +1,5 @@
-"""Divergence Meter command line."""
-import sys
-from lab import main
+"""Backward-compatible entry point. New commands and documentation use pitdroid.py."""
+from runpy import run_module
 
 if __name__ == "__main__":
-    try:
-        sys.exit(main())
-    except (ValueError, RuntimeError, OSError) as exc:
-        sys.exit(str(exc))
+    run_module("pitdroid", run_name="__main__")
