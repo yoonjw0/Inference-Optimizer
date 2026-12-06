@@ -35,7 +35,7 @@ python3 inference_optimizer.py tune prefix-cache --start --device A100-80GB \
 
 출장 규정 Agent와 설비 점검 Agent가 텍스트 모델을 공유. 설비 점검은 사진을 비전 모델에 보낸 뒤 판독 결과를 인용해 답변 생성.
 
-![출장 규정과 설비 점검이 답변 모델을 공유하는 구조](docs/design/agent-paths.png)
+![출장 규정과 설비 점검이 답변 모델을 공유하는 구조](docs/design/agent-paths.svg)
 
 같은 트레이에서 두 가지 색을 물었는데 기존 모델의 답변은 주황색 한 가지. 판독 지시문을 바꿔 회색까지 읽게 한 뒤, 같은 사진을 다시 받았을 때 판독 결과를 재사용.
 

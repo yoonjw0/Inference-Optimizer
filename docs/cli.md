@@ -40,7 +40,7 @@ python3 inference_optimizer.py autobuild apply runs/prefix/autobuild.json
 python3 inference_optimizer.py autobuild verify runs/prefix/autobuild.json --start --device H100-80GB --out runs/h100-prefix
 ~~~
 
-교재 6개 영역의 가설 19개 중 9개는 `tune --start`로 엔진 교체까지 자동화. 나머지 10개는 필요한 엔진·모델·장비를 준비해 같은 요청과 판정 규칙으로 비교. 기법별 입력 조건과 지원 경로는 [가설 목록](catalog.md), 새 문서에 적용하는 방법은 [Autobuild 사용법](autobuild.md), 도구별 설계 선택은 [경쟁 도구 비교](positioning.md)에 정리.
+가설 19개 중 9개는 `tune --start`로 엔진 교체까지 자동화. 나머지 10개는 필요한 엔진·모델·장비를 준비해 같은 요청과 판정 규칙으로 비교. 기법별 입력 조건과 지원 경로는 [가설 목록](catalog.md), 새 문서에 적용하는 방법은 [Autobuild 사용법](autobuild.md)에 정리.
 
 문항 스키마와 결과 파일의 필드는 [벤치마크 입력과 판정](benchmarking.md) 참고.
 
@@ -56,7 +56,7 @@ python3 inference_optimizer.py compare runs/rehearsal/qa runs/rehearsal/mixed --
 python3 -m unittest discover -s tests -v
 ~~~
 
-첫 질의의 기대값은 **80000원**, 근거는 **TRV00V0.md**. 기본 `fixture`는 실제 문서를 검색해 필드 값을 추출하는 CPU 리허설. 이미지 정답은 픽셀에만 있음. 리허설은 이미지 질의에 UNKNOWN을 반환하며 모델 TTFT는 비워 두고 최적화 판정을 보류. `examples/`에 같은 명령으로 생성한 실행 결과와 사례 카드가 있음.
+첫 질의의 기대값은 **80000원**, 근거는 **TRV00V0.md**. 기본 `fixture`는 실제 문서를 검색해 필드 값을 추출하는 CPU 리허설. 이미지 정답은 픽셀에만 있음. 리허설은 이미지 질의에 UNKNOWN을 반환하며 모델 TTFT는 비워 두고 최적화 판정을 보류. 위 명령으로 생성한 요청·trace는 `runs/rehearsal/{qa,mixed}/`에서, 비교표는 `runs/rehearsal/case.md`에서 확인.
 
 ## GPU에서 벤치마크 실행
 
@@ -81,7 +81,7 @@ python3 inference_optimizer.py compare runs/r1/faq-{0,1,2,4} --report runs/r1/fa
 
 `--device`에는 실제 장비명을 입력. 위 brace expansion은 Bash/Zsh용. 출력 폴더와 보고서 이름은 실행마다 새로 지정. QA 120건은 30개 문항을 네 번 재생. 유효 FAQ/분은 같은 항목을 반복 처리한 용량 지표. 주어진 시간에 서로 다른 FAQ를 몇 개 발굴했는지는 별도 지표.
 
-**노트북 환경**에서는 GPU 런타임의 별도 가상환경에 `pip install vllm==0.32.0`을 실행한 뒤 `inference_optimizer.py engine baseline --native --start --plan baseline.json`을 사용. 노트북 터미널이나 별도 프로세스에서 서버를 유지. 네이티브 설치는 해당 릴리스가 지원하는 Python·CUDA 조합이 필요. `notebook.ipynb`는 실행 위치를 확인한 후 CPU 리허설과 이미 떠 있는 GPU 서버 벤치를 수행. 각 클라우드의 GPU 할당·패키지 설치는 계정 환경에서 확인.
+**노트북 환경**에서는 GPU 런타임의 별도 가상환경에 `pip install vllm==0.32.0`을 실행한 뒤 `inference_optimizer.py engine baseline --native --start --plan baseline.json`을 사용. 노트북 터미널이나 별도 프로세스에서 서버를 유지. 네이티브 설치는 해당 릴리스가 지원하는 Python·CUDA 조합이 필요. [혼합 부하 벤치마크 노트북](../samples/benchmark/mixed-load.ipynb)은 실행 위치를 확인한 후 CPU 리허설과 이미 떠 있는 GPU 서버 벤치를 수행. 각 클라우드의 GPU 할당·패키지 설치는 계정 환경에서 확인.
 
 ## 멀티모달 챗봇
 

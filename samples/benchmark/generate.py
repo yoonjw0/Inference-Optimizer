@@ -3,7 +3,8 @@ from pathlib import Path
 import json
 import struct
 import zlib
-from agent import ROOT
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def diagram():
