@@ -155,6 +155,7 @@ class Trials:
                             "reasons": result.get("reasons", []), "before": result.get("before"),
                             "after": result.get("after")})
         return {"metric": decision["metric"], "verdict": decision["verdict"],
+                "retest": decision.get("retest"), "controls": decision.get("controls", {}),
                 "min_quality": decision.get("min_quality"), "repetitions": repeats}
 
     def artifact(self, target, key, name):

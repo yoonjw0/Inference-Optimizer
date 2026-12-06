@@ -216,6 +216,8 @@ const workspace = (() => {
       ${row("최소 통과율", quality(data.min_quality))}${row("짝지은 질문 / 품질 회귀", number(pair.paired) + "건 / " + number(pair.regressions) + "건")}
       ${row("요청 오류 · 기준 → 후보", number(a.errors) + " → " + number(b.errors))}
       ${row("목표 지표", (metricNames[data.metric]?.[0] || data.metric) + " · " + number(pair.before) + " → " + number(pair.after) + " " + (metricNames[data.metric]?.[1] || ""))}
+      ${data.retest ? `<p><strong>재검증 조건</strong>　${esc(data.retest)}</p>` : ""}
+      ${Object.keys(data.controls || {}).length ? `<details><summary>고정한 측정 조건</summary>${Object.entries(data.controls).map(([key,value]) => row(esc(key),esc(value))).join("")}</details>` : ""}
       ${pair.reasons.length ? `<p class="sub">${pair.reasons.map((k) => esc(decisionReasons[k] || k)).join(" · ")}</p>` : ""}
       ${run.mode === "fixture" ? '<p class="sub">CPU 리허설의 지연은 합성 요청 경로에서 측정한 값이에요. GPU 엔진 속도는 전용 장비 비교 후 확인할 수 있어요.</p>' : ""}
       <button class="quiet" data-job="${esc(run.id)}" data-file="decision.md">판정서 다운로드</button></section>`;

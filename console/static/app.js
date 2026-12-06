@@ -28,6 +28,7 @@ const views = {
   overview: ["대시보드", "서빙 인프라의 연결 상태와 주요 성능 지표"],
   pipeline: ["최적화 파이프라인", "계획한 기법, 진행 중인 비교와 검토할 판정"],
   activity: ["활동 기록", "선택한 서빙 대상의 비교 실행, 정책 변경과 운영 메모"],
+  evidence: ["응용 품질 비교", "출장·설비 샘플의 CPU 실측과 요청별 판정 근거"],
   reports: ["성능 리포트", "동일 워크로드에서 측정한 지연·처리량과 응답 품질"],
   integrations: ["연동", "추론 서버, 모델 API와 외부 클라이언트 연결"],
   settings: ["설정", "시작 화면, 자동 갱신과 콘솔 접속 설정"],
@@ -45,7 +46,7 @@ const navigation = [
   {label:"Dashboard", icon:"panels-top-left", pages:[["overview","Overview"],["health","Serving Health"],["services","Service Map"]]},
   {label:"Pipeline", icon:"columns-3", pages:[["pipeline","Run Board"],["opt","Configuration"]]},
   {label:"Activity", icon:"clock-3", pages:[["activity","Timeline"],["notes","Operator Notes"]]},
-  {label:"Reports", icon:"file-chart-column", pages:[["reports","Performance"],["models","Model Benchmarks"],["wiki","Technical Library"]]},
+  {label:"Reports", icon:"file-chart-column", pages:[["reports","Performance"],["evidence","Quality Reviews"],["models","Model Benchmarks"],["wiki","Technical Library"]]},
   {label:"Integrations", icon:"cable", pages:[["integrations","Connections"],["fleet","Targets"],["mcp","MCP"]]},
   {label:"Settings", icon:"settings-2", pages:[["settings","Preferences"],["access-settings","Access"]]},
 ];
@@ -612,6 +613,7 @@ function render() {
     pipeline: () => workspace.pipeline(context),
     activity: () => workspace.activity(context),
     reports: () => workspace.reports(context),
+    evidence: () => recordedReviews.view(),
     integrations: () => workspace.integrations(),
     settings: () => workspace.settings(),
     overview: () =>
@@ -647,6 +649,7 @@ function render() {
     : empty("워크스페이스를 불러오는 중입니다.");
   updatePreview(expanded);
   if(state.view === "reports") workspace.hydrateReport();
+  if(state.view === "evidence") recordedReviews.hydrate();
   requestAnimationFrame(draw);
   scope();
 }
@@ -1003,7 +1006,7 @@ document.addEventListener("change", (event) => {
 });
 function navigate() {
   const hash = location.hash.slice(1) || workspace.pref("home") || "overview";
-  const view = hash.startsWith("wiki/") ? "wiki" : hash;
+  const view = hash.startsWith("evidence?") ? "evidence" : hash.startsWith("wiki/") ? "wiki" : hash;
   state.view = Object.hasOwn(views, view) ? view : "overview";
   render();
   if (state.view === "wiki") studyWiki.open(hash.slice(5));
@@ -1014,7 +1017,7 @@ window.addEventListener("resize", draw);
 setupMenu();
 navigate();
 setInterval(() => {
-  if (workspace.pref("refresh")==="off" || document.querySelector("dialog[open]") || document.hidden || state.view === "wiki" || (state.view === "models" && modelBoard.isPublic())) return;
+  if (workspace.pref("refresh")==="off" || document.querySelector("dialog[open]") || document.hidden || state.view === "evidence" || state.view === "wiki" || (state.view === "models" && modelBoard.isPublic())) return;
   if (!document.activeElement?.matches("select,textarea,input")) sync().catch(error);
 }, 10000);
 
