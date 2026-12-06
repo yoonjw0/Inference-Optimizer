@@ -21,6 +21,7 @@ from console.collect import address, collect, credentials
 from console.mcp_tools import make_mcp
 from console.registry import Registry
 from console.trials import Trials
+from console.wiki import routes as wiki_routes
 from investigation import RECIPES
 from lab import parser
 from tuning import dispatch
@@ -148,6 +149,8 @@ def create(directory=None, transport=None, polling=True):
         redoc_url=None,
         openapi_url=None,
     )
+
+    app.include_router(wiki_routes(db))
 
     @app.middleware("http")
     async def access(req, call_next):
