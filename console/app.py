@@ -113,7 +113,7 @@ def create(directory=None, transport=None, polling=True):
             return dispatch(parser().parse_args(["tune", key]))
         d = public(db.detail(key))
         if op == "detail":
-            return dict(d, runner=trials.mode(d["target"]), trials=trials.rows(key))
+            return dict(d, **trials.runner_details(d["target"]), trials=trials.rows(key))
         return diagnose(d, model)
 
     mcp = make_mcp(reader)
