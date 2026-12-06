@@ -202,8 +202,8 @@ def write_report(out, summary):
     prompt_trial = summary["change"] == "caption-prompt"
     title = "비전 지시문 변경" if prompt_trial else "동일 이미지의 판독 결과 재사용"
     next_trial = (
-        "다른 사진에서도 좌우 색상을 올바르게 읽는지 확인한다."
-        if prompt_trial else "서로 다른 사진의 비율을 바꿔 재사용률과 업무 지연을 다시 비교한다."
+        "다른 사진에서도 좌우 색상을 올바르게 읽는지 확인."
+        if prompt_trial else "서로 다른 사진의 비율을 바꿔 재사용률과 업무 지연을 다시 비교."
     )
     verdict = "샘플 기준 통과" if summary["verdict"] == "candidate_passed_sample" else "보류"
     lines = [
@@ -214,7 +214,7 @@ def write_report(out, summary):
         f"| 답변 모델 호출 | {before['calls'].get('answer', 0)} | {after['calls'].get('answer', 0)} |",
         f"| 업무 요청 중앙 지연 | {before['median_e2e_ms']} ms | {after['median_e2e_ms']} ms |",
         f"| 실행 오류 | {before['errors']} | {after['errors']} |", "",
-        f"기존에 맞혔으나 후보에서 틀린 요청 쌍은 {len(summary['regressions'])}건이다.",
+        f"기준에서만 정답인 요청 쌍은 {len(summary['regressions'])}건.",
     ]
     for pair in summary["regressions"]:
         lines.append(f"- 기준 `{pair['before']}` → 후보 `{pair['after']}`")

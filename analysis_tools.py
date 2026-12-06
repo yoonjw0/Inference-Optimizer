@@ -40,7 +40,7 @@ def case_report(comparison, title, hypothesis):
         if len(turns)==0 and not notes:
             lines.insert(2, f"실행 환경 · {meta['backend']} / {meta['model']} / {meta['device_label']}\n")
             if meta["backend"]=="fixture":
-                lines.insert(3, "CPU 기능 리허설. 아래 시간과 FAQ 처리량은 모델 성능을 나타내지 않는다.\n")
+                lines.insert(3, "CPU 기능 리허설. 아래 시간과 FAQ 처리량은 모델 성능을 나타내지 않음.\n")
         hits=delta(p,"vllm:prefix_cache_hits_total")
         queries=delta(p,"vllm:prefix_cache_queries_total")
         rate=fmt(hits/queries) if hits is not None and queries else "—"
@@ -54,7 +54,7 @@ def case_report(comparison, title, hypothesis):
         for t,val in s['qa_p50_ttft_by_turn'].items():
             turns.append(f"| {p.name} | {t} | {fmt(val)} |")
     best=comparison["best_in_this_set"]
-    outcome=("제약을 통과한 최대 유효 FAQ/분 후보 · "+(str(best) if best else "선정 보류")) if comparison["axis"]=="load" else "동일 부하에서 개별 지표의 변화와 품질 제약 통과 여부를 비교한다."
+    outcome=("제약을 통과한 최대 유효 FAQ/분 후보 · "+(str(best) if best else "선정 보류")) if comparison["axis"]=="load" else "동일 부하에서 개별 지표의 변화와 품질 제약 통과 여부를 비교."
     if turns:
         lines.extend(["","| 실행 | 턴 | TTFT 중앙값 (ms) |","|---|---:|---:|",*turns])
     lines.extend(["",outcome,

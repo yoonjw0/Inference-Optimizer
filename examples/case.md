@@ -2,7 +2,7 @@
 
 실행 환경 · fixture / Qwen/Qwen3-32B-AWQ / unspecified
 
-CPU 기능 리허설. 아래 시간과 FAQ 처리량은 모델 성능을 나타내지 않는다.
+CPU 기능 리허설. 아래 시간과 FAQ 처리량은 모델 성능을 나타내지 않음.
 
 백그라운드 FAQ 생성량을 늘려도 QA 지연과 품질을 유지할 수 있는가?
 
