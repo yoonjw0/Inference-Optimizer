@@ -1,0 +1,266 @@
+[
+  {
+    "id": "prefill",
+    "area": "1 · 추론 경로",
+    "name": "긴 입력 prefill",
+    "axis": "profile",
+    "metric": "ttft",
+    "hypothesis": "긴 입력에서 스케줄러 변경이 첫 응답 대기를 줄이는가?",
+    "topics": "prefill/decode, autoregressive",
+    "setup": "tools/engine_bench.py prefill; 긴 문서 QA를 동일하게 재생",
+    "execution_path": "synthetic_bench_and_prepared_endpoints",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "disaggregated",
+    "area": "1 · 추론 경로",
+    "name": "Prefill/decode 분리",
+    "axis": "deployment",
+    "metric": "ttft",
+    "hypothesis": "분리 서빙이 같은 요청열의 TTFT를 낮추는가?",
+    "topics": "prefill/decode disaggregation, KV transfer",
+    "setup": "별도 prefill/decode 풀과 비교용 단일 풀 endpoint 필요",
+    "execution_path": "prepared_endpoints",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "prefix-cache",
+    "area": "2 · 메모리와 어텐션",
+    "name": "다중 턴 prefix caching",
+    "axis": "profile",
+    "metric": "followup_ttft",
+    "hypothesis": "동일 문서를 재사용할 때 2·3턴의 TTFT 중앙값이 줄어드는가?",
+    "topics": "prefix cache, KV reuse",
+    "setup": "baseline → apc. prefix 유지와 rotated 대조군은 각각 독립 비교",
+    "profiles": [
+      "baseline",
+      "apc"
+    ],
+    "execution_path": "managed_profiles",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "kv-precision",
+    "area": "2 · 메모리와 어텐션",
+    "name": "KV cache 압축",
+    "axis": "profile",
+    "metric": "e2e",
+    "hypothesis": "고정 동시성에서 KV 정밀도를 낮추면 정답을 유지하며 P95 완료 시간이 줄어드는가?",
+    "topics": "KV cache compression, GPU memory",
+    "setup": "baseline → fp8-kv. KV gauge, preemption 카운터로 해석",
+    "profiles": [
+      "baseline",
+      "fp8-kv"
+    ],
+    "execution_path": "managed_profiles",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "page-size",
+    "area": "2 · 메모리와 어텐션",
+    "name": "KV 페이지 크기",
+    "axis": "profile",
+    "metric": "ttft",
+    "hypothesis": "동일한 토큰 길이 분포에서 32토큰 블록이 16토큰보다 대기를 줄이는가?",
+    "topics": "PagedAttention, allocation",
+    "setup": "page16 → page32. 같은 attention backend에서 기동 로그 확인",
+    "profiles": [
+      "page16",
+      "page32"
+    ],
+    "execution_path": "managed_profiles",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "attention-kernel",
+    "area": "2 · 메모리와 어텐션",
+    "name": "어텐션 커널",
+    "axis": "profile",
+    "metric": "tpot",
+    "hypothesis": "동일 GPU와 모델에서 attention backend가 decode TPOT를 줄이는가?",
+    "topics": "FlashAttention, FlashInfer",
+    "setup": "flash-attn → flashinfer. 양쪽이 지원하는 장비 필요",
+    "profiles": [
+      "flash-attn",
+      "flashinfer"
+    ],
+    "execution_path": "managed_profiles",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "attention-architecture",
+    "area": "2 · 메모리와 어텐션",
+    "name": "GQA·MQA·MLA 모델 비교",
+    "axis": "model",
+    "metric": "tpot",
+    "hypothesis": "동일 데이터에서 후보 아키텍처가 품질을 유지하며 decode 시간을 줄이는가?",
+    "topics": "MHA, GQA, MQA, MLA",
+    "setup": "아키텍처별 체크포인트 endpoint 필요. 모델 간 차이를 KV 구조에만 귀속하지 않는다. kv 명령의 dense 계산식은 MLA에 적용하지 않는다",
+    "execution_path": "prepared_endpoints",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "continuous-batching",
+    "area": "3 · 처리량과 지연",
+    "name": "혼합 부하·배치 토큰 예산",
+    "axis": "profile",
+    "metric": "faq_goodput",
+    "hypothesis": "같은 QA 부하에서 스텝 토큰 예산이 유효 FAQ/분을 늘리는가?",
+    "topics": "continuous batching, chunked prefill",
+    "setup": "baseline → small-batch. 같은 양수 FAQ worker 수와 QA-only 대비 SLO를 sweep으로 추가 확인",
+    "profiles": [
+      "baseline",
+      "small-batch"
+    ],
+    "execution_path": "managed_profiles",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "ngram",
+    "area": "3 · 처리량과 지연",
+    "name": "N-gram speculation",
+    "axis": "profile",
+    "metric": "tpot",
+    "hypothesis": "반복 구절이 많은 요청에서 n-gram이 decode TPOT를 줄이는가?",
+    "topics": "speculative decoding, n-gram",
+    "setup": "baseline → ngram. 수락 토큰과 제안 토큰을 함께 확인",
+    "profiles": [
+      "baseline",
+      "ngram"
+    ],
+    "execution_path": "managed_profiles",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "suffix",
+    "area": "3 · 처리량과 지연",
+    "name": "Suffix speculation",
+    "axis": "profile",
+    "metric": "tpot",
+    "hypothesis": "반복되는 출력에서 suffix proposer의 TPOT가 낮아지는가?",
+    "topics": "speculative decoding, suffix",
+    "setup": "baseline → suffix. 해당 런타임의 suffix decoding 패키지 필요",
+    "profiles": [
+      "baseline",
+      "suffix"
+    ],
+    "execution_path": "managed_profiles",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "draft-head",
+    "area": "3 · 처리량과 지연",
+    "name": "Draft model·Medusa·EAGLE",
+    "axis": "profile",
+    "metric": "tpot",
+    "hypothesis": "호환 draft/head를 추가한 동일 target의 TPOT가 줄어드는가?",
+    "topics": "speculative decoding, Medusa, EAGLE",
+    "setup": "동일 target의 두 endpoint와 엔진·버전에 호환되는 draft/head 필요. acceptance rate 원본 보관",
+    "execution_path": "prepared_endpoints",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "streaming",
+    "area": "3 · 처리량과 지연",
+    "name": "스트리밍 응답 경로",
+    "axis": "deployment",
+    "metric": "ttft",
+    "hypothesis": "게이트웨이의 스트림 버퍼링 설정이 첫 content 도착 시간에 영향을 주는가?",
+    "topics": "token streaming, gateway buffering",
+    "setup": "동일 모델·장비에서 스트리밍 전달 설정만 다른 gateway endpoint 필요",
+    "execution_path": "prepared_endpoints",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "runtime",
+    "area": "4 · 엔진과 형식",
+    "name": "서빙 엔진",
+    "axis": "engine",
+    "metric": "e2e",
+    "hypothesis": "동일 revision의 동일 입력에서 엔진 변경이 P95 완료 시간을 줄이는가?",
+    "topics": "vLLM, SGLang, TensorRT-LLM",
+    "setup": "서로 다른 OpenAI 호환 endpoint. tokenizer, chat template, 정밀도, 생성 설정을 맞춘다",
+    "execution_path": "prepared_endpoints",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "weight-precision",
+    "area": "4 · 엔진과 형식",
+    "name": "가중치 양자화",
+    "axis": "model",
+    "metric": "tpot",
+    "hypothesis": "같은 계열의 AWQ가 BF16 대비 정확성을 유지하면서 TPOT를 줄이는가?",
+    "topics": "weight quantization, BF16, AWQ",
+    "setup": "bf16 → baseline. 두 모델이 들어가는 동일 GPU 필요",
+    "profiles": [
+      "bf16",
+      "baseline"
+    ],
+    "execution_path": "managed_profiles",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "gguf",
+    "area": "4 · 엔진과 형식",
+    "name": "GGUF 정밀도",
+    "axis": "model",
+    "metric": "tpot",
+    "hypothesis": "같은 원본의 GGUF 양자화 수준을 바꾸면 품질을 유지하며 TPOT가 줄어드는가?",
+    "topics": "GGUF, llama.cpp, Ollama",
+    "setup": "동일 런타임과 토크나이저의 GGUF 두 개 및 usage를 제공하는 SSE endpoint 필요",
+    "execution_path": "prepared_endpoints",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "model-choice",
+    "area": "5 · 모델 구조",
+    "name": "SLM·MoE·증류 모델",
+    "axis": "model",
+    "metric": "e2e",
+    "hypothesis": "동일 QA에서 후보 모델이 정답을 보존하며 완료 시간을 줄이는가?",
+    "topics": "MoE, SLM, knowledge distillation",
+    "setup": "각 체크포인트를 개별 서빙해 비교한다. 증류 학습과 MoE expert routing 내부 계측은 별도",
+    "execution_path": "prepared_endpoints",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "routing",
+    "area": "5 · 모델 구조",
+    "name": "모델 라우팅 정책",
+    "axis": "deployment",
+    "metric": "e2e",
+    "hypothesis": "동일 요청에서 라우팅 정책을 바꾸면 정답을 유지하며 P95가 낮아지는가?",
+    "topics": "LLM routing, model serving",
+    "setup": "동일한 논리 모델 별칭의 비교용 gateway 두 개 필요. 정책 버전은 profile에 기록",
+    "execution_path": "prepared_endpoints",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "execution-mode",
+    "area": "6 · 하드웨어",
+    "name": "GPU 실행 모드",
+    "axis": "profile",
+    "metric": "tpot",
+    "hypothesis": "동일 모델에서 기본 컴파일·그래프 실행 경로가 eager 대비 TPOT를 줄이는가?",
+    "topics": "GPU, CUDA graphs, kernels",
+    "setup": "eager → baseline. 개별 kernel 귀속에는 외부 profiler 필요",
+    "profiles": [
+      "eager",
+      "baseline"
+    ],
+    "execution_path": "managed_profiles",
+    "gpu_evidence": "unverified"
+  },
+  {
+    "id": "accelerator",
+    "area": "6 · 하드웨어",
+    "name": "가속기 교체",
+    "axis": "hardware",
+    "metric": "e2e",
+    "hypothesis": "같은 모델과 엔진으로 장비만 바꿀 때 P95가 줄어드는가?",
+    "topics": "GPU, TPU, LPU",
+    "setup": "동일 엔진·가중치를 보장하지 못하는 TPU/LPU 비교는 deployment 축의 시스템 비교로 수행",
+    "execution_path": "prepared_gpu_pair",
+    "gpu_evidence": "unverified"
+  }
+]

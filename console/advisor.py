@@ -3,7 +3,7 @@
 import json
 import os
 import re
-from investigation import recipe_for
+from optimizer.investigation import recipe_for
 
 
 def diagnose(detail, model=None):
@@ -30,7 +30,7 @@ def diagnose(detail, model=None):
     if recipe:
         r = recipe_for(recipe)
         evidence += [r["hypothesis"], "목표 지표 · " + r["metric"]]
-        from autobuild import config_for
+        from optimizer.autobuild import config_for
 
         if model and model not in {config_for(p)["model"] for p in r["profiles"]}:
             evidence.append(

@@ -19,12 +19,13 @@ from console.demo import CONFIG as DEMO, endpoint as demo_endpoint
 from console.advisor import converse, diagnose
 from console.collect import address, collect, credentials
 from console.mcp_tools import make_mcp
+from console.evidence import recorded_review
 from console.registry import Registry
 from console.trials import Trials
 from console.wiki import routes as wiki_routes
-from investigation import RECIPES
-from lab import parser
-from tuning import dispatch
+from optimizer.investigation import RECIPES
+from optimizer.cli import parser
+from optimizer.tuning import dispatch
 
 ROOT = Path(__file__).resolve().parent
 
@@ -197,6 +198,10 @@ def create(directory=None, transport=None, polling=True):
     @app.get("/healthz")
     async def health():
         return {"ok": True}
+
+    @app.get("/api/sample-reviews/{sample}")
+    def sample_review(sample: Literal["field-v2", "caption-cache"]):
+        return recorded_review(sample)
 
     @app.get("/api/inventory")
     async def inventory():

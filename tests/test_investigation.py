@@ -4,9 +4,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from investigation import investigate, RECIPES, METRICS
-from engine import PROFILES
-from lab import parser, run_sweep
+from optimizer.investigation import investigate, RECIPES, METRICS
+from optimizer.engine import PROFILES
+from optimizer.cli import parser, run_sweep
 
 
 def trial(folder, profile, latency, correct=(True,False), backend="live"):
@@ -35,6 +35,44 @@ class InvestigationTest(unittest.TestCase):
             self.assertEqual(row["improvement_pct"],25)
             self.assertEqual(row["regressions"][0]["before_trace"],"baseline0")
             self.assertIn("paired_qa_regression",row["reasons"])
+
+    def test_measured_regression_wins_over_missing_latency(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            for backend in ("live", "fixture"):
+                with self.subTest(backend=backend):
+                    pairs = []
+                    for repeat in range(2):
+                        before = root / f"{backend}-{repeat}-before"
+                        after = root / f"{backend}-{repeat}-after"
+                        trial(before, "baseline", 100, correct=(True, True), backend=backend)
+                        trial(after, "apc", 75, correct=(repeat == 0, True), backend=backend)
+                        summary = json.loads((after / "summary.json").read_text())
+                        summary.update(qa_p95_ttft_ms=None, qa_ttft_samples=0)
+                        (after / "summary.json").write_text(json.dumps(summary))
+                        pairs.append((before, after))
+                    decision = investigate("prefix-cache", pairs)
+                    self.assertEqual(decision["repetitions"][0]["outcome"], "inconclusive")
+                    self.assertEqual(decision["verdict"], "rejected" if backend == "live" else "inconclusive")
+                    self.assertEqual(decision["controls"]["cases_sha"], "fixture")
+                    self.assertTrue(decision["retest"])
+
+    def test_incomplete_response_with_missing_timing_is_not_measured_quality(self):
+        with TemporaryDirectory() as temp:
+            before, after = [Path(temp) / role for role in ("before", "after")]
+            trial(before, "baseline", 100, correct=(True, True))
+            trial(after, "apc", 75, correct=(False, True))
+            path = after / "requests.jsonl"
+            rows = list(map(json.loads, path.read_text().splitlines()))
+            next(row for row in rows if not row["valid"])["error"] = "connection timeout"
+            path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+            summary = json.loads((after / "summary.json").read_text())
+            summary.update(errors=1, qa_p95_ttft_ms=None, qa_ttft_samples=1)
+            (after / "summary.json").write_text(json.dumps(summary))
+            decision = investigate("prefix-cache", [(before, after)])
+            self.assertEqual(decision["verdict"], "inconclusive")
+            self.assertFalse(decision["repetitions"][0]["measured_quality_regression"])
+            self.assertIn("오류", decision["retest"])
 
     def test_controlled_repeats_and_invalid_pair(self):
         with TemporaryDirectory() as temp:

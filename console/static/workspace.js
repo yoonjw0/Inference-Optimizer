@@ -217,6 +217,8 @@ const workspace = (() => {
       ${(pair.failed_cases || []).map((id, i) => `<button class="quiet" data-regression="${i}" data-repeat="${repeat + 1}" data-regression-job="${esc(run.id)}">${esc(id)} · 회귀 근거 보기</button>`).join("")}
       ${row("요청 오류 · 기준 → 후보", number(a.errors) + " → " + number(b.errors))}
       ${row("목표 지표", (metricNames[data.metric]?.[0] || data.metric) + " · " + number(pair.before) + " → " + number(pair.after) + " " + (metricNames[data.metric]?.[1] || ""))}
+      ${data.retest ? `<p><strong>재검증 조건</strong>　${esc(data.retest)}</p>` : ""}
+      ${Object.keys(data.controls || {}).length ? `<details><summary>고정한 측정 조건</summary>${Object.entries(data.controls).map(([key,value]) => row(esc(key),esc(value))).join("")}</details>` : ""}
       ${pair.reasons.length ? `<p class="sub">${pair.reasons.map((k) => esc(decisionReasons[k] || k)).join(" · ")}</p>` : ""}
       ${run.mode === "fixture" ? '<p class="sub">CPU 리허설의 지연은 합성 요청 경로에서 측정한 값이에요. GPU 엔진 속도는 전용 장비 비교 후 확인할 수 있어요.</p>' : ""}
       <button class="quiet" data-job="${esc(run.id)}" data-file="decision.md">판정서 다운로드</button></section>`;
