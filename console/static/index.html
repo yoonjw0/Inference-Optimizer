@@ -17,21 +17,12 @@
     <button id="menuBackdrop" aria-label="메뉴 닫기" hidden></button>
     <aside id="sidebar">
       <a class="wordmark" href="#overview"><span class="brand-icon"><i class="ui-icon" style="--glyph:url(/static/assets/icons/activity.svg)" aria-hidden="true"></i></span><span>Inference-Optimizer</span></a>
-      <nav aria-label="주 메뉴">
-        <a href="#overview" data-nav="overview"><i class="ui-icon" style="--glyph:url(/static/assets/icons/panels-top-left.svg)" aria-hidden="true"></i>대시보드</a>
-        <a href="#pipeline" data-nav="pipeline"><i class="ui-icon" style="--glyph:url(/static/assets/icons/columns-3.svg)" aria-hidden="true"></i>최적화 파이프라인</a>
-        <a href="#activity" data-nav="activity"><i class="ui-icon" style="--glyph:url(/static/assets/icons/clock-3.svg)" aria-hidden="true"></i>활동 기록</a>
-        <a href="#reports" data-nav="reports"><i class="ui-icon" style="--glyph:url(/static/assets/icons/file-chart-column.svg)" aria-hidden="true"></i>성능 리포트</a>
-        <a href="#integrations" data-nav="integrations"><i class="ui-icon" style="--glyph:url(/static/assets/icons/cable.svg)" aria-hidden="true"></i>연동</a>
-        <a href="#settings" data-nav="settings"><i class="ui-icon" style="--glyph:url(/static/assets/icons/settings-2.svg)" aria-hidden="true"></i>설정</a>
-      </nav><nav class="reference-nav" aria-label="기술 자료">
-        <a href="#models" data-nav="models"><i class="ui-icon" style="--glyph:url(/static/assets/icons/chart-no-axes-column-increasing.svg)" aria-hidden="true"></i>모델 비교</a>
-        <a href="#wiki" data-nav="wiki"><i class="ui-icon" style="--glyph:url(/static/assets/icons/book-open.svg)" aria-hidden="true"></i>기술 백서</a>
-      </nav></aside>
+      <nav id="mainMenu" aria-label="Main menu" lang="en"></nav>
+    </aside>
     <main class="wrap">
       <div class="titlebar">
         <div>
-          <h1 id="heading">관제 개요</h1>
+          <h1 id="heading">Dashboard</h1>
           <p id="description"></p>
         </div>
         <div class="actions">
@@ -39,6 +30,7 @@
           ><button id="add" class="primary"><i class="ui-icon" style="--glyph:url(/static/assets/icons/plus.svg)" aria-hidden="true"></i>대상 등록</button>
         </div>
       </div>
+      <nav id="sectionMenu" aria-label="Section navigation" lang="en"></nav>
       <div id="error" role="alert" hidden></div>
       <section id="body" aria-label="콘솔 작업 영역"></section>
       <footer><span>Inference-Optimizer</span><span id="clock"></span></footer>

@@ -136,14 +136,14 @@ const workspace = (() => {
         .join("") || empty("표시할 기록이 없어요.")
     );
   }
-  function activity(context) {
+  function activity(context, notesOnly = false) {
     const d = state.detail;
     if (!d) return needTarget();
     return (
       context +
-      `<section class="panel"><div class="panelhead"><h2>운영 타임라인</h2><button class="quiet" data-new-note>${glyph("plus")} 메모 작성</button></div>
-      ${filters([["all", "전체"], ...Object.entries(eventKinds)], activityType, "event-kind")}
-      ${feed(events(d).filter((e) => activityType === "all" || activityType === e.kind))}</section>`
+      `<section class="panel"><div class="panelhead"><h2>${notesOnly ? "운영 메모" : "운영 타임라인"}</h2><button class="quiet" data-new-note>${glyph("plus")} 메모 작성</button></div>
+      ${notesOnly ? "" : filters([["all", "전체"], ...Object.entries(eventKinds)], activityType, "event-kind")}
+      ${feed(events(d).filter((e) => notesOnly ? e.kind === "note" : activityType === "all" || activityType === e.kind))}</section>`
     );
   }
   function dashboard(d) {
@@ -260,9 +260,12 @@ const workspace = (() => {
       <section class="panel">${moduleHead("등록한 서빙 대상", link("fleet", "상세 관리"))}${list()}</section>`;
   }
   function settings() {
-    return `<section class="panel settings-panel"><h2>화면 설정</h2><label>시작 화면<select id="homePref">${["overview", "pipeline", "activity", "reports", "integrations", "wiki"].map((v) => `<option value="${v}" ${(pref("home") || "overview") === v ? "selected" : ""}>${views[v][0]}</option>`).join("")}</select></label>
-      <label class="check"><input type="checkbox" id="refreshPref" ${pref("refresh") !== "off" ? "checked" : ""}> 화면 데이터 자동 갱신 (10초)</label><p class="sub">이 브라우저에 저장돼요. 시작 화면은 주소에 메뉴가 지정되지 않았을 때 열려요.</p></section>
-      <section class="panel settings-panel">${moduleHead("콘솔 연결", '<button id="token" class="quiet">접속 토큰 설정</button>')}
+    return `<section class="panel settings-panel"><h2>화면 설정</h2><label>시작 화면<select id="homePref">${navigation.flatMap(({label,pages}) => pages.filter(([id]) => Object.hasOwn(views,id)).map(([id,page],i) =>
+        `<option value="${id}" ${(pref("home") || "overview")===id ? "selected" : ""}>${i===0 ? label : label+" / "+page}</option>`)).join("")}</select></label>
+      <label class="check"><input type="checkbox" id="refreshPref" ${pref("refresh") !== "off" ? "checked" : ""}> 화면 데이터 자동 갱신 (10초)</label><p class="sub">이 브라우저에 저장돼요. 시작 화면은 주소에 메뉴가 지정되지 않았을 때 열려요.</p></section>`;
+  }
+  function accessSettings() {
+    return `<section class="panel settings-panel">${moduleHead("콘솔 연결", '<button id="token" class="quiet">접속 토큰 설정</button>')}
       ${row("서버 수집 주기", state.poll + "초")}${row("진단 방식", state.agent || "내장 규칙 기반")}</section>`;
   }
   function modal(kind) {
@@ -378,6 +381,7 @@ const workspace = (() => {
     dashboard,
     integrations,
     settings,
+    accessSettings,
     hydrateReport,
     pref,
   };
