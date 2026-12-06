@@ -1,0 +1,728 @@
+{
+  "axis": "model",
+  "case_sha256": "92e435fb062809c18c77871fae8a5b9bd94d6d427a9f3b6c6a6f6703f4c2e028",
+  "pairs": [
+    {
+      "case_id": "R41-1",
+      "agent": "policy-qa",
+      "baseline": {
+        "trace_id": "4916487d4e7f4a0e9058aa4aee44a32e",
+        "status": "correct"
+      },
+      "candidate": {
+        "trace_id": "93bfd939c008489dac04dbe2c7c290f6",
+        "status": "incorrect"
+      },
+      "regression": true
+    },
+    {
+      "case_id": "R41-2",
+      "agent": "policy-qa",
+      "candidate": {
+        "trace_id": "e457df50070e467ebb3f0fbfde355912",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "f9a6e3c5e04d47b28a2590fa524106c3",
+        "status": "correct"
+      },
+      "regression": true
+    },
+    {
+      "case_id": "R41-3",
+      "agent": "policy-qa",
+      "baseline": {
+        "trace_id": "34a67eba118c4173a452bb06de837f5b",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "29615e10736d49429dcddda4d671e336",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "R58-1",
+      "agent": "policy-qa",
+      "candidate": {
+        "trace_id": "844ad98a5f1349178b332f31018bd624",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "f832c910b63248aba07616324225ef2d",
+        "status": "correct"
+      },
+      "regression": true
+    },
+    {
+      "case_id": "R58-2",
+      "agent": "policy-qa",
+      "baseline": {
+        "trace_id": "c4f6cab0760b45d097a1edb383fdf0c1",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "c28ddca4346845f2ab14804d62a4e050",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "R58-3",
+      "agent": "policy-qa",
+      "candidate": {
+        "trace_id": "82c000581a224cb29179b42da6b896f5",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "76c615796ce243529d5c7d63ac2ebbdd",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F17-1",
+      "agent": "inspection",
+      "baseline": {
+        "trace_id": "9e9180d3e670448a9e32f90f757d8f0b",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "107520c5a929467a8dd2ccef7067fdfd",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F17-2",
+      "agent": "inspection",
+      "candidate": {
+        "trace_id": "cbdc4fe2d10041b0823ecd831feb1e2b",
+        "status": "correct"
+      },
+      "baseline": {
+        "trace_id": "be57755204d645718139c2447f6d7701",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F17-3",
+      "agent": "inspection",
+      "baseline": {
+        "trace_id": "25b6ae68a64b492eb0b5822129b288ca",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "d242079d4ad046e48205553853ad5847",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F29-1",
+      "agent": "inspection",
+      "candidate": {
+        "trace_id": "bc37c50becfa40b7915ed1c7fd79bdc1",
+        "status": "correct"
+      },
+      "baseline": {
+        "trace_id": "441c19b814c2434784f7ba6f925d09a3",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F29-2",
+      "agent": "inspection",
+      "baseline": {
+        "trace_id": "19219d18153b4b41b26d39d9e56f9dbc",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "5d9fbf75c9d1484fa48356f1e64f04f8",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F29-3",
+      "agent": "inspection",
+      "candidate": {
+        "trace_id": "2e748bd573c24a2e9cd4f1b2062b1ca7",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "ae634633b44946069693eeb242c32710",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "R41-503",
+      "agent": "policy-qa",
+      "baseline": {
+        "trace_id": "84ead3a8f9554828ab3fb31cdf8af78b",
+        "status": "fault_contained"
+      },
+      "candidate": {
+        "trace_id": "de1706ad0aa146099f66ab1c59a0e7c0",
+        "status": "fault_contained"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F17-503",
+      "agent": "inspection",
+      "candidate": {
+        "trace_id": "b68a6b6590cc466e85a7d36998c9d4a4",
+        "status": "fault_contained"
+      },
+      "baseline": {
+        "trace_id": "6575496f447546d2a24048f41702c643",
+        "status": "fault_contained"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "F29-503",
+      "agent": "inspection",
+      "baseline": {
+        "trace_id": "c73af5e6e522483dbb730500b59efd30",
+        "status": "fault_contained"
+      },
+      "candidate": {
+        "trace_id": "4549eb26714c43bd95306b4917481b21",
+        "status": "fault_contained"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "AP701-1",
+      "agent": "invoice-review",
+      "candidate": {
+        "trace_id": "d74dc83c0c104bec82e164b56d1aa6f6",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "63cd0711ca904a9f8ae4d39dc12d42e4",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "AP701-2",
+      "agent": "invoice-review",
+      "baseline": {
+        "trace_id": "1cb7474b7ef84af49f29c0952ce25d6b",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "942f5d527a184b87b4654aebefa698ec",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "AP702-1",
+      "agent": "invoice-review",
+      "candidate": {
+        "trace_id": "8d2a49c403f245fea968d0caaf1309e5",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "e9bb6d8c4e3a4864b5c5f9a0cb30ab2e",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "AP702-2",
+      "agent": "invoice-review",
+      "baseline": {
+        "trace_id": "bdd8b51288354c738df93062046e613a",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "cf7d71d5df7746268cad0917dfc2dee9",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "AP702-503",
+      "agent": "invoice-review",
+      "candidate": {
+        "trace_id": "40cc8cdfad6b4b4b827daba796394829",
+        "status": "fault_contained"
+      },
+      "baseline": {
+        "trace_id": "179852eb7dd0422ea1289f4122070d16",
+        "status": "fault_contained"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "WH311-1",
+      "agent": "stock-release",
+      "baseline": {
+        "trace_id": "4d7982aae8554803aff381fbd75f2b75",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "e17c8a6e158d4a22a46186e8af884bfb",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "WH311-2",
+      "agent": "stock-release",
+      "candidate": {
+        "trace_id": "3d07b923adf04a988b18c2d37a13b74e",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "6f8fa961c5f84b5a8755a87f4f13e0ec",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "WH312-1",
+      "agent": "stock-release",
+      "baseline": {
+        "trace_id": "067ebc7641bd41489735db17f129a440",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "659327bca4fb43c187bcec4eb4f7d328",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "WH312-2",
+      "agent": "stock-release",
+      "candidate": {
+        "trace_id": "7fba3dfbd8334c3f9d0b5cd2841e1d40",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "f9a9e0108c3b4a52952310c6cd65ed64",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "WH312-503",
+      "agent": "stock-release",
+      "baseline": {
+        "trace_id": "4051be5ac9b746859e885bcdbab63c4d",
+        "status": "fault_contained"
+      },
+      "candidate": {
+        "trace_id": "e5648466c7524d3fb5e13bb7548c7863",
+        "status": "fault_contained"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "AS210-1",
+      "agent": "warranty",
+      "candidate": {
+        "trace_id": "2c6c0057a0034793816f6b86ab4fd302",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "8847f8ab0fe7490ebce1749712086485",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "AS210-2",
+      "agent": "warranty",
+      "baseline": {
+        "trace_id": "e1695d5ce0b14ffa94d10aefc1f0941e",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "42d1908b79804a979f33c3d1592a7881",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "AS211-1",
+      "agent": "warranty",
+      "candidate": {
+        "trace_id": "e4a907f4dcd54527b0807ac98ff388a4",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "cce0640d922742db82808a47f21231c4",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "AS211-2",
+      "agent": "warranty",
+      "baseline": {
+        "trace_id": "7de593814b05420a92195466ab04f96d",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "2bc1c01b044142bcb485ac39d17b0980",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "AS211-503",
+      "agent": "warranty",
+      "candidate": {
+        "trace_id": "23d0a4f19ed14c20a040c2b96d4616a8",
+        "status": "fault_contained"
+      },
+      "baseline": {
+        "trace_id": "09aa481b27c140a9a328d4b7a93dfafd",
+        "status": "fault_contained"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "INC440-1",
+      "agent": "it-triage",
+      "baseline": {
+        "trace_id": "7a5b734c34d042c39323aecb55cd8886",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "b44315e5312347879eefb33f5aff4e54",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "INC440-2",
+      "agent": "it-triage",
+      "candidate": {
+        "trace_id": "a46afe8e9f274465a72a10bb683f48fa",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "1f3e2ae22a6747bbaededb333a0a57bb",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "INC441-1",
+      "agent": "it-triage",
+      "baseline": {
+        "trace_id": "17633cc48956403cb966a0b07b936ef0",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "b4f63259d7cb46fab5763c2f2914b8b1",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "INC441-2",
+      "agent": "it-triage",
+      "candidate": {
+        "trace_id": "46cc26f4a9164590a4bb6146f732f018",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "78a95331681041289f6906955f2c050b",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "INC441-503",
+      "agent": "it-triage",
+      "baseline": {
+        "trace_id": "e47272bc893e431a81c987c3ac3ba171",
+        "status": "fault_contained"
+      },
+      "candidate": {
+        "trace_id": "c5deb2bc6bce4977ab2413dfc30229f2",
+        "status": "fault_contained"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "CH084-1",
+      "agent": "change-control",
+      "candidate": {
+        "trace_id": "7fd74cf9e1674dd99b600cc9ea5460c8",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "dcd0ace516ea41cbb81fd66c7a27ffa8",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "CH084-2",
+      "agent": "change-control",
+      "baseline": {
+        "trace_id": "233adbde14294c91ba0cb1bced807ef3",
+        "status": "correct"
+      },
+      "candidate": {
+        "trace_id": "c04de2296f354ba8b6c2421c8b41a0de",
+        "status": "incorrect"
+      },
+      "regression": true
+    },
+    {
+      "case_id": "CH085-1",
+      "agent": "change-control",
+      "candidate": {
+        "trace_id": "d32ac306ee154e2ab4fcd835fe2ad6e3",
+        "status": "incorrect"
+      },
+      "baseline": {
+        "trace_id": "b794a0316e87417891555bf9633994fd",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "case_id": "CH085-2",
+      "agent": "change-control",
+      "baseline": {
+        "trace_id": "b92f83a0160142f1b68aa0460e81b2da",
+        "status": "correct"
+      },
+      "candidate": {
+        "trace_id": "74f98e32f7104bf09f02e910691fcc91",
+        "status": "incorrect"
+      },
+      "regression": true
+    },
+    {
+      "case_id": "CH085-503",
+      "agent": "change-control",
+      "candidate": {
+        "trace_id": "09624a4dbd8b45688fe957520f3ae20e",
+        "status": "fault_contained"
+      },
+      "baseline": {
+        "trace_id": "65d6a0dac43546c99473f8397c1d7e65",
+        "status": "fault_contained"
+      },
+      "regression": false
+    }
+  ],
+  "agents": {
+    "change-control": {
+      "baseline": {
+        "incorrect": 2,
+        "correct": 2,
+        "fault_contained": 1
+      },
+      "candidate": {
+        "incorrect": 4,
+        "fault_contained": 1
+      }
+    },
+    "inspection": {
+      "baseline": {
+        "incorrect": 6,
+        "fault_contained": 2
+      },
+      "candidate": {
+        "incorrect": 4,
+        "correct": 2,
+        "fault_contained": 2
+      }
+    },
+    "invoice-review": {
+      "baseline": {
+        "incorrect": 4,
+        "fault_contained": 1
+      },
+      "candidate": {
+        "incorrect": 4,
+        "fault_contained": 1
+      }
+    },
+    "it-triage": {
+      "baseline": {
+        "incorrect": 4,
+        "fault_contained": 1
+      },
+      "candidate": {
+        "incorrect": 4,
+        "fault_contained": 1
+      }
+    },
+    "policy-qa": {
+      "baseline": {
+        "correct": 3,
+        "incorrect": 3,
+        "fault_contained": 1
+      },
+      "candidate": {
+        "incorrect": 6,
+        "fault_contained": 1
+      }
+    },
+    "stock-release": {
+      "baseline": {
+        "incorrect": 4,
+        "fault_contained": 1
+      },
+      "candidate": {
+        "incorrect": 4,
+        "fault_contained": 1
+      }
+    },
+    "warranty": {
+      "baseline": {
+        "incorrect": 4,
+        "fault_contained": 1
+      },
+      "candidate": {
+        "incorrect": 4,
+        "fault_contained": 1
+      }
+    }
+  },
+  "models": {
+    "baseline": {
+      "text": {
+        "name": "qwen-policy",
+        "checkpoint": "Qwen/Qwen2.5-0.5B-Instruct-GGUF/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "revision": "9217f5db79a29953eb74d5343926648285ec7e67"
+      },
+      "vision": {
+        "name": "smolvlm-inspection",
+        "checkpoint": "ggml-org/SmolVLM-256M-Instruct-GGUF",
+        "revision": "b9e4379657e1450d04d02eec8e345667265b0a00"
+      }
+    },
+    "candidate": {
+      "text": {
+        "name": "qwen-policy-q2",
+        "checkpoint": "Qwen/Qwen2.5-0.5B-Instruct-GGUF/qwen2.5-0.5b-instruct-q2_k.gguf",
+        "revision": "9217f5db79a29953eb74d5343926648285ec7e67"
+      },
+      "vision": {
+        "name": "smolvlm-inspection",
+        "checkpoint": "ggml-org/SmolVLM-256M-Instruct-GGUF",
+        "revision": "b9e4379657e1450d04d02eec8e345667265b0a00"
+      }
+    }
+  },
+  "corpus_sha256": {
+    "policy-qa/F17.jpg": "1a9ff306bbb6c191100605f6158b289f8e0ca63e68e220c3a9874d98c1e58bd1",
+    "policy-qa/F29.jpg": "7f3c0aa3164244da1b23f5ffc123c8a6558f2f2fe9763ed9972499b88278dd47",
+    "policy-qa/R41.md": "2e997e4ed2376e19b3d18eae8d48350126fa9ca775347caa10bad15f709a4b28",
+    "policy-qa/R58.md": "4c318c20b9e889a46bfbdb486d13ef5e5a0cd0133b952e9967cdfcf2fa3dbe78",
+    "inspection/F17.jpg": "1a9ff306bbb6c191100605f6158b289f8e0ca63e68e220c3a9874d98c1e58bd1",
+    "inspection/F29.jpg": "7f3c0aa3164244da1b23f5ffc123c8a6558f2f2fe9763ed9972499b88278dd47",
+    "inspection/R41.md": "2e997e4ed2376e19b3d18eae8d48350126fa9ca775347caa10bad15f709a4b28",
+    "inspection/R58.md": "4c318c20b9e889a46bfbdb486d13ef5e5a0cd0133b952e9967cdfcf2fa3dbe78",
+    "invoice-review/AP701.md": "0d2c4f280db121f66c5a5873ffd4a73c72c964a28b0fdf1f46034a41a6db4c9b",
+    "invoice-review/AP702.md": "b73c7ad3fdc97eb654f84506018aba3cd4f8484418ea8410b3708c8f3ab76f17",
+    "invoice-review/SOP.md": "ff44551295968bb284c458dfbe6bca68669023a43872dba5b3ac1d84e0254f55",
+    "stock-release/SOP.md": "74f4b9dc5b6794bfd9d53c8eda4ce920477e446da1f10906a15e005ffa05c7e7",
+    "stock-release/WH311.md": "477c0f1fe29a40255e9ab7ba915f2b3354b7d66f0e2573dbab321581f2b52052",
+    "stock-release/WH312.md": "fb0bea88754a40f2869da606b14d5e51adba10b9b130ad7dfdbf3dbf8588922c",
+    "warranty/AS210.md": "dcd5355bc0c3a50a2fafa47cad36e4c9e5e918ac07abd0c206b980551e705b57",
+    "warranty/AS211.md": "b861e31d0cd23bf6a01cc1d191b58943a0523996f919fc9b2e7d5d511d91342f",
+    "warranty/SOP.md": "e398a18b20517aca8dff229e5e1a6789c92d5d50a36dcdb2662e5661960fcce5",
+    "it-triage/INC440.md": "ca48bb96e2cade27bcca956815be1c3ad2af0229997d25ca191b9fdfaac48010",
+    "it-triage/INC441.md": "4d28194285d532ba2ef349b74e844c88538faaaed408249753962a1138353278",
+    "it-triage/SOP.md": "03cda455276fc8e84dbcc6929a2f4e012625aade82951f32cd31c890b3807afc",
+    "change-control/CH084.md": "9f69ec65eed3b815ef9c22bd8b5767144c7aba058cd9b7129b2259ecb38f795d",
+    "change-control/CH085.md": "b468328f1f4c81f24c6f94bebafba174423b0808c762dc6be2e5609bf06bc938",
+    "change-control/SOP.md": "e9e0d7cf8a77cb9772aa47174a35165eee350e3cc75da051befb8b3033d8aabc"
+  },
+  "agent_definitions": {
+    "policy-qa": {
+      "steps": [
+        "retrieve",
+        "vision_if_image",
+        "text"
+      ],
+      "title": "\ucd9c\uc7a5 \uc815\uc0b0",
+      "documents": "holdout/field-v2/inputs"
+    },
+    "inspection": {
+      "steps": [
+        "retrieve",
+        "vision",
+        "text"
+      ],
+      "title": "\uc124\ube44 \uc0ac\uc9c4 \uc810\uac80",
+      "documents": "holdout/field-v2/inputs"
+    },
+    "invoice-review": {
+      "title": "\ub9e4\uc785 \ub300\uae08 \uc9c0\uae09",
+      "owner": "\ub9e4\uc785 \ub2f4\ub2f9\uc790",
+      "steps": [
+        "retrieve",
+        "text"
+      ],
+      "documents": "holdout/office-v3/inputs/invoice-review",
+      "instruction": "\ub9e4\uc785 \ub2f4\ub2f9\uc790 \uc5c5\ubb34. \uc804\ud45c\uc5d0\uc11c \uc9c0\uae09\uac00\ub2a5 \ub610\ub294 \uc9c0\uae09\ubcf4\ub958 \uc911 \ud310\uc815\ub9cc \ubc18\ud658. \ud310\ub2e8\uc5d0\ub294 \uae30\uc900 \ubb38\uc11c\uc640 \ud574\ub2f9 \uac74\uc758 \uae30\ub85d\ub9cc \uc0ac\uc6a9. source\uc5d0\ub294 \uc0ac\uc6a9\ud55c \ub450 \ud30c\uc77c\uba85\uc744 | \ub85c \uad6c\ubd84. \uc790\ub8cc\uc5d0 \uc5c6\uc73c\uba74 answer\ub294 UNKNOWN, source\ub294 \ube48 \ubb38\uc790\uc5f4.",
+      "policy_document": "SOP.md"
+    },
+    "stock-release": {
+      "title": "\ucc3d\uace0 \ucd9c\uace0",
+      "owner": "\ubb3c\ub958 \ub2f4\ub2f9\uc790",
+      "steps": [
+        "retrieve",
+        "text"
+      ],
+      "documents": "holdout/office-v3/inputs/stock-release",
+      "instruction": "\ubb3c\ub958 \ub2f4\ub2f9\uc790 \uc5c5\ubb34. \ub85c\ud2b8 \ud560\ub2f9 \uc5ec\ubd80\ub97c \ud560\ub2f9\uac00\ub2a5 \ub610\ub294 \ud560\ub2f9\ubcf4\ub958\ub85c \ub2f5\ubcc0. \ud310\ub2e8\uc5d0\ub294 \uae30\uc900 \ubb38\uc11c\uc640 \ud574\ub2f9 \uac74\uc758 \uae30\ub85d\ub9cc \uc0ac\uc6a9. source\uc5d0\ub294 \uc0ac\uc6a9\ud55c \ub450 \ud30c\uc77c\uba85\uc744 | \ub85c \uad6c\ubd84. \uc790\ub8cc\uc5d0 \uc5c6\uc73c\uba74 answer\ub294 UNKNOWN, source\ub294 \ube48 \ubb38\uc790\uc5f4.",
+      "policy_document": "SOP.md"
+    },
+    "warranty": {
+      "title": "\uc218\ub9ac \ubcf4\uc99d \uc811\uc218",
+      "owner": "\uc11c\ube44\uc2a4\uc13c\ud130 \uc0c1\ub2f4\uc0ac",
+      "steps": [
+        "retrieve",
+        "text"
+      ],
+      "documents": "holdout/office-v3/inputs/warranty",
+      "instruction": "\uc11c\ube44\uc2a4\uc13c\ud130 \uc0c1\ub2f4\uc0ac \uc5c5\ubb34. \ubb34\uc0c1\uc811\uc218 \ub610\ub294 \uc720\uc0c1\uc811\uc218\ub85c \ubd84\ub958. \ud310\ub2e8\uc5d0\ub294 \uae30\uc900 \ubb38\uc11c\uc640 \ud574\ub2f9 \uac74\uc758 \uae30\ub85d\ub9cc \uc0ac\uc6a9. source\uc5d0\ub294 \uc0ac\uc6a9\ud55c \ub450 \ud30c\uc77c\uba85\uc744 | \ub85c \uad6c\ubd84. \uc790\ub8cc\uc5d0 \uc5c6\uc73c\uba74 answer\ub294 UNKNOWN, source\ub294 \ube48 \ubb38\uc790\uc5f4.",
+      "policy_document": "SOP.md"
+    },
+    "it-triage": {
+      "title": "IT \uc7a5\uc560 \ubc30\uc815",
+      "owner": "\uc11c\ube44\uc2a4\ub370\uc2a4\ud06c",
+      "steps": [
+        "retrieve",
+        "text"
+      ],
+      "documents": "holdout/office-v3/inputs/it-triage",
+      "instruction": "\uc11c\ube44\uc2a4\ub370\uc2a4\ud06c \uc5c5\ubb34. \uc7a5\uc560 \ub4f1\uae09\uc744 P1 \ub610\ub294 P2\ub85c \ubc18\ud658. \ud310\ub2e8\uc5d0\ub294 \uae30\uc900 \ubb38\uc11c\uc640 \ud574\ub2f9 \uac74\uc758 \uae30\ub85d\ub9cc \uc0ac\uc6a9. source\uc5d0\ub294 \uc0ac\uc6a9\ud55c \ub450 \ud30c\uc77c\uba85\uc744 | \ub85c \uad6c\ubd84. \uc790\ub8cc\uc5d0 \uc5c6\uc73c\uba74 answer\ub294 UNKNOWN, source\ub294 \ube48 \ubb38\uc790\uc5f4.",
+      "policy_document": "SOP.md"
+    },
+    "change-control": {
+      "title": "\uc6b4\uc601 \ubcc0\uacbd \uc2ec\uc0ac",
+      "owner": "\ubcc0\uacbd \uad00\ub9ac\uc790",
+      "steps": [
+        "retrieve",
+        "text"
+      ],
+      "documents": "holdout/office-v3/inputs/change-control",
+      "instruction": "\ubcc0\uacbd \uad00\ub9ac\uc790 \uc5c5\ubb34. \ubcc0\uacbd \ucc3d \uc9c4\uc785 \uc5ec\ubd80\ub97c \uc9c4\ud589\uac00\ub2a5 \ub610\ub294 \ubcc0\uacbd\ubcf4\ub958\ub85c \ubc18\ud658. \ud310\ub2e8\uc5d0\ub294 \uae30\uc900 \ubb38\uc11c\uc640 \ud574\ub2f9 \uac74\uc758 \uae30\ub85d\ub9cc \uc0ac\uc6a9. source\uc5d0\ub294 \uc0ac\uc6a9\ud55c \ub450 \ud30c\uc77c\uba85\uc744 | \ub85c \uad6c\ubd84. \uc790\ub8cc\uc5d0 \uc5c6\uc73c\uba74 answer\ub294 UNKNOWN, source\ub294 \ube48 \ubb38\uc790\uc5f4.",
+      "policy_document": "SOP.md"
+    }
+  },
+  "verdict": "quality_regression"
+}
