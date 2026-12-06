@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1060" viewBox="0 0 1680 1060" role="img" aria-labelledby="title desc">
+<title id="title">Pit Droid · 엔터프라이즈 배치 구조</title>
+<desc id="desc">고객망의 관리 서비스가 업무 Agent와 추론 호스트를 관측한다. 격리 비교 환경에서 같은 업무를 재생해 판정과 근거를 저장한다. 외부 모델 API는 공개 인터페이스만 관측한다.</desc>
+<style>text{font-family:"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif;fill:#172c40}.title{font-weight:740}.bold{font-weight:680}.sub{fill:#4a6070}.blue{fill:#205a90}.teal{fill:#166252}.purple{fill:#645388}</style>
+<defs>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3973a1"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#398675"/></marker>
+<marker id="neutral" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#677789"/></marker>
+<marker id="purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#856daa"/></marker>
+</defs>
+<rect x="0" y="0" width="1680" height="1060" rx="6" fill="#fff" stroke="none" stroke-width="1.6"/>
+<text x="44" y="66" font-size="48" class="title" text-anchor="start">Pit Droid</text>
+<text x="255" y="65" font-size="34" class="bold" text-anchor="start">엔터프라이즈 배치 구조</text>
+<text x="46" y="103" font-size="20" class="sub" text-anchor="start">한 업무 요청이 어떤 모델과 장비를 거쳤는지 추적하고, 격리 환경에서 변경 전후를 검증한다.</text>
+<rect x="40" y="208" width="1280" height="764" rx="10" fill="#f7f9fb" stroke="#8597a7" stroke-width="1.8"/>
+<text x="618" y="246" font-size="23" class="bold" text-anchor="start">고객사 온프레미스</text>
+<text x="1294" y="245" font-size="16" class="sub" text-anchor="end">논리적 배치 경계</text>
+<rect x="83" y="123" width="225" height="63" rx="6" fill="#f4f8fd" stroke="#94b2cd" stroke-width="1.5"/>
+<text x="96" y="150" font-size="20" class="bold" text-anchor="start">플랫폼 운영팀</text>
+<text x="96" y="173" font-size="15" class="sub" text-anchor="start">사내 브라우저</text>
+<rect x="351" y="123" width="231" height="63" rx="6" fill="#f4f8fd" stroke="#94b2cd" stroke-width="1.5"/>
+<text x="364" y="150" font-size="20" class="bold" text-anchor="start">MCP 클라이언트</text>
+<text x="364" y="173" font-size="15" class="sub" text-anchor="start">ChatGPT · Claude 등</text>
+<path d="M195 186 V267" stroke="#3973a1" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<path d="M466 186 V267" stroke="#3973a1" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<rect x="66" y="269" width="525" height="357" rx="9" fill="white" stroke="#6387a7" stroke-width="2.1"/>
+<text x="88" y="308" font-size="25" class="bold blue" text-anchor="start">Pit Droid 관리 서비스</text>
+<text x="89" y="335" font-size="17" class="sub" text-anchor="start">단일 호스트에서 시작 · 네이티브 또는 Compose</text>
+<rect x="87" y="358" width="227" height="63" rx="6" fill="#f4f8fd" stroke="#94b2cd" stroke-width="1.5"/>
+<text x="100" y="385" font-size="20" class="bold" text-anchor="start">웹 콘솔</text>
+<text x="100" y="408" font-size="15" class="sub" text-anchor="start">대상 관리 · 진단 대화</text>
+<rect x="344" y="358" width="225" height="63" rx="6" fill="#f4f8fd" stroke="#94b2cd" stroke-width="1.5"/>
+<text x="357" y="385" font-size="20" class="bold" text-anchor="start">MCP 어댑터</text>
+<text x="357" y="408" font-size="15" class="sub" text-anchor="start">조회 · 진단 · 계획</text>
+<path d="M200 421 V445" stroke="#3973a1" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<path d="M457 421 V445" stroke="#3973a1" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<rect x="87" y="447" width="482" height="63" rx="6" fill="#f4f8fd" stroke="#94b2cd" stroke-width="1.5"/>
+<text x="100" y="474" font-size="20" class="bold" text-anchor="start">제어 API · 대상 레지스트리</text>
+<text x="100" y="497" font-size="15" class="sub" text-anchor="start">서버 · 모델 API 등록 / 수집기 / 비교 작업 이력</text>
+<rect x="87" y="536" width="482" height="63" rx="6" fill="#f4f8fd" stroke="#94b2cd" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="100" y="563" font-size="20" class="bold" text-anchor="start">업무별 가설과 우선순위</text>
+<text x="100" y="586" font-size="15" class="sub" text-anchor="start">품질 회귀 · 영향 요청량 · 실험 비용으로 후보 정렬</text>
+<path d="M330 511 V532" stroke="#3973a1" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<rect x="783" y="269" width="508" height="357" rx="9" fill="white" stroke="#508a79" stroke-width="2.1"/>
+<text x="805" y="308" font-size="25" class="bold teal" text-anchor="start">업무 Agent · 추론 서버</text>
+<text x="806" y="335" font-size="17" class="sub" text-anchor="start">고객의 업무 서비스와 서빙 환경</text>
+<rect x="805" y="357" width="206" height="63" rx="6" fill="#f3faf7" stroke="#99bcae" stroke-width="1.5"/>
+<text x="818" y="384" font-size="20" class="bold" text-anchor="start">출장 규정 Agent</text>
+<text x="818" y="407" font-size="15" class="sub" text-anchor="start">문서 검색 → 답변</text>
+<rect x="1041" y="357" width="229" height="63" rx="6" fill="#f3faf7" stroke="#99bcae" stroke-width="1.5"/>
+<text x="1054" y="384" font-size="20" class="bold" text-anchor="start">설비 점검 Agent</text>
+<text x="1054" y="407" font-size="15" class="sub" text-anchor="start">사진 판독 → 답변</text>
+<path d="M905 420 V457" stroke="#398675" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+<path d="M1154 420 V457" stroke="#398675" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+<path d="M1096 420 V438 H976 V457" stroke="#398675" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+<rect x="805" y="460" width="206" height="63" rx="6" fill="#f3faf7" stroke="#99bcae" stroke-width="1.5"/>
+<text x="818" y="487" font-size="20" class="bold" text-anchor="start">공유 텍스트 모델</text>
+<text x="818" y="510" font-size="15" class="sub" text-anchor="start">Qwen · 답변 생성</text>
+<rect x="1041" y="460" width="229" height="63" rx="6" fill="#f3faf7" stroke="#99bcae" stroke-width="1.5"/>
+<text x="1054" y="487" font-size="20" class="bold" text-anchor="start">비전 모델</text>
+<text x="1054" y="510" font-size="15" class="sub" text-anchor="start">SmolVLM · 이미지 판독</text>
+<rect x="805" y="542" width="465" height="63" rx="6" fill="#f3faf7" stroke="#99bcae" stroke-width="1.5"/>
+<text x="818" y="569" font-size="20" class="bold" text-anchor="start">서빙 환경 · 호스트 수집기</text>
+<text x="818" y="592" font-size="15" class="sub" text-anchor="start">엔진 메트릭 / CPU · RAM / GPU exporter</text>
+<path d="M912 523 V538" stroke="#398675" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+<path d="M1144 523 V538" stroke="#398675" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+<path d="M783 485 H595" stroke="#398675" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+<text x="687" y="467" font-size="16" class="teal" text-anchor="middle">모델 · 자원 표본</text>
+<path d="M783 554 H595" stroke="#398675" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#teal)"/>
+<text x="686" y="538" font-size="16" class="teal" text-anchor="middle">업무 span 수집</text>
+<rect x="1354" y="270" width="290" height="356" rx="9" fill="#fbfafc" stroke="#9b8baa" stroke-width="1.8"/>
+<text x="1375" y="309" font-size="24" class="bold purple" text-anchor="start">외부 모델 제공사</text>
+<text x="1375" y="338" font-size="16" class="sub" text-anchor="start">고객망 외부</text>
+<rect x="1374" y="358" width="249" height="63" rx="6" fill="#f8f6fb" stroke="#b5a6c8" stroke-width="1.5"/>
+<text x="1387" y="385" font-size="20" class="bold" text-anchor="start">상용 모델 API</text>
+<text x="1387" y="408" font-size="15" class="sub" text-anchor="start">공급자 관리 엔드포인트</text>
+<path d="M1271 389 H1371" stroke="#856daa" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#purple)"/>
+<text x="1320" y="378" font-size="14" class="purple" text-anchor="middle">선택 경로</text>
+<text x="1376" y="471" font-size="18" class="bold" text-anchor="start">관측 가능한 범위</text>
+<text x="1376" y="502" font-size="17" class="sub" text-anchor="start">모델 목록 · 호출 오류</text>
+<text x="1376" y="530" font-size="17" class="sub" text-anchor="start">경유 요청의 지연 · 토큰</text>
+<text x="1376" y="575" font-size="16" class="sub" text-anchor="start">내부 GPU는 공급자가 관리</text>
+<rect x="66" y="704" width="525" height="231" rx="9" fill="white" stroke="#6387a7" stroke-width="2.1"/>
+<text x="88" y="743" font-size="25" class="bold blue" text-anchor="start">근거 저장소 · 보고서</text>
+<text x="89" y="770" font-size="17" class="sub" text-anchor="start">기준과 후보를 같은 문항과 요청 trace로 연결</text>
+<rect x="87" y="791" width="227" height="63" rx="6" fill="#f4f8fd" stroke="#94b2cd" stroke-width="1.5"/>
+<text x="100" y="818" font-size="20" class="bold" text-anchor="start">실행 기록</text>
+<text x="100" y="841" font-size="15" class="sub" text-anchor="start">SQLite / JSONL</text>
+<rect x="344" y="791" width="225" height="63" rx="6" fill="#f4f8fd" stroke="#94b2cd" stroke-width="1.5"/>
+<text x="357" y="818" font-size="20" class="bold" text-anchor="start">판정 · Autobuild</text>
+<text x="357" y="841" font-size="15" class="sub" text-anchor="start">보고서 / 재현 가능한 구성</text>
+<text x="88" y="900" font-size="17" class="sub" text-anchor="start">다음 검증 시 승인된 구성과 실패 문항을 다시 사용</text>
+<rect x="783" y="704" width="508" height="231" rx="9" fill="white" stroke="#508a79" stroke-width="2.1"/>
+<text x="805" y="743" font-size="25" class="bold teal" text-anchor="start">격리 비교 환경</text>
+<text x="806" y="770" font-size="17" class="sub" text-anchor="start">운영 트래픽과 분리한 워크로드 재생</text>
+<rect x="805" y="791" width="206" height="63" rx="6" fill="#f3faf7" stroke="#99bcae" stroke-width="1.5"/>
+<text x="818" y="818" font-size="20" class="bold" text-anchor="start">AS-IS</text>
+<text x="818" y="841" font-size="15" class="sub" text-anchor="start">기준 엔진 · 장비</text>
+<rect x="1041" y="791" width="229" height="63" rx="6" fill="#f3faf7" stroke="#99bcae" stroke-width="1.5"/>
+<text x="1054" y="818" font-size="20" class="bold" text-anchor="start">TO-BE</text>
+<text x="1054" y="841" font-size="15" class="sub" text-anchor="start">후보 엔진 · 장비</text>
+<text x="806" y="900" font-size="17" class="sub" text-anchor="start">동일 질문 · 부하 · 품질 기준 / 변경 변수 한 가지</text>
+<path d="M485 626 V658 H1037 V699" stroke="#3973a1" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<text x="770" y="648" font-size="16" class="blue" text-anchor="middle">비교 계획 · 입력 고정</text>
+<path d="M783 818 H596" stroke="#398675" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+<text x="688" y="803" font-size="16" class="teal" text-anchor="middle">결과 · 반례 trace</text>
+<path d="M225 704 V630" stroke="#3973a1" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<text x="243" y="681" font-size="15" class="blue" text-anchor="start">판정 근거 조회</text>
+<rect x="1354" y="704" width="290" height="231" rx="7" fill="#fff" stroke="#c4ccd1" stroke-width="1.5"/>
+<text x="1376" y="742" font-size="20" class="bold" text-anchor="start">읽는 법</text>
+<rect x="1378" y="767" width="30" height="18" rx="6" fill="#f4f8fd" stroke="#94b2cd" stroke-width="1.5"/>
+<text x="1420" y="783" font-size="17" class="sub" text-anchor="start">현재 구현 경로</text>
+<rect x="1378" y="807" width="30" height="18" rx="6" fill="#f4f8fd" stroke="#94b2cd" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="1420" y="823" font-size="17" class="sub" text-anchor="start">추가 설계 범위</text>
+<text x="1377" y="866" font-size="15" class="sub" text-anchor="start">장비 비교는 준비한 환경에서 실행.</text>
+<text x="1377" y="892" font-size="15" class="sub" text-anchor="start">원격 GPU 예약·승격은 제안 단계.</text>
+<text x="43" y="1021" font-size="20" class="bold" text-anchor="start">그림 1.  관리 서비스, 업무 Agent, 추론 서버, 외부 모델 API, 격리 비교 환경의 구성 관계</text>
+<text x="1640" y="1020" font-size="16" class="sub" text-anchor="end">제품 설계 검토본  /  2026.12.06</text>
+</svg>
