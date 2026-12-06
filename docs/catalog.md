@@ -1,6 +1,6 @@
 # 추론 최적화 가설 목록
 
-각 행은 pitdroid.py recipes ID로 확인 가능. 외부 endpoint 비교는 동일 토크나이저·채팅 템플릿·데이터를 준비한 뒤 실행.
+19개 모두 GPU 실측 전. `pitdroid.py recipes ID`에서 실행 경로와 실측 상태 확인. 내장 프로필 쌍 9개, 비교 endpoint 쌍 8개, 합성 prefill 및 QA 비교 1개, GPU 장비 쌍 1개. [Colab 준비 및 측정 절차](gpu/README.md). 외부 endpoint 비교는 동일 토크나이저·채팅 템플릿·데이터를 준비한 뒤 실행.
 
 | 영역 | 가설 ID | 최적화 대상 | 목표 지표 | 실행 조건 |
 |---|---|---|---|---|
