@@ -30,9 +30,9 @@ class Trials:
             return "fixture"
         if (
             target["kind"] == "server"
-            and target["base"] == os.getenv("PIT_TUNING_BASE")
-            and os.getenv("PIT_TUNING_DEVICE")
-            and os.getenv("PIT_TUNING_GPU")
+            and target["base"] == os.getenv("INFERENCE_OPTIMIZER_TUNING_BASE")
+            and os.getenv("INFERENCE_OPTIMIZER_TUNING_DEVICE")
+            and os.getenv("INFERENCE_OPTIMIZER_TUNING_GPU")
         ):
             return "live"
         return None
@@ -86,8 +86,8 @@ class Trials:
         env = os.environ.copy()
         env.pop("LAB_API_KEY", None)
         if mode == "live":
-            args += ["--start", "--native", "--device", os.environ["PIT_TUNING_DEVICE"]]
-            env["CUDA_VISIBLE_DEVICES"] = os.environ["PIT_TUNING_GPU"]
+            args += ["--start", "--native", "--device", os.environ["INFERENCE_OPTIMIZER_TUNING_DEVICE"]]
+            env["CUDA_VISIBLE_DEVICES"] = os.environ["INFERENCE_OPTIMIZER_TUNING_GPU"]
         else:
             args += ["--rehearse", "--count", "6", "--qps", "20"]
         status = "failed"
@@ -96,7 +96,7 @@ class Trials:
             with (self.root / (key + ".log")).open("x") as log:
                 self.process = await asyncio.create_subprocess_exec(
                     sys.executable,
-                    "pitdroid.py",
+                    "inference_optimizer.py",
                     *args,
                     cwd=Path(__file__).resolve().parents[1],
                     env=env,

@@ -6,9 +6,9 @@
 !console/**
 !cases/
 !cases/**
-!corpus/
-!corpus/**
-!brand/
-!brand/**
+!samples/
+!samples/benchmark/
+!samples/benchmark/documents/
+!samples/benchmark/documents/**
 **/__pycache__
 **/*.pyc

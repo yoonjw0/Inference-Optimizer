@@ -20,16 +20,16 @@ class Question(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app):
-    config_path = Path(os.getenv("PIT_SAMPLE_CONFIG", HERE / "config.json"))
+    config_path = Path(os.getenv("INFERENCE_OPTIMIZER_SAMPLE_CONFIG", HERE / "config.json"))
     app.state.config = json.loads(config_path.read_text())
-    app.state.index = Index(ROOT / "corpus")
+    app.state.index = Index(ROOT / "samples/benchmark/documents")
     try:
         yield
     finally:
         app.state.index.close()
 
 
-app = FastAPI(title="Pit Droid · Sample agents", lifespan=lifespan)
+app = FastAPI(title="Inference-Optimizer · Sample agents", lifespan=lifespan)
 
 
 @app.get("/agents")

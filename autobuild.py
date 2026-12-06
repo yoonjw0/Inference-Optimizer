@@ -1,4 +1,4 @@
-"""Portable, evidence-linked serving configurations for Pit Droid."""
+"""Portable, evidence-linked serving configurations for Inference-Optimizer."""
 import hashlib
 import json
 import re
@@ -7,7 +7,7 @@ from pathlib import Path
 from engine import PROFILES, plan, REVISIONS
 from investigation import recipe_for
 
-FORMAT = "pit-droid.autobuild/v1"
+FORMAT = "inference-optimizer.autobuild/v1"
 PASS = {"consistent_improvement", "single_run_improvement"}
 
 
@@ -67,7 +67,7 @@ def read_build(path):
 
 def validate(envelope):
     payload = envelope["build"]
-    if envelope["sha256"] != digest(payload) or payload.get("format") != FORMAT:
+    if envelope["sha256"] != digest(payload) or payload.get("format") not in (FORMAT, "pit-droid.autobuild/v1"):
         raise ValueError("Invalid Autobuild format or content checksum")
     if payload["evidence"]["verdict"] not in PASS:
         raise ValueError("Build lacks a passing verdict")

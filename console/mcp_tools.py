@@ -12,10 +12,10 @@ def make_mcp(reader):
         "localhost:*",
         "127.0.0.1:*",
         "[::1]:*",
-        *filter(None, os.getenv("PIT_MCP_HOSTS", "").split(",")),
+        *filter(None, os.getenv("INFERENCE_OPTIMIZER_MCP_HOSTS", "").split(",")),
     ]
     server = FastMCP(
-        "Pit Droid",
+        "Inference-Optimizer",
         stateless_http=True,
         json_response=True,
         transport_security=TransportSecuritySettings(
@@ -42,7 +42,7 @@ def make_mcp(reader):
 
     @server.tool(annotations=read)
     async def plan_optimization(recipe: str) -> dict:
-        """Return a Pit Droid experiment plan with the reference and candidate configurations."""
+        """Return a Inference-Optimizer experiment plan with the reference and candidate configurations."""
         return await reader("plan", recipe, None)
 
     return server
@@ -51,8 +51,8 @@ def make_mcp(reader):
 if __name__ == "__main__":
 
     async def remote(op, key, model):
-        base = os.getenv("PIT_CONSOLE_URL", "http://127.0.0.1:8787")
-        token = os.getenv("PIT_ADMIN_TOKEN")
+        base = os.getenv("INFERENCE_OPTIMIZER_CONSOLE_URL", "http://127.0.0.1:8787")
+        token = os.getenv("INFERENCE_OPTIMIZER_ADMIN_TOKEN")
         headers = {"Authorization": f"Bearer {token}"} if token else {}
         from urllib.parse import quote
 

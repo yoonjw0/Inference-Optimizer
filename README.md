@@ -1,6 +1,6 @@
-# Pit Droid
+# Inference-Optimizer
 
-Pit Droid는 AI 모델과 서빙 인프라의 추론 성능을 모니터링하고 병목을 진단해 서빙 구성을 최적화하는 온프레미스 도구입니다.
+Inference-Optimizer는 AI 모델과 서빙 인프라의 추론 성능을 모니터링하고 병목을 진단해 서빙 구성을 최적화하는 온프레미스 도구입니다.
 
 [설치](docs/console.md) · [아키텍처](docs/design/architecture.md) · [최적화 기법](docs/catalog.md) · [MCP 연결](docs/console.md#mcp-연결)
 
@@ -9,9 +9,9 @@ Pit Droid는 AI 모델과 서빙 인프라의 추론 성능을 모니터링하�
 Docker Compose가 있는 호스트에서 실행.
 
 ```bash
-git clone https://github.com/yoonjw0/pit-droid.git
-cd pit-droid
-export PIT_ADMIN_TOKEN="$(openssl rand -hex 32)"
+git clone https://github.com/yoonjw0/Inference-Optimizer.git
+cd Inference-Optimizer
+export INFERENCE_OPTIMIZER_ADMIN_TOKEN="$(openssl rand -hex 32)"
 docker compose up -d --build
 ```
 
@@ -22,14 +22,14 @@ docker compose up -d --build
 같은 문서를 두고 대화가 이어질 때 prefix caching이 후속 질문의 첫 토큰 대기 시간을 줄이는지 확인하는 예.
 
 ```bash
-python3 pitdroid.py tune prefix-cache                       # 설정 차이와 판정 기준 확인
-python3 pitdroid.py tune prefix-cache --start --device A100-80GB \
+python3 inference_optimizer.py tune prefix-cache                       # 설정 차이와 판정 기준 확인
+python3 inference_optimizer.py tune prefix-cache --start --device A100-80GB \
   --repeats 2 --out runs/prefix                              # 준비한 GPU에서 실행
 ```
 
 판정은 `runs/prefix/decision.md`에 기록. 실서버에서 개선이 확인되고 품질·지연 기준을 통과하면 `autobuild.json`이 생성. 이 파일에서 모델 revision과 엔진 인자를 복원하고, 다른 GPU나 새 문서에서 두 설정을 다시 비교 가능. [GPU 준비와 지원 범위](docs/cli.md) · [Autobuild](docs/autobuild.md)
 
-모델 API의 내부 GPU 상태는 제공사가 공개하는 범위에 따름. 자체 서버에서는 엔진·호스트·GPU 수집기를 연결하고, 외부 API는 모델 목록의 연결 상태와 Pit Droid를 경유한 실제 요청의 오류·출력 토큰·완료 지연을 구분해 확인. [수집 항목](docs/console.md)
+모델 API의 내부 GPU 상태는 제공사가 공개하는 범위에 따름. 자체 서버에서는 엔진·호스트·GPU 수집기를 연결하고, 외부 API는 모델 목록의 연결 상태와 Inference-Optimizer를 경유한 실제 요청의 오류·출력 토큰·완료 지연을 구분해 확인. [수집 항목](docs/console.md)
 
 ## 적용 사례 · 설비 사진의 중복 판독 줄이기
 

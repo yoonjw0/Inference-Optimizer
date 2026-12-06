@@ -9,9 +9,9 @@ CONFIG = dict(
     name="Ceramic · GPU 01",
     kind="server",
     provider="openai",
-    base="http://pit-demo.invalid/v1",
-    node="http://pit-demo.invalid/node",
-    gpu="http://pit-demo.invalid/dcgm",
+    base="http://inference-demo.invalid/v1",
+    node="http://inference-demo.invalid/node",
+    gpu="http://inference-demo.invalid/dcgm",
     credential="",
     token_field="max_tokens",
     demo=True,
@@ -32,7 +32,7 @@ def endpoint(req):
             200,
             json={
                 "choices": [
-                    {"message": {"role": "assistant", "content": "Pit Droid 데모 응답"}}
+                    {"message": {"role": "assistant", "content": "Inference-Optimizer 데모 응답"}}
                 ],
                 "usage": {"completion_tokens": 6},
             },
