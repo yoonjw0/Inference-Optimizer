@@ -1,0 +1,158 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "trial_pair_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workload_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "changed_variable": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "baseline": {
+            "type": "object",
+            "properties": {
+              "trace_id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{32}$"
+              },
+              "agent_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "step": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "deployment_id": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "step",
+                    "deployment_id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "trace_id",
+              "agent_version",
+              "steps"
+            ],
+            "additionalProperties": false
+          },
+          "candidate": {
+            "type": "object",
+            "properties": {
+              "trace_id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{32}$"
+              },
+              "agent_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "step": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "deployment_id": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "step",
+                    "deployment_id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "trace_id",
+              "agent_version",
+              "steps"
+            ],
+            "additionalProperties": false
+          },
+          "baseline_pass": {
+            "type": "boolean"
+          },
+          "candidate_pass": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "case_id",
+          "baseline",
+          "candidate",
+          "baseline_pass",
+          "candidate_pass"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "reject",
+        "hold"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence": {
+      "enum": [
+        "measured",
+        "illustrative"
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "trial_pair_id",
+    "workload_sha256",
+    "changed_variable",
+    "pairs",
+    "verdict",
+    "reason",
+    "evidence"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pit Droid trial decision v1"
+}
