@@ -22,6 +22,11 @@ jobs:
       - run: python -m unittest discover -s tests -q
       - run: python -m unittest discover -s console/tests -q
       - run: docker compose up -d --build --wait
+      - name: Rehearse a comparison with the packaged engine and sample data
+        run: >-
+          docker compose exec -T inference-optimizer
+          python inference_optimizer.py tune prefix-cache --rehearse
+          --count 6 --qps 20 --out /tmp/prefix-demo
       - run: |
           curl --fail --silent -X POST -H "Authorization: Bearer $INFERENCE_OPTIMIZER_ADMIN_TOKEN" http://127.0.0.1:8787/api/demo -o /dev/null
       - run: python console/tests/mcp_smoke.py
