@@ -31,12 +31,47 @@ const views = {
   reports: ["성능 리포트", "동일 워크로드에서 측정한 지연·처리량과 응답 품질"],
   integrations: ["연동", "추론 서버, 모델 API와 외부 클라이언트 연결"],
   settings: ["설정", "시작 화면, 자동 갱신과 콘솔 접속 설정"],
+  health: ["Serving Health", "선택한 대상에서 수집된 자원 지표, 모델 응답과 우선 확인 항목"],
+  notes: ["Operator Notes", "선택한 서빙 대상에 남긴 운영 메모"],
+  "access-settings": ["Access", "현재 탭의 운영 토큰과 서버 연결 정보"],
   fleet: ["서빙 대상", "엔드포인트별 연결 정보와 하드웨어 구성"],
   models: ["모델 벤치마크", "모델별 공개 평가 결과와 내 서빙 환경의 관측값"],
   opt: ["비교 실행", "대상의 병목 진단부터 설정 비교와 결과 검토까지"],
   wiki: ["기술 백서", "추론 엔진의 동작 원리, 구성별 적용 절차와 검증 기록"],
   mcp: ["MCP 연결", "외부 클라이언트에서 사용할 연결 주소와 조회 도구"],
 };
+// Route keys stay stable so saved links and workspace preferences continue to work.
+const navigation = [
+  {label:"Dashboard", icon:"panels-top-left", pages:[["overview","Overview"],["health","Serving Health"],["services","Service Map"]]},
+  {label:"Pipeline", icon:"columns-3", pages:[["pipeline","Run Board"],["opt","Configuration"]]},
+  {label:"Activity", icon:"clock-3", pages:[["activity","Timeline"],["notes","Operator Notes"]]},
+  {label:"Reports", icon:"file-chart-column", pages:[["reports","Performance"],["models","Model Benchmarks"],["wiki","Technical Library"]]},
+  {label:"Integrations", icon:"cable", pages:[["integrations","Connections"],["fleet","Targets"],["mcp","MCP"]]},
+  {label:"Settings", icon:"settings-2", pages:[["settings","Preferences"],["access-settings","Access"]]},
+];
+function setupMenu() {
+  $("#mainMenu").innerHTML = navigation.map(({label,icon,pages}) =>
+    `<a href="#${pages[0][0]}" data-nav="${pages[0][0]}"><i class="ui-icon" style="--glyph:url(/static/assets/icons/${icon}.svg)" aria-hidden="true"></i>${label}</a>`
+  ).join("");
+}
+function sectionMenu(view) {
+  const group = navigation.find(g => g.pages.some(([id]) => id === view)) || navigation[0];
+  const links = $("#sectionMenu");
+  if (links.dataset.group !== group.label) {
+    links.dataset.group = group.label;
+    links.innerHTML = group.pages.filter(([id]) => Object.hasOwn(views,id)).map(([id,label]) =>
+      `<a href="#${id}" data-page="${id}">${label}</a>`).join("");
+  }
+  for (const el of $("#mainMenu").children) {
+    if (el.dataset.nav === group.pages[0][0]) el.setAttribute("aria-current", "true");
+    else el.removeAttribute("aria-current");
+  }
+  for (const el of links.children) {
+    if (el.dataset.page === view) el.setAttribute("aria-current", "page");
+    else el.removeAttribute("aria-current");
+  }
+  return group;
+}
 const fmt = (v, unit = "") =>
   v == null
     ? "—"
@@ -541,18 +576,13 @@ function gatewayPanel() {
 }
 function render() {
   document.body.dataset.view = state.view;
-  const [title, description] = views[state.view];
+  const group = sectionMenu(state.view);
+  const description = views[state.view][1];
   $("#demo").hidden = !["overview","fleet"].includes(state.view) || state.rows.some((r) => r.target.demo) || (state.loaded && !state.rows.length && state.view === "overview");
   $("#add").hidden = !["fleet","overview"].includes(state.view) || (state.loaded && !state.rows.length && state.view === "overview");
-  $("#heading").textContent = title;
+  $("#heading").textContent = group.label;
   $("#description").textContent = description;
-  document.title = title + " · Inference-Optimizer";
-  document.querySelectorAll("[data-nav]").forEach((button) => {
-    const parent = {opt:"pipeline",fleet:"integrations",mcp:"integrations"};
-    if (button.dataset.nav === (parent[state.view] || state.view))
-      button.setAttribute("aria-current", "page");
-    else button.removeAttribute("aria-current");
-  });
+  document.title = group.label + " · " + (group.pages.find(([id])=>id===state.view)?.[1] || views[state.view][0]) + " · Inference-Optimizer";
   const wiki = state.view === "wiki";
   $("#clock").hidden = wiki;
   if (wiki) {
@@ -576,6 +606,9 @@ function render() {
         .join("")}</select></label>`
     : "";
   const body = {
+    health: () => state.detail ? context + `<div class="grid"><div>${signalView()}${modelPanel}</div><div>${telemetry()}${attentionPanel()}</div></div>` : setup,
+    notes: () => workspace.activity(context, true),
+    "access-settings": () => workspace.accessSettings(),
     pipeline: () => workspace.pipeline(context),
     activity: () => workspace.activity(context),
     reports: () => workspace.reports(context),
@@ -978,6 +1011,7 @@ function navigate() {
 }
 window.addEventListener("hashchange", navigate);
 window.addEventListener("resize", draw);
+setupMenu();
 navigate();
 setInterval(() => {
   if (workspace.pref("refresh")==="off" || document.querySelector("dialog[open]") || document.hidden || state.view === "wiki" || (state.view === "models" && modelBoard.isPublic())) return;
