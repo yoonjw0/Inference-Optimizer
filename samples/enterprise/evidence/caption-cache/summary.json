@@ -1,0 +1,52 @@
+{
+  "as_is": {
+    "requests": 6,
+    "valid": 6,
+    "calls": {
+      "answer": 6,
+      "describe_image": 4
+    },
+    "model_ms": 1947.5,
+    "median_e2e_ms": 336.3,
+    "image_ms": 285.5,
+    "errors": 0
+  },
+  "to_be": {
+    "requests": 6,
+    "valid": 6,
+    "calls": {
+      "answer": 6,
+      "describe_image": 2
+    },
+    "model_ms": 1993.3,
+    "median_e2e_ms": 330.5,
+    "image_ms": 176.5,
+    "errors": 0
+  },
+  "verdict": "candidate_passed_sample",
+  "regressions": [],
+  "change": "caption-cache",
+  "prompts": {
+    "as_is": "Describe the colors on the left and the colors on the right.",
+    "to_be": "Describe the colors on the left and the colors on the right."
+  },
+  "warmup": "one text and one image request before measurement",
+  "order": [
+    "as_is,to_be",
+    "to_be,as_is"
+  ],
+  "workload_sha256": "8203ef4cbabd88e7c413936f53cc7cc11b61e099f55cf5ce100fa690c515d882",
+  "image_sha256": "c186093b45db151842d6b96579ab4635389f68f83d6e16d90aa4d9cc2919714c",
+  "models": {
+    "text": {
+      "checkpoint": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+      "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+      "name": "qwen-policy"
+    },
+    "vision": {
+      "checkpoint": "ggml-org/SmolVLM-256M-Instruct-GGUF",
+      "revision": "b9e4379657e1450d04d02eec8e345667265b0a00",
+      "name": "smolvlm-inspection"
+    }
+  }
+}

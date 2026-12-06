@@ -1,0 +1,10 @@
+{
+  "models": {
+    "text": {"name":"qwen-policy","base":"http://127.0.0.1:8791/v1","checkpoint":"Qwen/Qwen2.5-0.5B-Instruct-GGUF","revision":"9217f5db79a29953eb74d5343926648285ec7e67"},
+    "vision": {"name":"smolvlm-inspection","base":"http://127.0.0.1:8792/v1","checkpoint":"ggml-org/SmolVLM-256M-Instruct-GGUF","revision":"b9e4379657e1450d04d02eec8e345667265b0a00"}
+  },
+  "agents": {
+    "policy-qa":{"steps":["retrieve","vision_if_image","text"]},
+    "inspection":{"steps":["retrieve","vision","text"]}
+  }
+}

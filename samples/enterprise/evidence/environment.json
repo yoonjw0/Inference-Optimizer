@@ -1,0 +1,22 @@
+{
+  "runtime": "llama.cpp b13024",
+  "platform": "macOS arm64",
+  "compute": "CPU; Metal off",
+  "threads_per_server": 4,
+  "context_per_server": 4096,
+  "slots": 1,
+  "temperature": 0,
+  "stream": false,
+  "max_tokens": 96,
+  "cache_scope": "per arm per repetition in this process",
+  "inputs": [
+    "public synthetic TRV00V0.md",
+    "public synthetic tray.png"
+  ],
+  "server_cache": "llama.cpp prompt caching left at server defaults",
+  "weight_files": [
+    "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "SmolVLM-256M-Instruct-Q8_0.gguf",
+    "mmproj-SmolVLM-256M-Instruct-f16.gguf"
+  ]
+}
