@@ -86,6 +86,7 @@ class Trials:
                 "insert into trials values (?,?,?,?,?,?,?,null)",
                 (key, detail["target"]["id"], model, recipe, mode, time(), "running"),
             )
+            conn.execute("delete from planned where target=? and recipe=?", (detail["target"]["id"],recipe))
         self.task = asyncio.create_task(self.execute(key, mode, recipe))
         return {"id": key, "mode": mode, "status": "running"}
 
@@ -136,6 +137,25 @@ class Trials:
             self.process.send_signal(signal.SIGINT)
         if self.task:
             await self.task
+
+    def performance(self, target, key):
+        decision_file = self.artifact(target, key, "decision.json")
+        decision = json.loads(decision_file.read_text())
+        metrics = ("qa_p95_ttft_ms", "qa_p95_tpot_ms", "qa_p95_e2e_ms",
+                   "completed_output_tokens_per_s", "qa_quality", "errors", "qa_count")
+        repeats = []
+        for number, result in enumerate(decision["repetitions"], 1):
+            pair = {}
+            for side in ("baseline", "candidate"):
+                source = decision_file.parent / f"repeat-{number:02d}" / side / "summary.json"
+                summary = json.loads(source.read_text()) if source.is_file() else {}
+                pair[side] = {k: summary.get(k) for k in metrics}
+            repeats.append({**pair, "paired": result.get("paired_questions"),
+                            "regressions": len(result["regressions"]) if "regressions" in result else None,
+                            "reasons": result.get("reasons", []), "before": result.get("before"),
+                            "after": result.get("after")})
+        return {"metric": decision["metric"], "verdict": decision["verdict"],
+                "min_quality": decision.get("min_quality"), "repetitions": repeats}
 
     def artifact(self, target, key, name):
         choices = {
