@@ -23,6 +23,10 @@ class Registry:
             create index if not exists sample_target on samples(target,id desc);
             create table if not exists policies (target text references targets on delete cascade, model text, cap integer, primary key(target,model));
             create table if not exists traffic (target text references targets on delete cascade, model text, requests integer, errors integer, tokens integer, last_ms real, primary key(target,model));
+            create table if not exists gateway_samples (
+                id integer primary key, target text not null references targets on delete cascade,
+                model text not null, at real not null, ms real not null, failed integer not null);
+            create index if not exists gateway_samples_target on gateway_samples(target,id desc);
             create table if not exists planned (
                 target text references targets on delete cascade, recipe text not null,
                 created real not null, primary key(target, recipe));
@@ -138,7 +142,10 @@ class Registry:
                 "select recipe,at from plan_history where target=? order by id desc limit 100", (key,))]
             notes = [dict(at=t, body=b) for t,b in db.execute(
                 "select at,body from operator_notes where target=? order by id desc limit 100", (key,))]
-        return {"planned": planned, "plan_history": plan_history, "notes": notes}
+            requests = [dict(zip(("id","model","at","ms","failed"), r)) for r in db.execute(
+                "select id,model,at,ms,failed from gateway_samples where target=? order by ms desc,id desc limit 5",
+                (key,))]
+        return {"planned": planned, "plan_history": plan_history, "notes": notes, "slow_gateway": requests}
 
     def detail(self, key):
         target = self.target(key)
@@ -206,3 +213,8 @@ class Registry:
                 requests=requests+1,errors=errors+excluded.errors,tokens=tokens+excluded.tokens,last_ms=excluded.last_ms""",
                 (key, model, int(failed), tokens, ms),
             )
+            db.execute("insert into gateway_samples(target,model,at,ms,failed) values(?,?,?,?,?)",
+                       (key, model, time(), ms, int(failed)))
+            db.execute("""delete from gateway_samples where target=? and id <= (
+                select id from gateway_samples where target=? order by id desc limit 1 offset 100)""",
+                       (key, key))

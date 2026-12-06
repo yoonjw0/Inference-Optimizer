@@ -74,7 +74,7 @@ class Trace:
                  attributes=[{"key": k, "value": {"stringValue": str(v)}} for k,v in (attrs or {}).items()])
         if not root:
             s["parentSpanId"] = self.root
-        span_kind={"agent":"AGENT","retrieve":"RETRIEVER","inspect_image":"TOOL","generate":"LLM"}[name]
+        span_kind={"agent":"AGENT","retrieve":"RETRIEVER","inspect_image":"TOOL","build_prompt":"CHAIN","generate":"LLM"}[name]
         s["attributes"].append({"key":"openinference.span.kind","value":{"stringValue":span_kind}})
         self.spans.append(s)
 
@@ -161,6 +161,7 @@ def run_agent(index, question, *, backend, base, model, mode="qa", history=(), i
                 ids.insert(0, image)
             seen.extend(ids)
             trace.span("retrieve", tick, {"sources":",".join(ids),"attempt":attempt+1})
+            prompt_start = time.time_ns()
             parts = []
             for key in ids:
                 body, picture = index.docs[key]
@@ -176,6 +177,7 @@ def run_agent(index, question, *, backend, base, model, mode="qa", history=(), i
                 msgs.append({"role":"assistant","content":"Evidence received."})
             msgs.extend(history)
             msgs.append({"role":"user","content":("Create one Korean FAQ. Include the policy code and exact field name in its question. Answer the following: " if mode=="faq" else "") + question})
+            trace.span("build_prompt", prompt_start)
             tick = time.time_ns()
             try:
                 if backend == "fixture":
