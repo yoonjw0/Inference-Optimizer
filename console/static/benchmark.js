@@ -46,7 +46,7 @@ const modelBoard = (() => {
       <section class="panel bench-matrix"><div class="panelhead"><h2>모델별 평가 결과</h2><a href="${source}" target="_blank" rel="noopener">원본 모델 카드 ↗</a></div>
       <div class="table-wrap"><table><thead><tr><th>모델</th>${metrics.map(m=>`<th>${m}</th>`).join("")}</tr></thead>
       <tbody>${sorted.map(([name,...scores])=>`<tr><th><span class="rank-name">${logo(name)}${esc(name)}</span></th>${scores.map((n,i)=>`<td class="${i===metric?"active-score":""}">${n.toFixed(1)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-      <p class="sub">DeepSeek-R1 출시 당시 모델 카드에 수록된 6개 모델의 평가값. 각 열은 해당 평가의 Pass@1(%)이며 서빙 속도는 최적화 실험에서 측정해요.</p></section>`;
+      <p class="sub">DeepSeek-R1 출시 당시 모델 카드에 수록된 6개 모델의 평가값. 각 열은 해당 평가의 Pass@1(%)이에요. 내 서빙 환경의 지연·처리량과 품질은 <a href="#reports">성능 리포트 →</a></p></section>`;
   }
   function localBoard(context, gateway) {
     const detail = state.detail;

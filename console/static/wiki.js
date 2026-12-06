@@ -1,6 +1,6 @@
 "use strict";
 const studyWiki = (() => {
-  const categories = { theory: "이론", lab: "실습 가이드", record: "실험 기록" };
+  const categories = { theory: "기술 원리", lab: "적용 가이드", record: "검증 기록" };
   let category = "", query = "", timer, request = 0;
 
   function index(root) {
@@ -9,10 +9,10 @@ const studyWiki = (() => {
       <button class="primary" type="button" data-publish><i class="ui-icon" style="--glyph:url(/static/assets/icons/plus.svg)" aria-hidden="true"></i>문서 등록</button></div>
       <div class="wiki-categories" aria-label="문서 분류"></div>
       <div class="wiki-index"><div class="wiki-results" aria-live="polite"></div>
-      <aside class="wiki-path"><h2>프리픽스 캐시 실습 순서</h2>
-      <a href="#wiki/cache-memory"><small>이론</small>KV 캐시의 작동 원리</a>
-      <a href="#wiki/prefix-lab"><small>실습 가이드</small>반복 문서 QA로 캐시 비교</a>
-      <a href="#wiki/rehearsal-record"><small>실험 기록</small>CPU 판정을 보류한 이유</a></aside></div>`;
+      <aside class="wiki-path"><h2>프리픽스 캐시 적용 순서</h2>
+      <a href="#wiki/cache-memory"><small>기술 원리</small>KV 캐시의 작동 원리</a>
+      <a href="#wiki/prefix-lab"><small>적용 가이드</small>반복 문서 QA로 캐시 비교</a>
+      <a href="#wiki/rehearsal-record"><small>검증 기록</small>CPU 판정을 보류한 이유</a></aside></div>`;
     const input = root.querySelector("input");
     const filters = root.querySelector(".wiki-categories");
     const results = root.querySelector(".wiki-results");
@@ -94,7 +94,7 @@ const studyWiki = (() => {
       if (!root.isConnected) return;
       $("#heading").textContent = article.title;
       $("#description").textContent = categories[article.category];
-      document.title = article.title + " · 스터디 백서";
+      document.title = article.title + " · 기술 백서";
       root.innerHTML = `<a class="wiki-back" href="#wiki">← 전체 문서</a>
         <div class="wiki-reading"><article>${article.html}</article>
         <aside aria-label="문서 차례">${article.outline.length ? "<strong>이 문서에서</strong>" : ""}
