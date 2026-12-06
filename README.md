@@ -2,7 +2,7 @@
 
 Pit Droid는 AI 모델과 서빙 인프라의 추론 성능을 모니터링하고 병목을 진단해 서빙 구성을 최적화하는 온프레미스 도구입니다.
 
-[설치](docs/console.md) · [두 Agent 실행하기](samples/enterprise/README.md) · [최적화 기법](docs/catalog.md) · [MCP 연결](docs/console.md#mcp-연결)
+[설치](docs/console.md) · [아키텍처](docs/design/architecture.md) · [최적화 기법](docs/catalog.md) · [MCP 연결](docs/console.md#mcp-연결)
 
 ## 시작하기
 
@@ -46,3 +46,5 @@ python3 pitdroid.py tune prefix-cache --start --device A100-80GB \
 | 재사용 전후 · 답과 출처가 맞은 요청 | 6 / 6 | **6 / 6** |
 
 Qwen과 SmolVLM을 Apple Silicon CPU에서 실제 호출한 결과. 질문 3개를 두 번 재생. 재사용 전후 전체 요청의 중앙 지연은 336.3ms → 330.5ms. 정답·출처 일치 건수를 유지하며 비전 호출 두 번 절약. [지시문 변경 보고서](samples/enterprise/evidence/caption-prompt/report.md) · [판독 재사용 보고서](samples/enterprise/evidence/caption-cache/report.md)
+
+공유 답변 모델의 양자화 설정을 바꾼 독립 평가에서는 출장 규정의 답변 값은 맞았지만 인용한 파일명 형식이 달라져 기존 정답 1건이 회귀했다. [문항과 판정 근거](samples/enterprise/holdout/README.md)

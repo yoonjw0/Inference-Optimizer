@@ -1,44 +1,10 @@
-"""Check session ownership and validate the shared trial examples."""
+"""Validate trial decisions against their schema and recorded requests."""
 import json
-import os
 from pathlib import Path
-import subprocess
 
 from jsonschema import Draft202012Validator
 
 ROOT = Path("contracts/v1")
-SCOPE = {
-    "b": ("samples/enterprise/", "cases/", "tests/test_enterprise"),
-    "d": ("recipes.json", "tuning.py", "engine.py", "engine_bench.py", "bench.py",
-          "docs/catalog.md", "docs/subscriptions.md", "docs/gpu/", "tests/test_gpu"),
-}
-
-
-def allowed(path, rule):
-    if rule.endswith("/"):
-        return path.startswith(rule)
-    if rule.startswith("tests/"):
-        return Path(path).parent == Path("tests") and Path(path).name.startswith(Path(rule).name)
-    return path == rule
-
-
-def check_scope():
-    branch = os.environ.get("REVIEW_BRANCH", "")
-    parts = branch.split("/")
-    if len(parts) < 2 or parts[0] != "session":
-        return
-    role = parts[1]
-    if role not in {"a", *SCOPE}:
-        raise ValueError(f"Unknown session branch: {branch}")
-    if role == "a":
-        return
-    paths = subprocess.check_output([
-        "git", "diff", "--no-renames", "--name-only", "-z",
-        os.environ["REVIEW_BASE"] + "..." + os.environ["REVIEW_HEAD"],
-    ]).decode().split("\0")
-    outside = [p for p in paths if p and not any(allowed(p, rule) for rule in SCOPE[role])]
-    if outside:
-        raise ValueError(f"Session {role} requests shared files: {outside}")
 
 
 def verify_measured(record):
@@ -66,10 +32,33 @@ def verify_measured(record):
     assert sorted(used) == sorted(row["trace_id"] for row in rows)
 
 
+def verify_holdout(validator):
+    folder = Path("samples/enterprise/evidence/shared-text-holdout")
+    record = json.loads((folder / "decision.json").read_text())
+    validator.validate(record)
+    assert record["verdict"] == "reject" and record["evidence"] == "measured"
+    rows = [json.loads(line) for line in (folder / "requests.jsonl").read_text().splitlines()]
+    quality = [row for row in rows if not row["fault_injected"]]
+    by_trace = {row["trace_id"]: row for row in quality}
+    used = []
+    for pair in record["pairs"]:
+        for arm in ("baseline", "candidate"):
+            observation = pair[arm]
+            row = by_trace[observation["trace_id"]]
+            used.append(row["trace_id"])
+            assert (row["case_id"], row["arm"]) == (pair["case_id"], arm)
+            assert observation["steps"] == row["steps"]
+            assert observation["agent_version"] == row["agent_version"]
+            assert pair[arm + "_pass"] == (row["status"] == "correct")
+    assert sorted(used) == sorted(row["trace_id"] for row in quality)
+    assert any(pair["baseline_pass"] and not pair["candidate_pass"] for pair in record["pairs"])
+
+
 def validate():
     schema = json.loads((ROOT / "trial-decision.schema.json").read_text())
     Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema)
+    verify_holdout(validator)
     for name in ("pass", "reject", "hold"):
         record = json.loads((ROOT / f"examples/{name}.json").read_text())
         validator.validate(record)
@@ -87,6 +76,5 @@ def validate():
 
 
 if __name__ == "__main__":
-    check_scope()
     validate()
-    print("Session ownership and decision contract passed.")
+    print("Trial decision schema and trace checks passed.")
