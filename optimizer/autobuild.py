@@ -4,8 +4,8 @@ import json
 import re
 from pathlib import Path
 
-from engine import PROFILES, plan, REVISIONS
-from investigation import recipe_for
+from optimizer.engine import PROFILES, plan, REVISIONS
+from optimizer.investigation import recipe_for
 
 FORMAT = "inference-optimizer.autobuild/v1"
 PASS = {"consistent_improvement", "single_run_improvement"}

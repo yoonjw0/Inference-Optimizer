@@ -11,7 +11,7 @@ from urllib.error import HTTPError
 from urllib.request import urlopen
 from uuid import uuid4
 
-from agent import Index
+from optimizer.agent import Index
 from .. import __main__ as workflow
 
 HERE = Path(__file__).resolve().parent

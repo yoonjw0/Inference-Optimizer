@@ -1,22 +1,51 @@
-# 벤치마크 입력과 판정
+# 벤치마크 입력과 판정 기준
 
-이 프로젝트의 루트에서 `python3 inference_optimizer.py --help`로 사용 가능한 명령을 확인. 외부 SDK가 없는 환경에서도 `chat`, `bench`, `compare`, `engine`, `kv`는 JSON을 표준 출력으로 반환. 서버를 기동하려면 `engine`, `tune`, `autobuild apply/verify`에 명시적으로 `--start`를 지정. `tune`과 `autobuild verify`는 실행이 끝나면 자신이 띄운 서버를 종료.
+비교할 조건 하나를 정하고, 두 설정에 같은 문항을 같은 순서와 부하로 보냅니다. 예를 들어 캐시 효과를 측정할 때는 모델 revision, 질문 이력, 장비를 고정하고 캐시 설정만 바꿉니다.
 
-1. 검증할 가설을 한 문장으로 쓰고 axis를 load, profile, model, engine, hardware, deployment 중 하나로 결정. 한 실행에 여러 설정을 동시에 바꾸면 변수별 영향 분리 불가.
-2. 처음에는 `python3 -m unittest discover -s tests -v`와 fixture `bench`로 경로를 점검. 실측용 GPU로 실행할 때 `--backend live --plan ... --device ...`를 지정.
-3. 새 시나리오는 QA JSONL 한 줄에 `id, question, answer, source`를 추가. `query`는 통제된 검색어, `history`는 고정 대화 이력, `image`는 문서 폴더(기본 `samples/benchmark/documents/`) 기준 상대 경로. 답변 근거가 없으면 `answer=UNKNOWN`, `source=""`로 설정. FAQ JSONL에는 질문에 포함돼야 하는 `field`와 필요시 `entity`를 추가. `--cases`, `--faq-cases`로 경로를 지정. 정답 파일은 corpus 밖에 배치.
-4. `runs/<주제>/<반복>/<조건>` 경로를 주제와 반복별로 생성. `bench --out`에 넘기는 마지막 조건 디렉터리는 아직 존재하지 않는 새 경로로 지정. QA의 표본수, 도착률, worker 수, GPU, 모델 revision, 워밍업을 기록.
-5. `compare --axis load`는 QA-only를 첫 경로로 받고 프로필 고정을 검사. `profile`이나 `model`은 동일 부하를 검사. 비교 실패는 어떤 통제 변수가 달라졌는지 안내. 반복마다 --report로 Markdown을 만들고, 채택 여부뿐 아니라 반례와 증거 trace ID를 기록.
-6. `manifest.backend=fixture`, TTFT 표본 누락, 실제 서버 오류 또는 품질 미달은 각각 구분. 결과 발표에는 실제 GPU의 수치만 사용. FAQ 속도는 측정창 종료 후 완료된 요청을 제외.
-7. 근거 추적은 `requests.jsonl`의 `trace_id`로 `traces.jsonl`을 조인. `before.prom`/`after.prom` 카운터 증분과 `telemetry.jsonl`의 같은 시간대 gauge를 대조. 이미지 입력을 쓸 때는 vision 모델을 선택.
+## 문항 한 줄 작성하기
+
+검색할 문서는 `--corpus`로, 정답표는 그 폴더 밖의 JSONL 파일로 두고 `--cases`로 지정하세요. 다음은 출장 규정의 금액과 출처를 함께 검증하는 한 문항입니다.
 
 ~~~json
 {"id":"내규-01","question":"TRV00의 숙박한도 값은?","query":"TRV00V0","answer":"80000원","source":"TRV00V0.md"}
 ~~~
 
+| 입력 | 작성 방법 |
+|---|---|
+| 기본 문항 | `id`, `question`, `answer`, `source` 지정. 근거가 없는 문항은 `"answer":"UNKNOWN","source":""` |
+| 대화 이력 | `turn`에 턴 번호, `history`에 이전 질문·응답 저장. 두 설정에 같은 이력 전달 |
+| 사진 | `image`에 문서 폴더 기준 상대 경로 지정. 실제 판독에는 이미지 입력을 지원하는 모델 사용 |
+| FAQ 부하 | 별도 `--faq-cases`에 대상 속성 `field`와 필요 시 `entity` 지정 |
 
-## 가설별 판정
+샘플은 [검색 문서](../samples/benchmark/documents/)와 [평가 문항](../samples/benchmark/cases/)에서 확인할 수 있습니다.
 
-첫 명령은 `python3 inference_optimizer.py recipes`. 각 항목이 axis, 지표, 가설, 준비 조건을 반환. 가설에 맞게 두 서버를 실행한 뒤 같은 QA를 재생. `investigate ID 기준 후보 --repeat 기준2 후보2 --report 판정.md`는 같은 문항과 도착 순서를 대조. 평균 정확도가 같아도 기존 정답이 깨지면 두 trace ID가 반환. `sweep`은 혼합 부하의 동시성을 탐색할 때 사용. `consistent_improvement`는 참여한 반복에서 방향이 일치했다는 뜻이며 모집단에 대한 신뢰구간을 제공하지 않음.
+## 판정서 읽기
 
-기동 가능한 프로필 쌍은 `tune ID`로 계획을 확인하고 `tune ID --start --device 장비 --repeats 2 --out 새폴더`로 검증. 성공적으로 끝난 실행에도 기각·보류 판정이 있을 수 있으므로 종료 코드와 별도로 `decision.json`의 verdict를 확인. 새 환경에서는 `autobuild verify`로 새 판정을 기록. [Autobuild](autobuild.md)
+`decision.md`에서 목표 지표와 반복별 결과를 확인한 뒤, `decision.json`의 `verdict`를 읽으세요. 기본 품질 기준은 정답·출처 동시 일치율이 **기준 설정 이상이면서 90% 이상**, 요청 오류와 기존 정답 회귀가 모두 0건입니다. 후보의 P95 첫 토큰 지연은 기준의 1.2배 이내여야 합니다.
+
+| 판정값 | 해석과 다음 행동 |
+|---|---|
+| `inconclusive` | CPU 리허설이거나 필수 표본 부족. 판정 사유에서 누락된 값 확인 |
+| `rejected` | 목표 지표 개선 실패 또는 품질·지연 기준 위반. 회귀 문항의 전후 trace 대조 |
+| `single_run_improvement` | 한 쌍에서 개선. 독립된 회차를 추가해 재현 여부 확인 |
+| `consistent_improvement` | 측정한 모든 회차에서 개선. 결과를 적용할 장비와 부하 확인 |
+
+**같은 정확도에도 회귀가 있을 수 있습니다.** 후보가 기존 오답 하나를 고치고 기존 정답 하나를 틀리면 총점은 같습니다. 판정기는 동일 문항의 두 답을 대조해 새로 틀린 문항을 기록합니다.
+
+## 지표의 측정 구간
+
+| 지표 | 측정 범위 |
+|---|---|
+| TTFT | 예정된 요청 도착부터 최종 응답 스트림의 첫 내용 조각까지. `llm_ttft_ms`는 최종 모델 호출부터 계산 |
+| TPOT | 최종 응답의 첫·마지막 내용 조각 사이 시간 ÷ (완료 토큰 수 − 1). 토큰 수를 해석할 수 있는 표본에서 계산 |
+| E2E | 예정된 도착부터 응답 파싱과 근거 검증 완료까지. `dispatch_ms`로 클라이언트 대기 시간 확인 |
+| 유효 FAQ/분 | 측정창 안에 완료하고 채점에 통과한 FAQ 수 ÷ 측정 시간(분) |
+| 출력 토큰/초 | 측정창 안에 완료한 요청들의 출력 토큰 합 ÷ 측정 시간(초) |
+
+## 실패한 요청 추적
+
+1. `manifest.json`에서 모델 revision, 장비, 입력 해시와 부하를 확인합니다.
+2. `requests.jsonl`에서 실패한 문항의 `trace_id`를 찾고, `traces.jsonl`에서 검색·이미지 판독·생성 단계를 대조합니다.
+3. 같은 시간의 `telemetry.jsonl`에서 대기 요청과 KV 사용률을 확인합니다. 엔진 누적 카운터는 `before.prom`과 `after.prom`의 차이를 사용합니다.
+
+OTLP 수집기가 있다면 `export-traces`로 실행 기록을 보낼 수 있습니다. 수집기 예시는 HTTP로 trace를 받아 Phoenix에 gRPC로 전달합니다. [Collector 설정](../deploy/collector.yaml)
