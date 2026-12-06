@@ -120,7 +120,7 @@ def investigate(recipe_id, pairs, factor=1.2, min_quality=.9):
 def report(result):
     from analysis_tools import fmt
     name,unit,_=METRICS[result["metric"]]
-    lines=["# Inference Jones · "+result["recipe"],"",result["hypothesis"],"",
+    lines=["# Divergence Meter · "+result["recipe"],"",result["hypothesis"],"",
            f"판정 **{result['verdict']}** · 목표 지표 **{name} ({unit})**","",
            "| 기준 → 후보 | 기준값 | 후보값 | 개선율 (%) | TTFT 여유 (ms) | 판정 근거 |",
            "|---|---:|---:|---:|---:|---|"]

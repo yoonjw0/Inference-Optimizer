@@ -68,9 +68,9 @@ def export_traces(path, url):
     rows=load_rows(Path(path)/"traces.jsonl")
     count=0
     for i in range(0,len(rows),250):
-        body={"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"inference-jones"}},
-               {"key":"openinference.project.name","value":{"stringValue":"inference-jones"}}]},
-               "scopeSpans":[{"scope":{"name":"inference-jones.agent"},"spans":rows[i:i+250]}]}]}
+        body={"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"divergence-meter"}},
+               {"key":"openinference.project.name","value":{"stringValue":"divergence-meter"}}]},
+               "scopeSpans":[{"scope":{"name":"divergence-meter.agent"},"spans":rows[i:i+250]}]}]}
         request=Request(url,json.dumps(body).encode(),{"Content-Type":"application/json"})
         with urlopen(request,timeout=10) as response:
             raw=response.read()

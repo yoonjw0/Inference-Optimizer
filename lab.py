@@ -21,7 +21,7 @@ def add_backend(p):
 
 
 def parser():
-    main=argparse.ArgumentParser(description="Inference Jones · Workload-driven LLM inference optimization")
+    main=argparse.ArgumentParser(description="Divergence Meter · Workload-driven LLM inference optimization")
     subs=main.add_subparsers(dest="task",required=True)
     chat=subs.add_parser("chat",help="One-shot JSON or interactive multi-turn chat.")
     add_backend(chat)
@@ -47,7 +47,7 @@ def parser():
     c.add_argument("--axis",choices=["load","profile","model","hardware","engine","deployment"],default="load")
     c.add_argument("--min-quality",type=float,default=.90)
     c.add_argument("--report"); c.add_argument("--hypothesis",default="백그라운드 FAQ 생성량을 늘려도 QA 지연과 품질을 유지할 수 있는가?")
-    c.add_argument("--title",default="Inference Jones · 추론 최적화 결과")
+    c.add_argument("--title",default="Divergence Meter · 추론 최적화 결과")
     recipes=subs.add_parser("recipes",help="Discover hypotheses, primary metrics and required environments.")
     recipes.add_argument("id",nargs="?",choices=[r["id"] for r in RECIPES])
     check=subs.add_parser("investigate",help="Test a specific optimization hypothesis against paired runs.")
@@ -122,7 +122,7 @@ def run_sweep(args):
         paths.append(trial.out)
     result = compare(paths,args.factor,min_quality=args.min_quality)
     (out/"decision.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
-    (out/"decision.md").write_text(case_report(result,"Inference Jones · 배치 용량 판정",
+    (out/"decision.md").write_text(case_report(result,"Divergence Meter · 배치 용량 판정",
                                                "대화형 QA의 지연과 품질을 유지하면서 처리할 수 있는 유효 FAQ는 분당 몇 건인가?"))
     return result
 

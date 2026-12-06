@@ -1,4 +1,4 @@
-"""Inference Jones command line."""
+"""Divergence Meter command line."""
 import sys
 from lab import main
 

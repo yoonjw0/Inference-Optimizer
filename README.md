@@ -1,8 +1,10 @@
-# Inference Jones
+# Divergence Meter
 
 **어떤 추론 최적화가 내 워크로드에서 효과가 있었고, 그 과정에서 어떤 답변이 나빠졌을까?**
 
-Inference Jones는 LLM 서빙 설정을 바꾸기 전후에 같은 문서·질문·도착 패턴을 재생해 최적화 가설을 검증하는 Python CLI다. 기법에 맞는 지표를 선택하고, 기존 정답이 깨진 문항의 기준·후보 trace를 한 보고서에 남긴다. 같은 조건에서 반복된 개선과 단일 실행의 개선도 구분한다.
+Divergence Meter는 LLM 서빙 설정을 바꾸기 전후에 같은 문서·질문·도착 패턴을 재생해 최적화 가설을 검증하는 Python CLI다. 기법에 맞는 지표를 선택하고, 기존 정답이 깨진 문항의 기준·후보 trace를 한 보고서에 남긴다. 같은 조건에서 반복된 개선과 단일 실행의 개선도 구분한다.
+
+이름은 《슈타인즈 게이트》에서 세계선의 변동률을 표시하는 장치 **다이버전스 미터**에서 가져왔다. 같은 질문을 두 설정에서 재생해 응답 시간이 얼마나 달라졌는지, 어느 질문에서 답과 근거가 달라졌는지 추적한다. [이름의 유래](https://scienceadventure.wiki.gg/wiki/Divergence_Meter)
 
 | 검증할 가설 | 바꿀 조건 | 판정의 중심 |
 |---|---|---|
@@ -16,12 +18,12 @@ Inference Jones는 LLM 서빙 설정을 바꾸기 전후에 같은 문서·질�
 ### 첫 번째 조사 · 다중 턴 prefix caching
 
 ~~~bash
-git clone https://github.com/yoonjw0/inference-jones.git
-cd inference-jones
-python3 inferjones.py recipes prefix-cache
-python3 inferjones.py bench --scenario prefix --profile baseline --qps 30 --out runs/cache-off
-python3 inferjones.py bench --scenario prefix --profile apc --qps 30 --out runs/cache-on
-python3 inferjones.py investigate prefix-cache runs/cache-off runs/cache-on --report runs/cache.md
+git clone https://github.com/yoonjw0/divergence-meter.git
+cd divergence-meter
+python3 divergence.py recipes prefix-cache
+python3 divergence.py bench --scenario prefix --profile baseline --qps 30 --out runs/cache-off
+python3 divergence.py bench --scenario prefix --profile apc --qps 30 --out runs/cache-on
+python3 divergence.py investigate prefix-cache runs/cache-off runs/cache-on --report runs/cache.md
 ~~~
 
 위 명령은 Python 3.10 이상과 SQLite FTS5만으로 실행된다. 기본 fixture는 문서를 실제 검색하고 근거를 채점하지만 모델을 호출하지 않아 판정은 **inconclusive**다. GPU에서는 baseline과 apc 서버를 차례로 기동하고 각 bench에 해당 서버의 `--backend live --plan <파일> --device <장비>`를 넣는다. 여러 쌍을 측정했다면 investigate에 `--repeat 기준2 후보2`를 추가한다.
@@ -31,13 +33,13 @@ python3 inferjones.py investigate prefix-cache runs/cache-off runs/cache-on --re
 
 ## GPU 없이 첫 실행
 
-저장소를 복제하고 `inference-jones` 디렉터리에서 실행한다. 핵심 CLI는 Python 3.10 이상과 SQLite FTS5를 사용한다. 샘플 문서, PNG, 정답 세트가 포함되어 있다.
+저장소를 복제하고 `divergence-meter` 디렉터리에서 실행한다. 핵심 CLI는 Python 3.10 이상과 SQLite FTS5를 사용한다. 샘플 문서, PNG, 정답 세트가 포함되어 있다.
 
 ~~~bash
-python3 inferjones.py chat "TRV00 숙박한도 값은?"
-python3 inferjones.py bench --count 30 --qps 30 --out runs/rehearsal/qa
-python3 inferjones.py bench --count 30 --qps 30 --faq-workers 2 --out runs/rehearsal/mixed
-python3 inferjones.py compare runs/rehearsal/qa runs/rehearsal/mixed --report runs/rehearsal/case.md
+python3 divergence.py chat "TRV00 숙박한도 값은?"
+python3 divergence.py bench --count 30 --qps 30 --out runs/rehearsal/qa
+python3 divergence.py bench --count 30 --qps 30 --faq-workers 2 --out runs/rehearsal/mixed
+python3 divergence.py compare runs/rehearsal/qa runs/rehearsal/mixed --report runs/rehearsal/case.md
 python3 -m unittest discover -s tests -v
 ~~~
 
@@ -45,38 +47,38 @@ python3 -m unittest discover -s tests -v
 
 ## GPU에서 벤치마크 실행
 
-기준 환경은 Linux, NVIDIA GPU 1장, NVIDIA Container Toolkit을 구성한 Docker와 로컬 8000 포트다. 먼저 `nvidia-smi`로 GPU 모델·VRAM·드라이버를 확인한다. 80GB GPU를 첫 실험의 용량 기준으로 잡았다. 프로필은 기본 문맥을 16,384토큰으로 제한한다. Docker 이미지는 vLLM 0.32.0의 레지스트리 digest, 가중치는 모델별 HF 커밋 SHA로 고정했다. Docker 실행 이름은 `inference-jones-vllm`이다.
+기준 환경은 Linux, NVIDIA GPU 1장, NVIDIA Container Toolkit을 구성한 Docker와 로컬 8000 포트다. 먼저 `nvidia-smi`로 GPU 모델·VRAM·드라이버를 확인한다. 80GB GPU를 첫 실험의 용량 기준으로 잡았다. 프로필은 기본 문맥을 16,384토큰으로 제한한다. Docker 이미지는 vLLM 0.32.0의 레지스트리 digest, 가중치는 모델별 HF 커밋 SHA로 고정했다. Docker 실행 이름은 `divergence-meter-vllm`이다.
 
 ~~~bash
 # 터미널 1. 첫 명령은 실행 계획만 출력한다.
-python3 inferjones.py engine baseline
-python3 inferjones.py engine baseline --start --plan baseline.json --cold-log cold-01.json
+python3 divergence.py engine baseline
+python3 divergence.py engine baseline --start --plan baseline.json --cold-log cold-01.json
 ~~~
 
 `cold-01.json`에 `complete`가 기록된 뒤 터미널 2에서 진행한다. 이 관측은 실행 명령 직전부터 health 및 첫 실제 답변 완료까지 잰다. 원격 GPU 할당 대기시간은 외부에서 따로 기록한다. 최초 이미지 pull/가중치 다운로드가 포함되는지, Docker 가중치 볼륨이 비어 있었는지를 사례 카드에 쓴다.
 
 ~~~bash
-python3 inferjones.py chat --backend live --plan baseline.json "TRV00 숙박한도 값은?"
+python3 divergence.py chat --backend live --plan baseline.json "TRV00 숙박한도 값은?"
 for n in 0 1 2 4; do
-  python3 inferjones.py bench --backend live --plan baseline.json --device A100-80GB \
+  python3 divergence.py bench --backend live --plan baseline.json --device A100-80GB \
     --count 120 --qps 1 --qa-workers 8 --faq-workers "$n" --out "runs/r1/faq-$n"
 done
-python3 inferjones.py compare runs/r1/faq-{0,1,2,4} --report runs/r1/faq-case.md
+python3 divergence.py compare runs/r1/faq-{0,1,2,4} --report runs/r1/faq-case.md
 ~~~
 
 `--device`에는 실제 장비명을 입력한다. 위 brace expansion은 Bash/Zsh용이다. 출력 폴더와 보고서 이름은 실행마다 새로 지정한다. QA 120건은 30개 문항을 네 번 재생한다. 유효 FAQ/분은 같은 항목을 반복 처리한 용량 지표다. 주어진 시간에 서로 다른 FAQ를 몇 개 발굴했는지는 별도 지표다.
 
-**노트북 환경**에서는 GPU 런타임의 별도 가상환경에 `pip install vllm==0.32.0`을 실행한 뒤 `inferjones.py engine baseline --native --start --plan baseline.json`을 사용한다. 노트북 터미널이나 별도 프로세스에서 서버를 유지한다. 네이티브 설치는 해당 릴리스가 지원하는 Python·CUDA 조합이 필요하다. `notebook.ipynb`는 실행 위치를 확인한 후 CPU 리허설과 이미 떠 있는 GPU 서버 벤치를 수행한다. 각 클라우드의 GPU 할당·패키지 설치는 계정 환경에서 확인한다.
+**노트북 환경**에서는 GPU 런타임의 별도 가상환경에 `pip install vllm==0.32.0`을 실행한 뒤 `divergence.py engine baseline --native --start --plan baseline.json`을 사용한다. 노트북 터미널이나 별도 프로세스에서 서버를 유지한다. 네이티브 설치는 해당 릴리스가 지원하는 Python·CUDA 조합이 필요하다. `notebook.ipynb`는 실행 위치를 확인한 후 CPU 리허설과 이미 떠 있는 GPU 서버 벤치를 수행한다. 각 클라우드의 GPU 할당·패키지 설치는 계정 환경에서 확인한다.
 
 ## 멀티모달 챗봇
 
 텍스트 기준 모델은 Qwen3-32B-AWQ다. 그림 실험은 텍스트 서버를 종료한 뒤 같은 GPU에 Qwen2.5-VL-7B-Instruct를 올린다. 텍스트와 이미지 경로를 한 모델로 운영할 때는 vision 서버에서 일반 QA와 이미지 질의를 모두 실행할 수 있다.
 
 ~~~bash
-python3 inferjones.py engine vision --start --plan vision.json
+python3 divergence.py engine vision --start --plan vision.json
 # 다른 터미널에서
-python3 inferjones.py chat --backend live --plan vision.json --image corpus/tray.png "그림 윗줄의 주황색 칸은 몇 개인가?"
-python3 inferjones.py bench --backend live --plan vision.json --device A100-80GB --scenario vision --count 2 --out runs/vision
+python3 divergence.py chat --backend live --plan vision.json --image corpus/tray.png "그림 윗줄의 주황색 칸은 몇 개인가?"
+python3 divergence.py bench --backend live --plan vision.json --device A100-80GB --scenario vision --count 2 --out runs/vision
 ~~~
 
 `lab.py chat`을 질문 없이 실행하면 다중 턴 대화를 시작한다. 웹 채팅을 쓰려면 `pip install streamlit==1.67.0` 후 아래처럼 실행한다. 왼쪽에서 ‘모델 서버’를 선택하면 CLI와 같은 에이전트로 실문서와 업로드 이미지를 질의한다. 업로드 이미지는 해당 턴에 첨부된다.

@@ -6,7 +6,7 @@ import streamlit as st
 from agent import ROOT, Index, run_agent
 from engine import AWQ
 
-st.set_page_config(page_title="Inference Jones · 문서 대화")
+st.set_page_config(page_title="Divergence Meter · 문서 대화")
 st.title("문서 대화")
 with st.sidebar:
     mode=st.radio("실행 환경",["fixture","live"],format_func=lambda s:{"fixture":"CPU 예제","live":"모델 서버"}[s])

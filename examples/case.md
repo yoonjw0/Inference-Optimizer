@@ -1,4 +1,4 @@
-# Inference Jones · 추론 최적화 결과
+# Divergence Meter · 추론 최적화 결과
 
 실행 환경 · fixture / Qwen/Qwen3-32B-AWQ / unspecified
 

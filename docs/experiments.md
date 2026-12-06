@@ -26,12 +26,12 @@
 **APC 실행 예시.** 한 조건마다 서버를 새로 기동하고 별도 워밍업 문서를 사용한다. `prefix`와 `rotated`도 독립 기동한 서버에서 실행한다. 턴 순서를 보존하려고 QA worker를 1개로 둔다. P95 dispatch가 크면 QPS를 낮춰 두 조건 모두 다시 측정한다. 10개 문서 × 3턴을 한 바퀴만 돌며 같은 세션을 재사용한 다음 바퀴의 적중을 섞지 않는다.
 
 ~~~bash
-python3 inferjones.py bench --backend live --plan baseline.json --device A100-80GB \
+python3 divergence.py bench --backend live --plan baseline.json --device A100-80GB \
   --scenario prefix --count 30 --qps 0.5 --qa-workers 1 --out runs/prefix-off
 # 새로 띄운 apc 프로필에서 동일 명령의 --plan과 --out만 교체
-python3 inferjones.py bench --backend live --plan apc.json --device A100-80GB \
+python3 divergence.py bench --backend live --plan apc.json --device A100-80GB \
   --scenario prefix --count 30 --qps 0.5 --qa-workers 1 --out runs/prefix-on
-python3 inferjones.py compare --axis profile runs/prefix-off runs/prefix-on \
+python3 divergence.py compare --axis profile runs/prefix-off runs/prefix-on \
   --hypothesis '같은 문서의 2·3턴에서 APC가 TTFT를 줄이는가?' --report runs/prefix.md
 ~~~
 
@@ -44,7 +44,7 @@ python3 engine_bench.py prefill --plan baseline.json --out runs/prefill.json --s
 python3 engine_bench.py decode --plan baseline.json --out runs/decode.json --start
 python3 engine_bench.py shared-prefix --plan apc.json --out runs/shared.json --start
 python3 engine_bench.py unique-prefix --plan apc.json --out runs/unique.json --start
-python3 inferjones.py kv --tokens 32768 --sequences 4
+python3 divergence.py kv --tokens 32768 --sequences 4
 ~~~
 
 마지막 명령은 Qwen3-32B의 GQA 차원에서 BF16 KV **32 GiB**를 예측한다. 식은 `2 × 레이어 × KV헤드 × 헤드차원 × 토큰 × 독립 시퀀스 × 원소 바이트`다. 공유 prefix, 가중치·allocator·런타임 작업공간은 따로 계산한다. 위 32K는 계산 예시이며 기본 서버의 문맥 상한은 16K다.
@@ -67,7 +67,7 @@ python3 inferjones.py kv --tokens 32768 --sequences 4
 OTLP/HTTP JSON을 받는 수집기에 결과를 재전송할 수 있다. 기본 URL은 로컬 Collector의 4318이며 수집기와 UI는 선택 사항이다. Phoenix 등에서 protobuf를 요구할 때는 아래 Collector 예시를 사용한다. 수집기가 없어도 원본 JSONL과 Markdown 보고서를 읽을 수 있다.
 
 ~~~bash
-python3 inferjones.py export-traces runs/r1/faq-2 --url http://127.0.0.1:4318/v1/traces
+python3 divergence.py export-traces runs/r1/faq-2 --url http://127.0.0.1:4318/v1/traces
 ~~~
 
 `collector.yaml`에는 OTLP/HTTP 수신과 Phoenix OTLP/gRPC 송신 경로가 있다. 서로 다른 컨테이너에 올릴 때는 같은 네트워크에서 `phoenix:4317`이 해석되도록 구성한다. 외부에 전송할 데이터가 있으면 결과 파일의 답변·문서명도 확인한다.

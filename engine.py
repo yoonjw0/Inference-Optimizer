@@ -45,8 +45,8 @@ def plan(profile, revision, native=False):
     if native:
         cmd = ["vllm","serve",*opts,"--host","127.0.0.1","--port","8000"]
     else:
-        cmd = ["docker","run","--rm","--name","inference-jones-vllm","--gpus","device=0","--ipc=host",
-               "-p","127.0.0.1:8000:8000","-v","inference-jones-hf:/root/.cache/huggingface",IMAGE,*opts]
+        cmd = ["docker","run","--rm","--name","divergence-meter-vllm","--gpus","device=0","--ipc=host",
+               "-p","127.0.0.1:8000:8000","-v","divergence-meter-hf:/root/.cache/huggingface",IMAGE,*opts]
     return dict(profile=profile, model=model, revision=revision,engine="vllm-"+VERSION,
                 image=None if native else IMAGE, argv=cmd, command=shlex.join(cmd))
 
