@@ -12,14 +12,14 @@ import time
 import unittest
 from unittest.mock import patch
 
-from autobuild import digest, read_build
-from bench import dump
-from engine import VERSION
-from autobuild import config_for
-from trial_server import serve
-from lab import parser
+from optimizer.autobuild import digest, read_build
+from optimizer.bench import dump
+from optimizer.engine import VERSION
+from optimizer.autobuild import config_for
+from optimizer.trial_server import serve
+from optimizer.cli import parser
 from test_lab import Handler
-from tuning import dispatch
+from optimizer.tuning import dispatch
 
 
 def wire_server(argv):
@@ -124,9 +124,9 @@ class AutobuildTest(unittest.TestCase):
 
         with TemporaryDirectory() as tmp:
             path = Path(tmp)/"engine.log"
-            with patch("trial_server.subprocess.check_output", side_effect=docker_output), \
-                 patch("trial_server.subprocess.run", side_effect=docker_run), \
-                 patch("trial_server.wait_for_model", side_effect=TimeoutError("unready")):
+            with patch("optimizer.trial_server.subprocess.check_output", side_effect=docker_output), \
+                 patch("optimizer.trial_server.subprocess.run", side_effect=docker_run), \
+                 patch("optimizer.trial_server.wait_for_model", side_effect=TimeoutError("unready")):
                 with self.assertRaises(TimeoutError):
                     with serve(config_for("apc"), path):
                         self.fail("Unready endpoint yielded")

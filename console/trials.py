@@ -9,8 +9,8 @@ import sys
 from time import time
 from uuid import uuid4
 
-from autobuild import config_for
-from investigation import recipe_for
+from optimizer.autobuild import config_for
+from optimizer.investigation import recipe_for
 
 
 TRIAL_REPEATS = 2
@@ -156,6 +156,7 @@ class Trials:
                             "reasons": result.get("reasons", []), "before": result.get("before"),
                             "after": result.get("after")})
         return {"metric": decision["metric"], "verdict": decision["verdict"],
+                "retest": decision.get("retest"), "controls": decision.get("controls", {}),
                 "min_quality": decision.get("min_quality"), "repetitions": repeats}
 
     def regression(self, target, key, repeat, index):
