@@ -23,6 +23,17 @@ class Registry:
             create index if not exists sample_target on samples(target,id desc);
             create table if not exists policies (target text references targets on delete cascade, model text, cap integer, primary key(target,model));
             create table if not exists traffic (target text references targets on delete cascade, model text, requests integer, errors integer, tokens integer, last_ms real, primary key(target,model));
+            create table if not exists planned (
+                target text references targets on delete cascade, recipe text not null,
+                created real not null, primary key(target, recipe));
+            create table if not exists plan_history (
+                id integer primary key, target text references targets on delete cascade,
+                recipe text not null, at real not null);
+            create index if not exists plan_history_target on plan_history(target, id desc);
+            create table if not exists operator_notes (
+                id integer primary key, target text references targets on delete cascade,
+                at real not null, body text not null);
+            create index if not exists notes_target on operator_notes(target, id desc);
             create table if not exists changes (id integer primary key, target text references targets on delete cascade, model text, at real, cap integer);
             """)
 
@@ -102,6 +113,33 @@ class Registry:
                 (key, key),
             )
 
+    def queue_plan(self, key, recipe):
+        self.target(key)
+        with self.connection() as db:
+            now = time()
+            inserted = db.execute("insert into planned values (?,?,?) on conflict(target,recipe) do nothing",
+                                  (key, recipe, now))
+            if inserted.rowcount:
+                db.execute("insert into plan_history(target,recipe,at) values (?,?,?)", (key,recipe,now))
+
+    def note(self, key, text):
+        self.target(key)
+        body = text.strip()
+        if not body:
+            raise ValueError("메모 내용을 입력하세요.")
+        with self.connection() as db:
+            db.execute("insert into operator_notes(target,at,body) values (?,?,?)", (key,time(),body))
+
+    def workspace(self, key):
+        with self.connection() as db:
+            planned = [dict(recipe=r, created=t) for r,t in db.execute(
+                "select recipe,created from planned where target=? order by created desc", (key,))]
+            plan_history = [dict(recipe=r, at=t) for r,t in db.execute(
+                "select recipe,at from plan_history where target=? order by id desc limit 100", (key,))]
+            notes = [dict(at=t, body=b) for t,b in db.execute(
+                "select at,body from operator_notes where target=? order by id desc limit 100", (key,))]
+        return {"planned": planned, "plan_history": plan_history, "notes": notes}
+
     def detail(self, key):
         target = self.target(key)
         with self.connection() as db:
@@ -143,6 +181,7 @@ class Registry:
             policies=policies,
             traffic=traffic,
             changes=changes,
+
         )
 
     def policy(self, key, model, cap):

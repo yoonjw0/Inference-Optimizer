@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def module(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT/"docs/gpu"/(name+".py"))
+    spec = importlib.util.spec_from_file_location(name, ROOT/"tools/colab"/(name+".py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -82,12 +82,12 @@ class ColabTest(unittest.TestCase):
                     self.assertEqual(len(archive.read(f"r{repeat}/requests.jsonl").splitlines()), 60)
 
     def test_hardware_report_binds_each_repeat_to_the_same_trial(self):
-        from investigation import investigate, report
+        from optimizer.investigation import investigate, report
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for gpu in ("A100", "H100"):
-                subprocess.run([sys.executable, str(ROOT/"docs/gpu/colab_trial.py"), gpu,
+                subprocess.run([sys.executable, str(ROOT/"tools/colab/colab_trial.py"), gpu,
                                 "--pair", "offline", "--out", str(root/gpu)], check=True)
             pairs = [(root/"A100"/f"r{i}", root/"H100"/f"r{i}") for i in (1, 2, 3)]
             result = investigate("accelerator", pairs)
