@@ -7,7 +7,7 @@
     "metric": "ttft",
     "hypothesis": "긴 입력에서 스케줄러 변경이 첫 응답 대기를 줄이는가?",
     "topics": "prefill/decode, autoregressive",
-    "setup": "engine_bench.py prefill; 긴 문서 QA를 동일하게 재생",
+    "setup": "tools/engine_bench.py prefill; 긴 문서 QA를 동일하게 재생",
     "execution_path": "synthetic_bench_and_prepared_endpoints",
     "gpu_evidence": "unverified"
   },

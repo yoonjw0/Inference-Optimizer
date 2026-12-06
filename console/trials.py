@@ -9,8 +9,8 @@ import sys
 from time import time
 from uuid import uuid4
 
-from autobuild import config_for
-from investigation import recipe_for
+from optimizer.autobuild import config_for
+from optimizer.investigation import recipe_for
 
 
 TRIAL_REPEATS = 2
