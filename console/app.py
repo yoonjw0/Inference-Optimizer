@@ -284,6 +284,10 @@ def create(directory=None, transport=None, polling=True):
     def performance(key: str, job: str):
         return trials.performance(key, job)
 
+    @app.get("/api/reports/{key}/{job}/regressions/{repeat}/{index}")
+    def regression(key: str, job: str, repeat: int, index: int):
+        return trials.regression(key, job, repeat, index)
+
     @app.put("/api/targets/{key}/policy")
     async def policy(key: str, q: Policy):
         d = db.detail(key)
