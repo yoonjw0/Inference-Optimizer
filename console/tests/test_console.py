@@ -71,6 +71,23 @@ class ConsoleTest(unittest.TestCase):
         self.assertEqual(r.status_code, 201, r.text)
         return r.json()
 
+    def test_sample_reviews_resolve_the_recorded_request_pairs(self):
+        field = self.client.get("/api/sample-reviews/field-v2").json()
+        self.assertEqual(field["verdict"], "reject")
+        self.assertEqual([p["case_id"] for p in field["pairs"] if p["regression"]],
+                         ["R41-1", "R41-2", "R58-1"])
+        case = field["pairs"][0]
+        self.assertEqual(case["expected"]["source"], "R41.md")
+        self.assertEqual(case["baseline"]["answer"], case["candidate"]["answer"])
+        self.assertEqual(case["baseline"]["source"], "R41.md")
+        self.assertEqual(case["candidate"]["source"], "District")
+        self.assertNotEqual(case["baseline"]["trace_id"], case["candidate"]["trace_id"])
+        cache = self.client.get("/api/sample-reviews/caption-cache").json()
+        self.assertEqual(cache["verdict"], "pass")
+        self.assertEqual(len(cache["pairs"]), 6)
+        self.assertTrue(all(p["candidate"]["passed"] for p in cache["pairs"]))
+        self.assertEqual(self.client.get("/api/sample-reviews/unknown").status_code, 422)
+
     def test_discovery_scope_partial_failure_and_persistence(self):
         d = self.register("server")
         key = d["target"]["id"]
