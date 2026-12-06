@@ -145,6 +145,10 @@ class ConsoleTest(unittest.TestCase):
             ).status_code,
             200,
         )
+        sample = c.get("/api/targets/" + key).json()["slow_gateway"][0]
+        self.assertEqual((sample["model"], sample["failed"]), (m, 0))
+        self.assertGreaterEqual(sample["ms"], 0)
+        self.assertNotIn("messages", sample)
         sent = json.loads(self.seen[-1].content)
         self.assertEqual(sent["max_completion_tokens"], 128)
         self.assertNotIn("max_tokens", sent)
@@ -222,6 +226,18 @@ class ConsoleTest(unittest.TestCase):
         self.assertEqual(len(detail["plan_history"]), 1)
         self.assertEqual(detail["notes"][0]["body"], "다음 실행 조건 확인")
         url = f"/api/reports/{key}/{job['id']}"
+        requests = c.get(url + "/requests/1").json()
+        self.assertEqual(requests["count"], 6)
+        self.assertEqual(requests["regressions"], [])
+        slow = requests["slow"]
+        self.assertEqual(len(slow), 5)
+        self.assertGreaterEqual(slow[0]["baseline"]["e2e"], slow[-1]["baseline"]["e2e"])
+        self.assertTrue(slow[0]["question"])
+        self.assertIn("build_prompt", slow[0]["stages"])
+        self.assertTrue(slow[0]["candidate"]["valid"])
+        self.assertIsNone(slow[0]["ttft"])
+        self.assertEqual(c.get(url + "/requests/0").status_code, 404)
+        self.assertEqual(c.get(url.replace(key, "other") + "/requests/1").status_code, 404)
         report = c.get(url).json()
         for pair in report["repetitions"]:
             self.assertIsNone(pair["baseline"]["qa_p95_ttft_ms"])
