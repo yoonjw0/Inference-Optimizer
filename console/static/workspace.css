@@ -46,11 +46,27 @@
   background: var(--tint);
   font-weight: 680;
 }
-.reference-nav {
-  border-top: 1px solid var(--rule);
-  margin-top: 20px;
-  padding-top: 16px;
+#sectionMenu {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 14px;
+  margin:0 0 24px;
+  border-bottom:1px solid var(--rule);
+  overflow:visible;
 }
+#sectionMenu a {
+  display:flex;
+  align-items:center;
+  min-height:42px;
+  color:var(--muted);
+  padding:0 4px;
+  font:570 14px/1.3 Geist,Pretendard,sans-serif;
+  text-decoration:none;
+  border-bottom:2px solid transparent;
+}
+#sectionMenu a[aria-current] { color:var(--accent);border-color:var(--accent); }
+#sectionMenu a:hover { color:var(--accent); }
+@media(max-width:500px){#sectionMenu{gap:0 7px;margin-bottom:18px;}#sectionMenu a{font-size:13px;min-height:44px;}}
 main.wrap {
   width: min(calc(100% - var(--rail-width)), 1560px);
   margin-left: var(--rail-width);
