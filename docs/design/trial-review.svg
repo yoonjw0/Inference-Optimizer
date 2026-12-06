@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="252" viewBox="0 0 960 252" role="img" aria-labelledby="title desc"><title id="title">동일 입력으로 모델 변경을 평가하는 과정</title><desc id="desc">같은 입력을 기준과 후보에 각각 재생한다. 두 실행의 답변과 지연을 문항별로 대조해 채택·기각·보류를 판정한다.</desc>
+<defs><marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9Z" fill="#57697C"/></marker></defs>
+<style>text{font-family:"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif}</style>
+<rect width="960" height="252" rx="12" fill="#fff" stroke="#CBD6DD"/>
+<rect x="22" y="87" width="200" height="78" rx="9" fill="#E0F1F1" stroke="#12585D" stroke-width="1.4"/>
+<text x="38" y="119" text-anchor="start" font-size="22" font-weight="700" fill="#12585D">고정 평가셋</text>
+<text x="38" y="145" text-anchor="start" font-size="17" font-weight="400" fill="#12585D">두 업무의 동일 문항</text>
+<rect x="310" y="26" width="224" height="78" rx="9" fill="#E0F1F1" stroke="#12585D" stroke-width="1.4"/>
+<text x="326" y="58" text-anchor="start" font-size="22" font-weight="700" fill="#12585D">기준 실행</text>
+<text x="326" y="84" text-anchor="start" font-size="17" font-weight="400" fill="#12585D">기존 설정</text>
+<rect x="310" y="146" width="224" height="78" rx="9" fill="#E0F1F1" stroke="#12585D" stroke-width="1.4"/>
+<text x="326" y="178" text-anchor="start" font-size="22" font-weight="700" fill="#12585D">후보 실행</text>
+<text x="326" y="204" text-anchor="start" font-size="17" font-weight="400" fill="#12585D">한 조건만 변경</text>
+<rect x="630" y="87" width="305" height="78" rx="9" fill="#E0F1F1" stroke="#12585D" stroke-width="1.4"/>
+<text x="646" y="119" text-anchor="start" font-size="22" font-weight="700" fill="#12585D">업무별 비교 · 판정</text>
+<text x="646" y="145" text-anchor="start" font-size="17" font-weight="400" fill="#12585D">답변 · 출처 · 지연 · 실패 문항</text>
+<path d="M222 126H264V65H308" fill="none" stroke="#57697C" stroke-width="2" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M264 126V185H308" fill="none" stroke="#57697C" stroke-width="2" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M534 65H580V110H628" fill="none" stroke="#57697C" stroke-width="2" stroke-linejoin="round" marker-end="url(#end)"/>
+<path d="M534 185H580V142H628" fill="none" stroke="#57697C" stroke-width="2" stroke-linejoin="round" marker-end="url(#end)"/>
+</svg>
