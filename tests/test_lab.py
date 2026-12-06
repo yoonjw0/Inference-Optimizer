@@ -57,7 +57,7 @@ class LabTest(unittest.TestCase):
         cls.thread=threading.Thread(target=cls.s.serve_forever,daemon=True)
         cls.thread.start()
         cls.url=f"http://127.0.0.1:{cls.s.server_port}"
-        cls.idx=Index(ROOT/"corpus")
+        cls.idx=Index(ROOT/"samples/benchmark/documents")
 
     @classmethod
     def tearDownClass(cls):

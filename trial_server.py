@@ -60,7 +60,7 @@ def serve(config, log_path, timeout=1800):
 
     argv[1] = "create"
     argv.remove("--rm")
-    argv[argv.index("--name") + 1] = "pit-droid-" + secrets.token_hex(8)
+    argv[argv.index("--name") + 1] = "inference-optimizer-" + secrets.token_hex(8)
     argv[argv.index("-p") + 1] = "127.0.0.1::8000"
     cid = subprocess.check_output(argv, text=True).strip()
     try:

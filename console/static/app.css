@@ -293,15 +293,6 @@ header {
   margin: 0;
   line-height: 1.6;
 }
-.hero img {
-  width: 190px;
-  height: 103px;
-  object-fit: cover;
-  object-position: 99% center;
-  mix-blend-mode: lighten;
-  border-radius: 7px;
-  flex-shrink: 0;
-}
 .metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -711,9 +702,6 @@ pre {
   .metric {
     padding: 12px;
   }
-  .hero img {
-    width: 147px;
-  }
 }
 @media (max-width: 760px) {
   .rail {
@@ -761,9 +749,6 @@ pre {
   .hero {
     padding: 14px;
     min-height: 100px;
-  }
-  .hero img {
-    display: none;
   }
   .metrics {
     grid-template-columns: 1fr 1fr;

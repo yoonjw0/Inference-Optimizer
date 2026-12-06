@@ -46,8 +46,8 @@ def plan(profile, revision, native=False):
     if native:
         cmd = ["vllm","serve",*opts,"--host","127.0.0.1","--port","8000"]
     else:
-        cmd = ["docker","run","--rm","--name","pit-droid-vllm","--gpus","device=0","--ipc=host",
-               "-p","127.0.0.1:8000:8000","-v",os.getenv("PIT_DROID_HF_VOLUME", "pit-droid-hf")+":/root/.cache/huggingface",IMAGE,*opts]
+        cmd = ["docker","run","--rm","--name","inference-optimizer-vllm","--gpus","device=0","--ipc=host",
+               "-p","127.0.0.1:8000:8000","-v",os.getenv("INFERENCE_OPTIMIZER_HF_VOLUME", "inference-optimizer-hf")+":/root/.cache/huggingface",IMAGE,*opts]
     return dict(profile=profile, model=model, revision=revision,engine="vllm-"+VERSION,
                 image=None if native else IMAGE, argv=cmd, command=shlex.join(cmd))
 
@@ -101,7 +101,7 @@ def cold_probe(path, launch_plan, start):
         else:
             raise TimeoutError("Health deadline exceeded")
         record["launch_to_health_s"]=time.monotonic()-start
-        row=run_agent(Index(ROOT/"corpus"),"준비코드 값은?",query="warmup",backend="live",
+        row=run_agent(Index(ROOT/"samples/benchmark/documents"),"준비코드 값은?",query="warmup",backend="live",
                       model=launch_plan["model"],base="http://127.0.0.1:8000/v1")
         record.update(launch_to_first_complete_s=time.monotonic()-start,
                       valid=row["answer"].get("answer")=="READY" and row["answer"].get("source")=="warmup.md",
