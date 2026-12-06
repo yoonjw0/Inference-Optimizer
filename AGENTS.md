@@ -8,6 +8,8 @@
 - AI 기능은 기획과 출시 검수에서 대표 응답 확인. 첫 화면에 판정과 핵심 근거, 보류 시 부족한 자료 표시. 문항별 trace는 상세 보기로 제공.
 
 
+## 실행 절차
+
 이 프로젝트의 루트에서 `python3 pitdroid.py --help`로 사용 가능한 명령을 확인. 외부 SDK가 없는 환경에서도 `chat`, `bench`, `compare`, `engine`, `kv`는 JSON을 표준 출력으로 반환. 서버를 기동하려면 `engine`, `tune`, `autobuild apply/verify`에 명시적으로 `--start`를 지정. `tune`과 `autobuild verify`는 실행이 끝나면 자신이 띄운 서버를 종료.
 
 1. 요청받은 가설을 한 문장으로 쓰고 axis를 load, profile, model, engine, hardware, deployment 중 하나로 결정. 한 실행에 여러 설정을 동시에 바꾸면 변수별 영향 분리 불가.
