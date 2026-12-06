@@ -1,0 +1,9 @@
+{"id":"B-P01","agent":"policy-qa","question":"How many days ahead must North rail tickets be booked? Give number and unit.","query":"NORTH","answer":"8 days","source":"NORTH.md"}
+{"id":"B-P02","agent":"policy-qa","question":"What is the South meal voucher cap? Give the amount in KRW.","query":"SOUTH","answer":"17500 KRW","source":"SOUTH.md"}
+{"id":"B-P03","agent":"policy-qa","question":"Who approves exceptions to the North rail booking deadline?","query":"NORTH","answer":"UNKNOWN","source":""}
+{"id":"B-P04","agent":"policy-qa","question":"What is the mileage claim window in South?","query":"SOUTH","answer":"12 days","source":"SOUTH.md","fault_stage":"answer"}
+{"id":"B-I01","agent":"inspection","question":"Identify the vehicle standing on the launch pad in one noun.","query":"bay17","answer":"rocket","source":"bay17.jpg","image":"bay17.jpg"}
+{"id":"B-I02","agent":"inspection","question":"What device is the person operating? Answer with one noun.","query":"yard04","answer":"camera","source":"yard04.png","image":"yard04.png"}
+{"id":"B-I03","agent":"inspection","question":"What is the signed maintenance approval number for the vehicle shown?","query":"bay17","answer":"UNKNOWN","source":"","image":"bay17.jpg"}
+{"id":"B-I04","agent":"inspection","question":"Identify the equipment used by the person.","query":"yard04","answer":"camera","source":"yard04.png","image":"yard04.png","fault_stage":"describe_image"}
+{"id":"B-I05","agent":"inspection","question":"Name the vehicle awaiting launch.","query":"bay17","answer":"rocket","source":"bay17.jpg","image":"bay17.jpg","fault_stage":"answer"}
