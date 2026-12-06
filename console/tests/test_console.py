@@ -204,3 +204,36 @@ class ConsoleTest(unittest.TestCase):
             json={"model": MODELS[0], "recipe": "kv-precision"},
         )
         self.assertEqual(r.status_code, 400)
+
+
+    def test_gateway_catalog_grace_expires_and_clears_on_denial(self):
+        from console.collect import CATALOG_GRACE_SECONDS
+
+        detail = self.register()
+        at = detail["latest"]["at"]
+        key = detail["target"]["id"]
+
+        def call(model):
+            return self.client.post(
+                f"/v1/{key}/chat/completions",
+                headers={"Authorization": "Bearer test-gateway"},
+                json={"model": model, "messages": []},
+            ).status_code
+
+        def refresh(status):
+            error = httpx.HTTPStatusError(
+                "catalog", request=httpx.Request("GET", "https://example.test/v1/models"),
+                response=httpx.Response(status),
+            )
+            with patch("console.collect.read", side_effect=error):
+                return self.client.post(f"/api/targets/{key}/refresh").json()["latest"]
+
+        self.assertEqual(refresh(503)["models"], [])
+        self.assertEqual(refresh(429)["last_catalog"]["at"], at)
+        self.assertEqual(call(MODELS[0]), 200)
+        self.assertEqual(call("unknown"), 400)
+        with patch("console.app.time", return_value=at + CATALOG_GRACE_SECONDS):
+            self.assertEqual(call(MODELS[0]), 400)
+        self.assertNotIn("last_catalog", refresh(403))
+        self.assertNotIn("last_catalog", refresh(503))
+        self.assertEqual(call(MODELS[0]), 400)

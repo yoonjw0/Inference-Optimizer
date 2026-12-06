@@ -116,6 +116,19 @@ def resources(rows):
     return result
 
 
+CATALOG_GRACE_SECONDS = 120
+
+
+def cached_catalog(sample, now):
+    if sample.get("status") == "online":
+        catalog = {"models": sample["models"], "at": sample["at"]}
+    else:
+        catalog = sample.get("last_catalog")
+    if catalog and 0 <= now - catalog["at"] < CATALOG_GRACE_SECONDS:
+        return catalog
+    return None
+
+
 async def collect(client, target, previous):
     base = target["base"]
     root = base.removesuffix("/v1")
@@ -154,6 +167,14 @@ async def collect(client, target, previous):
             else type(e).__name__
         )
         data["issues"].append("models · " + msg)
+        transient = isinstance(e, (httpx.TimeoutException, httpx.NetworkError)) or (
+            isinstance(e, httpx.HTTPStatusError)
+            and (e.response.status_code in (408, 429) or e.response.is_server_error)
+        )
+        if transient and target["provider"] == "openai":
+            catalog = cached_catalog(previous, data["at"])
+            if catalog:
+                data["last_catalog"] = catalog
         headers = {}
     if target["kind"] == "api":
         return data

@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from console.demo import CONFIG as DEMO, endpoint as demo_endpoint
 
 from console.advisor import converse, diagnose
-from console.collect import address, collect, credentials
+from console.collect import address, cached_catalog, collect, credentials
 from console.mcp_tools import make_mcp
 from console.registry import Registry
 from console.trials import Trials
@@ -278,7 +278,12 @@ def create(directory=None, transport=None, polling=True):
         d = db.current(key)
         t = d["target"]
         model = body["model"]
-        if t["provider"] != "openai" or model not in d["latest"].get("models", []):
+        latest = d["latest"]
+        models = latest.get("models", [])
+        if latest.get("last_catalog"):
+            catalog = cached_catalog(latest, time())
+            models = catalog["models"] if catalog else []
+        if t["provider"] != "openai" or model not in models:
             raise ValueError("지원되는 등록 모델을 선택하세요.")
         if body.get("stream"):
             raise ValueError("현재 게이트웨이는 비스트리밍 요청을 지원합니다.")
