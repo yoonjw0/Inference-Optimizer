@@ -12,13 +12,13 @@
 예를 들어 A100에서 통과한 구성이 H100의 사내 규정 문서에서도 통하는지 다음처럼 확인. 같은 장비에서 문서만 바꿔 재검증 가능. prefix-cache의 목표는 후속 턴이므로 새 질문에도 `turn`과 고정 대화 이력을 포함. 입력 스키마는 [벤치마크 입력 형식](benchmarking.md)에 있음.
 
 ~~~bash
-python3 pitdroid.py autobuild verify runs/prefix/autobuild.json \
+python3 inference_optimizer.py autobuild verify runs/prefix/autobuild.json \
   --new-workload --scenario prefix --corpus ./policies --cases ./goldens/prefix.jsonl \
   --start --device H100-80GB --out runs/h100-policies
 ~~~
 
-새 폴더의 `experiment.json`에는 원본 Autobuild 해시와 입력 변경 여부가, `decision.json`에는 대상 환경의 독립 판정이 기록. 실행 중 상태는 `status.json`, 각 반복의 기동 인자와 로그는 `repeat-XX/`에 기록. `--native`는 Docker 대신 설치된 고정 버전의 vLLM을 사용. 기존 Docker 가중치 캐시를 재사용하려면 `PIT_DROID_HF_VOLUME`에 해당 볼륨 이름을 지정.
+새 폴더의 `experiment.json`에는 원본 Autobuild 해시와 입력 변경 여부가, `decision.json`에는 대상 환경의 독립 판정이 기록. 실행 중 상태는 `status.json`, 각 반복의 기동 인자와 로그는 `repeat-XX/`에 기록. `--native`는 Docker 대신 설치된 고정 버전의 vLLM을 사용. 기존 Docker 가중치 캐시를 재사용하려면 `INFERENCE_OPTIMIZER_HF_VOLUME`에 해당 볼륨 이름을 지정.
 
 한 쌍에서만 개선된 결과는 `single_run_improvement`, 여러 쌍에서 모두 개선된 결과는 `consistent_improvement`로 기록. 단일 실행도 저장할 수 있으므로 채택 수준은 파일의 `evidence.verdict`에서 확인. 속도가 나아져도 문항별 정답·인용 회귀가 있거나 지연 예산을 넘기면 빌드가 생성되지 않음. 시험용 CPU 경로와 목표 지표가 누락된 실행도 판정을 보류. 장비·드라이버·VRAM·커널 호환성에 따라 기동이나 결과가 달라질 수 있음.
 
-형식 식별자는 `pit-droid.autobuild/v1`. 복원 시 내용 체크섬을 확인하고 엔진 인자를 설치된 프로필 정의와 대조. SHA-256은 내용 비교에 쓰이며 발행자 인증에는 별도 서명이 필요. 텍스트와 이미지 원본은 파일에 포함되지 않음.
+형식 식별자는 `inference-optimizer.autobuild/v1`. 복원 시 내용 체크섬을 확인하고 엔진 인자를 설치된 프로필 정의와 대조. SHA-256은 내용 비교에 쓰이며 발행자 인증에는 별도 서명이 필요. 텍스트와 이미지 원본은 파일에 포함되지 않음.

@@ -23,12 +23,12 @@ class ConsoleTest(unittest.TestCase):
         env = patch.dict(
             os.environ,
             {
-                "PIT_ADMIN_TOKEN": "test-admin",
-                "PIT_GATEWAY_TOKEN": "test-gateway",
-                "PIT_MCP_TOKEN": "test-mcp",
-                "PIT_CREDENTIALS": json.dumps(config),
-                "PIT_AGENT_MODEL": "",
-                "PIT_AGENT_BASE": "",
+                "INFERENCE_OPTIMIZER_ADMIN_TOKEN": "test-admin",
+                "INFERENCE_OPTIMIZER_GATEWAY_TOKEN": "test-gateway",
+                "INFERENCE_OPTIMIZER_MCP_TOKEN": "test-mcp",
+                "INFERENCE_OPTIMIZER_CREDENTIALS": json.dumps(config),
+                "INFERENCE_OPTIMIZER_AGENT_MODEL": "",
+                "INFERENCE_OPTIMIZER_AGENT_BASE": "",
             },
         )
         env.start()
@@ -160,8 +160,8 @@ class ConsoleTest(unittest.TestCase):
         with patch.dict(
             os.environ,
             {
-                "PIT_AGENT_BASE": "http://operator.test/v1",
-                "PIT_AGENT_MODEL": "local-model",
+                "INFERENCE_OPTIMIZER_AGENT_BASE": "http://operator.test/v1",
+                "INFERENCE_OPTIMIZER_AGENT_MODEL": "local-model",
             },
         ):
             answer = c.post("/api/chat", json={**msg, "text": "왜 이 가설인가?"}).json()

@@ -9,7 +9,7 @@ A100 80GB와 H100 80GB 각 1장, 동일 QA에서 P95 완료 시간과 유효 요
 ~~~bash
 python3 docs/gpu/colab_trial.py A100 --pair first-80g --out runs/mock/A100
 python3 docs/gpu/colab_trial.py H100 --pair first-80g --out runs/mock/H100
-python3 pitdroid.py investigate accelerator runs/mock/A100/r1 runs/mock/H100/r1 \
+python3 inference_optimizer.py investigate accelerator runs/mock/A100/r1 runs/mock/H100/r1 \
   --repeat runs/mock/A100/r2 runs/mock/H100/r2 \
   --repeat runs/mock/A100/r3 runs/mock/H100/r3 --report runs/mock/report.md
 ~~~

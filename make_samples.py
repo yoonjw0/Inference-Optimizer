@@ -38,7 +38,7 @@ def main():
             # Same facts, different leading context. Ensure chunks fit the sample index's 2400-char window.
             intro = "\n".join(f"{code} 부록 {variant+1} 양식 {n:02}은 출장 기록 대조에 사용한다." for n in range(36))
             body = intro+"\n"+"\n".join(f"{k} = {v}" for k,v in zip(labels,values))
-            (ROOT/"corpus"/doc).write_text(body+"\n")
+            (ROOT/"samples/benchmark/documents"/doc).write_text(body+"\n")
         for turn,(key,value) in enumerate(zip(labels,values),1):
             prompt = f"{code}의 {key} 값만 알려줘."
             doc = f"{code}V0.md"
@@ -52,11 +52,11 @@ def main():
     for name, rows in [("qa",qa),("faq",faq),("prefix",stable),("rotated",rotated)]:
         write(name,rows)
     write("unknown",[dict(id="absent",question="ZXMISSING 제타행성은?",answer="UNKNOWN",source="")])
-    (ROOT/"corpus"/"tray.png").write_bytes(diagram())
-    (ROOT/"corpus"/"tray.caption.txt").write_text("작업대 트레이 도면. 두 줄의 사각 슬롯에서 주황색은 사용 중, 회색은 비어 있다.")
+    (ROOT/"samples/benchmark/documents"/"tray.png").write_bytes(diagram())
+    (ROOT/"samples/benchmark/documents"/"tray.caption.txt").write_text("작업대 트레이 도면. 두 줄의 사각 슬롯에서 주황색은 사용 중, 회색은 비어 있다.")
     write("vision",[dict(id="tray-top",question="트레이 그림 윗줄에 사용 중인 슬롯은 몇 개인가? 숫자만 답해.",image="tray.png",answer="3",source="tray.png"),
                     dict(id="tray-bottom",question="트레이 그림 아랫줄에 사용 중인 슬롯은 몇 개인가? 숫자만 답해.",image="tray.png",answer="2",source="tray.png")])
-    (ROOT/"corpus"/"warmup.md").write_text("별도 워밍업 문서\n준비코드 = READY\n")
+    (ROOT/"samples/benchmark/documents"/"warmup.md").write_text("별도 워밍업 문서\n준비코드 = READY\n")
 
 
 if __name__ == "__main__":
