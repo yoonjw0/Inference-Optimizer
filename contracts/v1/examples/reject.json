@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "trial_pair_id": "example-regression",
+  "workload_sha256": "8203ef4cbabd88e7c413936f53cc7cc11b61e099f55cf5ce100fa690c515d882",
+  "changed_variable": "caption-cache",
+  "pairs": [
+    {
+      "case_id": "1/1",
+      "baseline": {
+        "trace_id": "11111111111111111111111111111111",
+        "agent_version": "policy-qa@sample-v1",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate": {
+        "trace_id": "22222222222222222222222222222222",
+        "agent_version": "policy-qa@sample-v1",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": true,
+      "candidate_pass": false
+    }
+  ],
+  "verdict": "reject",
+  "reason": "기존 정답에서 출처 회귀",
+  "evidence": "illustrative"
+}

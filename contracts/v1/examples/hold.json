@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "trial_pair_id": "example-missing",
+  "workload_sha256": "8203ef4cbabd88e7c413936f53cc7cc11b61e099f55cf5ce100fa690c515d882",
+  "changed_variable": "caption-cache",
+  "pairs": [],
+  "verdict": "hold",
+  "reason": "후보 GPU 표본 미확보",
+  "evidence": "illustrative"
+}

@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "trial_pair_id": "sample-caption-cache",
+  "workload_sha256": "8203ef4cbabd88e7c413936f53cc7cc11b61e099f55cf5ce100fa690c515d882",
+  "changed_variable": "caption-cache",
+  "pairs": [
+    {
+      "case_id": "1/1",
+      "baseline": {
+        "trace_id": "f16dc858e53249c891fcaebc65dac25c",
+        "agent_version": "policy-qa@sample-v1",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate": {
+        "trace_id": "36376f6071f546208335391be4eed3c8",
+        "agent_version": "policy-qa@sample-v1",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": true,
+      "candidate_pass": true
+    },
+    {
+      "case_id": "2/1",
+      "baseline": {
+        "trace_id": "54333340f1b540e889f32909fa198bea",
+        "agent_version": "inspection@sample-v1",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate": {
+        "trace_id": "e1ebb9d3b44446d583c42cddb916d6ee",
+        "agent_version": "inspection@sample-v1",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": true,
+      "candidate_pass": true
+    },
+    {
+      "case_id": "3/1",
+      "baseline": {
+        "trace_id": "cee17263d8ab4c75874bc42201234593",
+        "agent_version": "inspection@sample-v1",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate": {
+        "trace_id": "fcc15e7729124abdaf187d08b1509bf6",
+        "agent_version": "inspection@sample-v1",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": true,
+      "candidate_pass": true
+    },
+    {
+      "case_id": "1/2",
+      "baseline": {
+        "trace_id": "e2b5c5484dd94c74aac82c5fdd543910",
+        "agent_version": "policy-qa@sample-v1",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate": {
+        "trace_id": "8092b690b27f4f7d90d58c5659e4180b",
+        "agent_version": "policy-qa@sample-v1",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": true,
+      "candidate_pass": true
+    },
+    {
+      "case_id": "2/2",
+      "baseline": {
+        "trace_id": "65c234c6b24e4cd1b453461bcb2dd087",
+        "agent_version": "inspection@sample-v1",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate": {
+        "trace_id": "f0e98e33a4cf49778168b8053e30f116",
+        "agent_version": "inspection@sample-v1",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": true,
+      "candidate_pass": true
+    },
+    {
+      "case_id": "3/2",
+      "baseline": {
+        "trace_id": "64cf8cb8aff84fcbb79299a18ac81c74",
+        "agent_version": "inspection@sample-v1",
+        "steps": [
+          {
+            "step": "describe_image",
+            "deployment_id": "smolvlm-inspection@b9e4379657e1450d04d02eec8e345667265b0a00"
+          },
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "candidate": {
+        "trace_id": "be739195a0874edebb876787435b8424",
+        "agent_version": "inspection@sample-v1",
+        "steps": [
+          {
+            "step": "answer",
+            "deployment_id": "qwen-policy@9217f5db79a29953eb74d5343926648285ec7e67"
+          }
+        ]
+      },
+      "baseline_pass": true,
+      "candidate_pass": true
+    }
+  ],
+  "verdict": "pass",
+  "reason": "두 업무의 정답·출처 유지, 비전 호출 4→2회",
+  "evidence": "measured"
+}

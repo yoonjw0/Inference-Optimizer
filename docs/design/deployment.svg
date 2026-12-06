@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1470" height="790" viewBox="0 0 1470 790" role="img" aria-labelledby="title desc">
+<title id="title">Pit Droid 온프레미스 배치도</title><desc id="desc">고객망에 설치한 관리 서비스와 업무 추론 환경, 별도 공급자의 모델 API 및 전용 비교 호스트의 연결. 두 업무가 공유하는 답변 모델, 설비 점검의 추가 비전 호출, 실험 계획과 판정서의 저장 경로.</desc>
+<defs><marker id="tip" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0 L10 4 L0 8z" fill="#565656"/></marker></defs>
+<style>text{font-family:"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif;fill:#202020}.b{font-weight:700}.s{fill:#454545}.w{fill:white}</style>
+<rect x="0" y="0" width="1470" height="790" rx="6" fill="#fff" stroke="none" stroke-width="1.5"/>
+<rect x="309" y="20" width="298" height="61" rx="32" fill="white" stroke="#888" stroke-width="1.5"/>
+<text x="458.0" y="48.5" font-size="20" class="b" text-anchor="middle">플랫폼 운영팀</text>
+<text x="458.0" y="71.5" font-size="16" class="s" text-anchor="middle">웹 콘솔</text>
+<rect x="760" y="20" width="377" height="61" rx="32" fill="white" stroke="#888" stroke-width="1.5"/>
+<text x="948.5" y="48.5" font-size="20" class="b" text-anchor="middle">업무 서비스</text>
+<text x="948.5" y="71.5" font-size="16" class="s" text-anchor="middle">문서 질의 · 설비 사진 점검</text>
+<rect x="242" y="120" width="435" height="365" rx="12" fill="white" stroke="#777" stroke-width="1.5"/>
+<text x="262" y="151" font-size="18" class="b" text-anchor="start">관리 서비스 · 고객망</text>
+<rect x="766" y="120" width="454" height="365" rx="12" fill="white" stroke="#777" stroke-width="1.5"/>
+<text x="785" y="151" font-size="18" class="b" text-anchor="start">업무 추론 환경 · 고객망</text>
+<rect x="18" y="177" width="179" height="73" rx="7" fill="#dfdfdf" stroke="none" stroke-width="1.5"/>
+<text x="107.5" y="211.5" font-size="20" class="b" text-anchor="middle">MCP 클라이언트</text>
+<text x="107.5" y="234.5" font-size="16" class="s" text-anchor="middle">ChatGPT · Claude</text>
+<rect x="18" y="400" width="179" height="68" rx="7" fill="#a7cf46" stroke="none" stroke-width="1.5"/>
+<text x="107.5" y="432.0" font-size="20" class="b" text-anchor="middle">판정서 · 구성</text>
+<text x="107.5" y="455.0" font-size="16" class="s" text-anchor="middle">보고서 / Autobuild</text>
+<rect x="263" y="174" width="394" height="76" rx="7" fill="#a7cf46" stroke="none" stroke-width="1.5"/>
+<text x="460.0" y="210.0" font-size="20" class="b" text-anchor="middle">Pit Droid 제어 API</text>
+<text x="460.0" y="233.0" font-size="16" class="s" text-anchor="middle">대상 등록 · 진단 · 비교 계획</text>
+<rect x="263" y="379" width="174" height="78" rx="7" fill="#a7cf46" stroke="none" stroke-width="1.5"/>
+<text x="350.0" y="416.0" font-size="20" class="b" text-anchor="middle">실행 기록</text>
+<text x="350.0" y="439.0" font-size="16" class="s" text-anchor="middle">SQLite / JSONL</text>
+<rect x="460" y="379" width="197" height="78" rx="7" fill="#a7cf46" stroke="none" stroke-width="1.5"/>
+<text x="558.5" y="416.0" font-size="20" class="b" text-anchor="middle">메트릭 수집기</text>
+<text x="558.5" y="439.0" font-size="16" class="s" text-anchor="middle">엔진 · 호스트 표본</text>
+<rect x="786" y="174" width="180" height="66" rx="7" fill="#dfdfdf" stroke="none" stroke-width="1.5"/>
+<text x="876.0" y="205.0" font-size="20" class="b" text-anchor="middle">출장 규정 Agent</text>
+<text x="876.0" y="228.0" font-size="16" class="s" text-anchor="middle">규정 검색 · 답변</text>
+<rect x="988" y="174" width="211" height="66" rx="7" fill="#dfdfdf" stroke="none" stroke-width="1.5"/>
+<text x="1093.5" y="205.0" font-size="20" class="b" text-anchor="middle">설비 점검 Agent</text>
+<text x="1093.5" y="228.0" font-size="16" class="s" text-anchor="middle">이미지 판독 · 답변</text>
+<rect x="786" y="296" width="180" height="67" rx="7" fill="#dfdfdf" stroke="none" stroke-width="1.5"/>
+<text x="876.0" y="327.5" font-size="20" class="b" text-anchor="middle">공유 답변 모델</text>
+<text x="876.0" y="350.5" font-size="16" class="s" text-anchor="middle">Qwen</text>
+<rect x="988" y="296" width="211" height="67" rx="7" fill="#dfdfdf" stroke="none" stroke-width="1.5"/>
+<text x="1093.5" y="327.5" font-size="20" class="b" text-anchor="middle">비전 모델</text>
+<text x="1093.5" y="350.5" font-size="16" class="s" text-anchor="middle">SmolVLM</text>
+<rect x="786" y="401" width="413" height="61" rx="7" fill="#484848" stroke="none" stroke-width="1.5"/>
+<text x="992.5" y="429.5" font-size="20" class="b w" text-anchor="middle">추론 호스트</text>
+<text x="992.5" y="452.5" font-size="16" class="w" text-anchor="middle">CPU 또는 GPU / 엔진 · exporter</text>
+<rect x="1261" y="174" width="186" height="66" rx="7" fill="#7746a2" stroke="none" stroke-width="1.5"/>
+<text x="1354.0" y="205.0" font-size="20" class="b w" text-anchor="middle">외부 모델 API</text>
+<text x="1354.0" y="228.0" font-size="16" class="w" text-anchor="middle">공급자 관리</text>
+<path d="M458 81 V170" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<text x="470" y="108" font-size="15" class="s" text-anchor="start">설정 조회 · 진단</text>
+<path d="M986 81 V161 H875 V170" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<path d="M986 161 H1093 V170" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<path d="M197 213 H258" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<text x="227" y="204" font-size="14" class="s" text-anchor="middle">MCP</text>
+<path d="M351 250 V376" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<text x="363" y="320" font-size="15" class="s" text-anchor="start">실행 이력</text>
+<path d="M263 434 H200" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<text x="230" y="425" font-size="14" class="s" text-anchor="middle">저장</text>
+<path d="M657 432 H704" stroke="#565656" stroke-width="1.65"/>
+<path d="M714 432 H781" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<text x="755" y="422" font-size="14" class="s" text-anchor="middle">조회</text>
+<path d="M875 240 V291" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<path d="M1094 240 V291" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<path d="M1045 240 V267 H929 V291" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<path d="M1199 204 H1255" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)" stroke-dasharray="6 4"/>
+<text x="1231" y="192" font-size="14" class="s" text-anchor="middle">호출</text>
+<path d="M876 401 V367" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<path d="M1094 401 V367" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<path d="M558 379 V254" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<text x="570" y="322" font-size="15" class="s" text-anchor="start">관측값</text>
+<rect x="766" y="509" width="454" height="180" rx="12" fill="white" stroke="#777" stroke-width="1.5"/>
+<text x="785" y="539" font-size="18" class="b" text-anchor="start">격리 비교 환경 · 전용 호스트</text>
+<rect x="786" y="551" width="413" height="62" rx="7" fill="#a7cf46" stroke="none" stroke-width="1.5"/>
+<text x="992.5" y="580.0" font-size="20" class="b" text-anchor="middle">비교 실행기</text>
+<text x="992.5" y="603.0" font-size="16" class="s" text-anchor="middle">동일 요청 재생 · 한 변수 변경</text>
+<rect x="798" y="649" width="176" height="27" rx="4" fill="#484848" stroke="none" stroke-width="1.5"/>
+<text x="886" y="669" font-size="16" class="w" text-anchor="middle">기준 구성 · AS-IS</text>
+<rect x="1013" y="649" width="176" height="27" rx="4" fill="#484848" stroke="none" stroke-width="1.5"/>
+<text x="1101" y="669" font-size="16" class="w" text-anchor="middle">후보 구성 · TO-BE</text>
+<path d="M886 613 V645" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<path d="M1101 613 V645" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<path d="M657 227 H709 V562 H782" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<text x="746" y="553" font-size="14" class="s" text-anchor="middle">작업 전달</text>
+<path d="M786 593 H350 V462" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<text x="549" y="576" font-size="16" class="s" text-anchor="middle">문항별 전후 trace · 판정</text>
+<rect x="20" y="741" width="24" height="15" rx="3" fill="#a7cf46" stroke="none" stroke-width="1.5"/>
+<text x="52" y="755" font-size="16" class="s" text-anchor="start">Pit Droid</text>
+<rect x="161" y="741" width="24" height="15" rx="3" fill="#dfdfdf" stroke="none" stroke-width="1.5"/>
+<text x="193" y="755" font-size="16" class="s" text-anchor="start">업무 시스템</text>
+<rect x="322" y="741" width="24" height="15" rx="3" fill="#484848" stroke="none" stroke-width="1.5"/>
+<text x="354" y="755" font-size="16" class="s" text-anchor="start">실행 장비</text>
+<rect x="469" y="741" width="24" height="15" rx="3" fill="#7746a2" stroke="none" stroke-width="1.5"/>
+<text x="501" y="755" font-size="16" class="s" text-anchor="start">외부 서비스</text>
+<path d="M645 749 H686" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)"/>
+<text x="700" y="755" font-size="16" class="s" text-anchor="start">호출 · 데이터 전달</text>
+<path d="M884 749 H924" fill="none" stroke="#565656" stroke-linejoin="round" stroke-width="1.65" marker-end="url(#tip)" stroke-dasharray="6 4"/>
+<text x="939" y="755" font-size="16" class="s" text-anchor="start">선택 경로</text>
+</svg>
