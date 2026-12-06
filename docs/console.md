@@ -41,8 +41,6 @@
 
 ![이론·실습·검증 기록을 찾고 새 문서를 등록하는 기술 백서](img/study-wiki.jpg)
 
-[레퍼런스 4종의 화면별 측정값과 디자인 적용 근거](design/ui-reference.md)
-
 ## 설치하고 첫 연결 만들기
 
 **Docker Compose**에서는 저장소 루트에서 다음을 실행. 생성한 값을 현재 탭의 ‘접속 설정’에 입력. 사내 사용자를 받으려면 내부 HTTPS 프록시에서 8787로 전달. 콘솔은 한 프로세스로 운용.
@@ -119,12 +117,6 @@ export INFERENCE_OPTIMIZER_TUNING_GPU=1
 
 **원격 MCP** 경로는 `/mcp`. 직접 HTTP 클라이언트에서는 `INFERENCE_OPTIMIZER_MCP_TOKEN`을 별도로 정해 Bearer 헤더로 전달. 공개 호스트 이름을 사용할 때 `INFERENCE_OPTIMIZER_MCP_HOSTS`에 프록시가 전달하는 실제 Host(필요시 포트 포함)를 등록. HTTP SDK로 직접 연결하거나, ChatGPT에서는 조직에서 지원하는 Secure MCP Tunnel 또는 인증된 HTTPS 경로를 사용. Claude의 원격 커넥터도 클라이언트가 접근 가능한 경로와 지원 인증 방식을 준비 필요. 서비스에는 OAuth 발급기가 내장돼 있지 않음. OAuth를 요구하는 클라이언트에는 기존 사내 OAuth 게이트웨이에서 토큰을 검증하고 허가된 `/mcp` 요청만 내부 Bearer로 전달. 운영 토큰에는 등록·삭제 권한이 있어 원격 커넥터에 전달할 때는 분리된 MCP 토큰을 사용. [ChatGPT 연결](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) · [Claude 연결](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
 
-## 설계에 반영한 제품과 구현
-
-| 참고 | 가져온 방식 | Inference-Optimizer에서 이어지는 작업 |
-|---|---|---|
-| [Open WebUI](https://github.com/open-webui/docs/blob/main/docs/ecosystem/computer/ai/connect-a-model.md) | 연결별 API 규격·주소·모델 발견, 현재 모델을 유지하는 대화 | 질문할 때마다 대상과 모델을 전달하고 대상별 대화 이력을 분리 |
-| [LiteLLM](https://docs.litellm.ai/docs/proxy/health) | 게이트웨이에서 제공사 연결 상태와 추론 요청을 관측 | 목록 조회와 실제 호출 지연을 구분하고 모델별 출력 정책 적용 |
-| [Prometheus Python client](https://github.com/prometheus/client_python) · [공식 MCP SDK](https://github.com/modelcontextprotocol/python-sdk) | 메트릭 파서와 MCP 프로토콜·전송 구현을 라이브러리로 사용 | 같은 관측에서 앱 품질 기준이 포함된 Inference-Optimizer 비교 계획을 도출 |
+## 운영 범위와 백업
 
 초기 버전은 사내 단일 운영팀용. 여러 조직의 데이터 격리·사용자별 RBAC·외부 과금과 장기 시계열 저장은 별도 운영 설계가 필요. 운영팀과 추론 호출 클라이언트를 나눌 때는 `INFERENCE_OPTIMIZER_GATEWAY_TOKEN`을 별도로 지정. SQLite DB와 판정서 디렉터리를 함께 백업.
