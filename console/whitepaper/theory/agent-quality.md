@@ -18,4 +18,4 @@
 
 성공한 업무가 0건이면 성공 건당 비용은 계산 불가로 남긴다. 서버의 출력 토큰 처리량과 업무 단위 성공률을 함께 기록해야 다른 설정에서도 결론을 재검토할 수 있다.
 
-[실험 판정 기록 읽기](#wiki/rehearsal-record) · [Agent 평가 설계](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+[비교 판정 기록 읽기](#wiki/rehearsal-record) · [Agent 평가 설계](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)

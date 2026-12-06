@@ -23,4 +23,4 @@
 
 같은 문서가 대화마다 다시 입력되는 서비스라면 후속 턴 TTFT를 따로 모은다. 다음 장에서 어떤 입력을 고정해야 캐시 효과를 관찰할 수 있는지 살펴보자.
 
-[프리픽스 캐시 실습](#wiki/prefix-lab) · [Efficiently Serving LLMs](https://www.deeplearning.ai/short-courses/efficiently-serving-llms/)
+[프리픽스 캐시 검증 절차](#wiki/prefix-lab) · [Efficiently Serving LLMs](https://www.deeplearning.ai/short-courses/efficiently-serving-llms/)

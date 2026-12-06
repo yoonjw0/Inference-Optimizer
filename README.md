@@ -2,7 +2,7 @@
 
 Inference-Optimizer는 AI 모델과 서빙 인프라의 추론 성능을 모니터링하고 병목을 진단해 서빙 구성을 최적화하는 온프레미스 도구입니다.
 
-[설치](docs/console.md) · [아키텍처](docs/design/architecture.md) · [최적화 기법](docs/catalog.md) · [MCP 연결](docs/console.md#mcp-연결)
+[설치](docs/console.md) · [성능 리포트](docs/console.md#운영-메뉴와-성능-리포트) · [아키텍처](docs/design/architecture.md) · [최적화 기법](docs/catalog.md) · [MCP 연결](docs/console.md#mcp-연결)
 
 ## 시작하기
 
