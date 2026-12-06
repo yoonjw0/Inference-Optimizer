@@ -8,55 +8,45 @@
     <script src="/static/app.js" defer></script>
   </head>
   <body>
-    <aside class="rail">
-      <div class="wordmark"><i class="mark"></i>Pit Droid</div>
-      <div class="workspace">
-        <b class="workspace-icon">P</b>
-        <div>Local workspace<small>On-premises</small></div>
+    <header class="mast">
+      <div class="wrap mast-inner">
+        <a class="wordmark" href="#overview" aria-label="Pit Droid 관제 개요"
+          ><i class="mark"></i>Pit Droid</a
+        >
+        <span class="workspace">Inference Console</span>
+        <div class="utilities">
+          <button id="launcher" aria-expanded="false" aria-controls="chat">
+            Pit Crew</button
+          ><button id="token">접속 설정</button>
+        </div>
       </div>
-      <nav aria-label="워크스페이스">
-        <span class="section-label">WORKSPACE</span
-        ><button data-nav="overview" class="active"><i>◫</i> 서빙 관제</button
-        ><button data-nav="fleet"><i>▤</i> 등록 대상</button
-        ><button data-nav="models"><i>◇</i> 모델 목록</button
-        ><span class="section-label second">OPERATIONS</span
-        ><button data-nav="opt"><i>⌁</i> 최적화</button
-        ><button data-nav="mcp"><i>⇄</i> MCP 연결</button>
+      <nav class="wrap" aria-label="주 메뉴">
+        <button data-nav="overview">관제 개요</button
+        ><button data-nav="fleet">서빙 대상</button>
+        <button data-nav="models">모델</button
+        ><button data-nav="opt">최적화 실험</button
+        ><button data-nav="mcp">MCP 연결</button>
       </nav>
-      <div class="railfoot"><b class="signal"></b> Pit Droid Console</div>
-    </aside>
-    <main>
-      <header>
-        <div class="crumb">
-          Workspace <span>/</span> <strong id="crumb">서빙 관제</strong>
+    </header>
+    <main class="wrap">
+      <div class="titlebar">
+        <div>
+          <h1 id="heading">관제 개요</h1>
+          <p id="description"></p>
         </div>
-        <div class="topright">
-          <span id="clock"></span
-          ><button id="token" class="plain" title="운영 토큰 설정">
-            접속 설정
-          </button>
+        <div class="actions">
+          <button id="demo" class="quiet">데모 연결</button
+          ><button id="add" class="primary">＋ 대상 등록</button>
         </div>
-      </header>
-      <div class="content">
-        <div class="titlebar">
-          <div>
-            <div class="eyebrow" id="eyebrow">OPERATIONS CONSOLE</div>
-            <h1 id="heading">서빙 관제</h1>
-          </div>
-          <div class="actions">
-            <button id="demo" class="quiet">데모 연결</button
-            ><button id="add" class="primary">＋ 대상 등록</button>
-          </div>
-        </div>
-        <div id="error" role="alert" hidden></div>
-        <section id="body"></section>
       </div>
+      <div id="error" role="alert" hidden></div>
+      <section id="body" aria-label="콘솔 작업 영역"></section>
+      <footer><span>Pit Droid</span><span id="clock"></span></footer>
     </main>
-    <button id="launcher" aria-expanded="false"><i>✦</i> Pit Crew</button>
     <aside id="chat" hidden role="dialog" aria-label="Pit Crew 운영 에이전트">
       <div class="chathead">
         <div class="assistant-id">
-          <i>✦</i>
+          <i class="mark"></i>
           <div><strong>Pit Crew</strong><small>운영 에이전트</small></div>
         </div>
         <button id="closeChat" aria-label="채팅 닫기">×</button>

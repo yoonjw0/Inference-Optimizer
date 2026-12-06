@@ -10,6 +10,8 @@ const esc = (v) =>
   );
 const state = {
   view: "overview",
+  signal: "",
+  loaded: false,
   rows: [],
   selected: "",
   detail: null,
@@ -20,11 +22,11 @@ const state = {
   agent: null,
 };
 const views = {
-  overview: ["서빙 관제", "OPERATIONS CONSOLE"],
-  fleet: ["등록 대상", "TARGET INVENTORY"],
-  models: ["모델 목록", "MODEL INVENTORY"],
-  opt: ["최적화", "INFERENCE TUNING"],
-  mcp: ["MCP 연결", "MODEL CONTEXT PROTOCOL"],
+  overview: ["관제 개요", "서빙 인프라의 연결 상태와 주요 성능 지표"],
+  fleet: ["서빙 대상", "엔드포인트별 연결 정보와 하드웨어 구성"],
+  models: ["모델", "서빙 중인 모델과 게이트웨이 사용량"],
+  opt: ["최적화 실험", "대상의 병목 진단부터 설정 비교와 결과 검토까지"],
+  mcp: ["MCP 연결", "외부 클라이언트에서 사용할 연결 주소와 조회 도구"],
 };
 const fmt = (v, unit = "") =>
   v == null
@@ -69,6 +71,7 @@ async function sync() {
     state.selected = state.rows[0]?.target.id || "";
   const d = state.selected ? await api("/api/targets/" + state.selected) : null;
   if (mine !== generation) return;
+  state.loaded = true;
   state.detail = d;
   if (!d?.latest.models?.includes(state.model))
     state.model = d?.latest.models?.[0] || "";
@@ -82,14 +85,8 @@ const pill = (s) =>
   '">' +
   (s === "online" ? "● 연결" : "○ 미연결") +
   "</span>";
-const moduleHead = (code, title, action = "") =>
-  '<div class="panelhead"><div><div class="module">' +
-  code +
-  "</div><h2>" +
-  title +
-  "</h2></div>" +
-  action +
-  "</div>";
+const moduleHead = (title, action = "") =>
+  `<div class="panelhead"><h2>${title}</h2>${action}</div>`;
 const empty = (msg) => '<div class="empty">' + msg + "</div>";
 const inline = (op, label) =>
   '<button class="inline" data-op="' + op + '">' + label + "</button>";
@@ -114,7 +111,7 @@ function list() {
           [
             t.demo ? "DEMO" : t.kind === "api" ? "API" : "HOST",
             s.framework || t.provider,
-            s.models?.length + " models",
+            (s.models?.length || 0) + "개 모델",
           ].join(" · "),
         ) +
         "</small></span></span>" +
@@ -232,11 +229,7 @@ function telemetry() {
         gpu;
   return (
     '<section class="panel">' +
-    moduleHead(
-      "TELEMETRY",
-      "리소스 모니터링",
-      "<small>" + esc(t?.name || "") + "</small>",
-    ) +
+    moduleHead("리소스 모니터링", "<small>" + esc(t?.name || "") + "</small>") +
     (t ? lines : empty("대상을 선택하면 수집된 리소스를 확인할 수 있습니다.")) +
     (s.issues?.length
       ? '<p class="micro warn">' + esc(s.issues.join(" / ")) + "</p>"
@@ -244,75 +237,99 @@ function telemetry() {
     "</section>"
   );
 }
-function trend() {
-  const d = state.detail,
-    history = d?.history || [];
-  const gpu = history.some((v) => v.gpu_util != null);
-  const label = gpu ? "GPU 사용률" : "모델 목록 응답 시간";
-  const key = gpu ? "gpu_util" : "latency";
-  const points = history.slice(-60);
-  return (
-    '<section class="panel">' +
-    moduleHead(
-      "SIGNAL HISTORY",
-      label,
-      "<small>" + fmt(d?.latest[key], gpu ? "%" : " ms") + "</small>",
-    ) +
-    '<div class="chartframe"><canvas id="chart" aria-label="' +
-    label +
-    ' 추이"></canvas>' +
-    (points.length < 2
-      ? '<div class="hint">' +
-        (points.length ? "다음 수집부터 추이를 표시합니다." : "수집 대기 중") +
-        "</div>"
-      : "") +
-    '</div><div class="chartfoot"><span>' +
-    when(points[0]?.at) +
-    "</span><span>" +
-    when(points.at(-1)?.at) +
-    "</span></div></section>"
-  );
+const signals = {
+  gpu_util: ["GPU 사용률", "%"],
+  kv: ["KV 캐시 점유율", "%"],
+  waiting: ["대기 요청", "건"],
+  latency: ["모델 목록 응답", "ms"],
+};
+function signalView() {
+  const { target, latest, history } = state.detail;
+  const samples = history.slice(-60);
+  const keys = target.kind === "api" ? ["latency"] : Object.keys(signals);
+  const key = keys.includes(state.signal)
+    ? state.signal
+    : keys.find((k) => samples.some((s) => s[k] != null)) || keys[0];
+  const [label, unit] = signals[key];
+  const tabs = keys
+    .map(
+      (k) =>
+        `<button data-signal="${k}" aria-pressed="${k === key}">${signals[k][0]}</button>`,
+    )
+    .join("");
+  const values = samples.map((s) => s[key]).filter(Number.isFinite);
+  return `<section class="instrument">
+    <div class="instrument-head"><div class="instrument-name"><span>성능 추이</span><h2>${esc(target.name)}</h2></div>
+    <span class="source">${target.demo ? "합성 데모 · " : ""}${state.poll}초 수집</span></div>
+    <div class="selectors" aria-label="관측 지표">${tabs}</div>
+    <div class="signal-summary"><div class="reading"><strong>${fmt(latest[key])}</strong> ${unit}</div>
+    ${values.length ? `<div class="range">최소 <b>${fmt(Math.min(...values), unit)}</b> · 최대 <b>${fmt(Math.max(...values), unit)}</b></div>` : ""}</div>
+    <div class="plot"><canvas id="chart" data-key="${key}" role="img" aria-label="${label} 최근 ${values.length}개 관측값, 현재 ${fmt(latest[key], unit)}"></canvas>
+    ${values.length ? "" : '<span class="hint">이 지표의 수집값이 없습니다.</span>'}</div>
+    <div class="chartfoot"><span>${when(samples[0]?.at)}</span><span>최근 ${samples.length}회 수집</span><span>${when(samples.at(-1)?.at)}</span></div>
+  </section>`;
 }
 function draw() {
-  const c = $("#chart");
-  if (!c) return;
-  const h = (state.detail?.history || []).slice(-60);
-  const k = h.some((r) => r.gpu_util != null) ? "gpu_util" : "latency";
-  const vals = h.filter((r) => r[k] != null).map((r) => r[k]);
-  if (!vals.length) return;
-  const w = c.clientWidth,
-    hi = c.clientHeight,
-    dpr = window.devicePixelRatio || 1;
-  c.width = w * dpr;
-  c.height = hi * dpr;
-  const ctx = c.getContext("2d");
-  ctx.scale(dpr, dpr);
-  const top = k === "gpu_util" ? 100 : Math.max(1, ...vals) * 1.15;
+  const canvas = $("#chart");
+  if (!canvas) return;
+  const key = canvas.dataset.key;
+  const samples = state.detail.history.slice(-60);
+  const values = samples.map((s) => s[key]).filter(Number.isFinite);
+  const width = canvas.clientWidth,
+    height = canvas.clientHeight;
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+  const ceiling =
+    signals[key][1] === "%"
+      ? 100
+      : Math.max(1, Math.ceil(Math.max(0, ...values)));
+  const left = 4,
+    right = width - 36,
+    top = 8,
+    bottom = height - 9;
+  ctx.font = "10px monospace";
+  for (const fraction of [0, 0.5, 1]) {
+    const y = bottom - fraction * (bottom - top);
+    ctx.fillStyle = "#34454e";
+    ctx.fillRect(left, y, right - left, 1);
+    ctx.fillStyle = "#afc0ca";
+    ctx.fillText(fmt(ceiling * fraction), right + 6, y + 3);
+  }
+  const start = samples[0]?.at,
+    duration = samples.at(-1)?.at - start;
+  ctx.strokeStyle = ctx.fillStyle = "#ffb04b";
   ctx.lineWidth = 2.5;
-  ctx.strokeStyle = "#39775b";
-  ctx.fillStyle = "#39775b";
-  let last = false;
-  ctx.beginPath();
-  for (const [i, v] of h.entries()) {
-    if (v[k] == null) {
-      last = false;
+  let previous;
+  for (const sample of samples) {
+    if (!Number.isFinite(sample[key])) {
+      previous = null;
       continue;
     }
-    const x = 6 + ((w - 12) * i) / Math.max(1, h.length - 1),
-      y = hi - 8 - ((hi - 16) * v[k]) / top;
-    if (last) ctx.lineTo(x, y);
-    else ctx.moveTo(x, y);
-    last = true;
-    if (h.length === 1) ctx.fillRect(x - 2, y - 2, 4, 4);
+    const x = duration
+      ? left + ((right - left) * (sample.at - start)) / duration
+      : right;
+    const y = bottom - ((bottom - top) * sample[key]) / ceiling;
+    if (previous) {
+      ctx.beginPath();
+      ctx.moveTo(...previous);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    previous = [x, y];
   }
-  ctx.stroke();
 }
 function trialPanel() {
   const d = state.detail;
   if (!d) return "";
   return (
     '<section class="panel">' +
-    moduleHead("AUTOBUILD", "설정 비교 이력") +
+    moduleHead("설정 비교 이력") +
     (d.trials || [])
       .map(
         (r) =>
@@ -357,37 +374,28 @@ function trialPanel() {
 }
 function workflow() {
   const d = state.detail;
-  return (
-    '<section class="panel">' +
-    moduleHead("PIT CREW", "대상별 진단") +
-    (d
-      ? "<p>" +
-        esc(d.target.name) +
-        "에서 수집된 지표와 모델을 기준으로 비교할 가설을 선택합니다.</p>" +
-        inline("diagnose", "현재 대상 진단 ↗")
-      : empty("먼저 대상 하나를 등록하세요.")) +
-    "</section>" +
-    '<section class="panel">' +
-    moduleHead("EXPERIMENTS", "서빙 설정 비교") +
-    '<p class="sub">비교 계획에는 고정된 기준·후보 모델과 엔진 인자가 들어 있습니다.</p>' +
-    [
-      "prefix-cache",
-      "kv-precision",
-      "ngram",
-      "weight-precision",
-      "attention-kernel",
-    ]
+  const plans = [
+    ["prefix-cache", "프리픽스 캐시", "반복되는 입력 접두부의 재사용"],
+    ["kv-precision", "KV 캐시 정밀도", "캐시 메모리와 응답 품질"],
+    ["ngram", "N-gram 추측 디코딩", "출력 토큰 생성 속도"],
+    ["weight-precision", "가중치 정밀도", "양자화에 따른 처리량과 품질"],
+    ["attention-kernel", "어텐션 커널", "연산 구현별 지연 시간"],
+  ];
+  return `<div class="grid experiments"><section class="panel">
+    ${moduleHead("서빙 설정 비교")}
+    ${plans
       .map(
-        (r) =>
-          '<div class="modelrow"><b>' +
-          r +
-          '</b><button class="quiet" data-plan="' +
-          r +
-          '">계획 보기</button></div>',
+        ([
+          key,
+          title,
+          purpose,
+        ]) => `<div class="modelrow"><div class="stack"><strong>${title}</strong><small>${purpose}</small></div>
+      <button class="quiet" data-plan="${key}">계획 보기</button></div>`,
       )
-      .join("") +
-    "</section>"
-  );
+      .join("")}</section>
+    <div><section class="instrument diagnosis"><span>병목 진단</span><h2>${d ? esc(d.target.name) : "대상 연결 대기"}</h2>
+    <p>${d ? "수집된 지표를 토대로 비교할 설정을 검토합니다." : "서빙 대상을 등록하면 수집 지표로 진단할 수 있습니다."}</p>
+    ${d ? inline("diagnose", "대상 진단 →") : inline("register", "대상 등록 →")}</section>${trialPanel()}</div></div>`;
 }
 function detailPanel() {
   const d = state.detail;
@@ -395,7 +403,7 @@ function detailPanel() {
   const s = d.latest;
   return (
     '<section class="panel">' +
-    moduleHead("CONNECTION", esc(d.target.name), pill(s.status)) +
+    moduleHead(esc(d.target.name), pill(s.status)) +
     row("Base URL", d.target.base) +
     row("최근 수집", when(s.at)) +
     row(
@@ -415,7 +423,7 @@ function gatewayPanel() {
   if (!d) return "";
   return (
     '<section class="panel">' +
-    moduleHead("GATEWAY", "모델별 사용 현황") +
+    moduleHead("모델별 사용 현황") +
     (d.traffic
       .map((r) =>
         row(
@@ -450,80 +458,63 @@ function gatewayPanel() {
   );
 }
 function render() {
-  const [title, code] = views[state.view];
-  $("#heading").textContent = $("#crumb").textContent = title;
-  $("#eyebrow").textContent = code;
-  document
-    .querySelectorAll("[data-nav]")
-    .forEach((b) => b.classList.toggle("active", b.dataset.nav === state.view));
-  const fleet =
-    '<section class="panel">' +
-    moduleHead("FLEET INVENTORY", "등록 대상", inline("fleet", "전체 보기 ↗")) +
-    list() +
-    "</section>";
-  const hero =
-    '<div class="hero"><div><div class="module">PIT DROID / FLEET</div><h2>' +
-    (!state.rows.length
-      ? "첫 추론 서버를 연결하세요"
-      : state.rows.some((r) => r.latest.status !== "online")
-        ? "연결 상태를 확인하세요"
-        : "모델 목록이 정상 수집되고 있습니다") +
-    "</h2><p>" +
-    (state.rows.length
-      ? "수집 주기 " +
-        state.poll +
-        "초 · " +
-        (state.detail?.target.demo
-          ? "선택한 대상은 합성 데모입니다."
-          : "각 대상을 선택하면 모델과 리소스를 확인할 수 있습니다.")
-      : "등록한 서버와 모델 API의 상태를 한곳에서 확인합니다.") +
-    '</p></div><img src="/brand.png" alt="GPU 모듈을 정비하는 핏 드로이드"></div>';
+  const [title, description] = views[state.view];
+  $("#demo").hidden = state.rows.some((r) => r.target.demo);
+  $("#add").hidden =
+    state.loaded && !state.rows.length && state.view === "overview";
+  $("#heading").textContent = title;
+  $("#description").textContent = description;
+  document.title = title + " · Pit Droid";
+  document.querySelectorAll("[data-nav]").forEach((button) => {
+    if (button.dataset.nav === state.view)
+      button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  const inventory = `<section class="panel">${moduleHead("서빙 대상", state.view === "overview" ? inline("fleet", "대상 관리 →") : "")}${list()}</section>`;
+  const setup = `<section class="setup"><div><h2>첫 서빙 대상을 연결하세요</h2>
+    <p>추론 서버나 모델 API를 등록하면 수집이 시작됩니다.<br>데모에서는 샘플 서버의 GPU와 요청 큐를 살펴볼 수 있습니다.</p>
+    <button class="light" data-op="register">대상 등록 →</button></div>
+    <div class="machine" role="img" aria-label="Pit Droid GPU 정비 로봇"></div></section>`;
+  const modelPanel = `<section class="panel">${moduleHead("서빙 모델")}${models()}</section>`;
+  const context = state.rows.length
+    ? `<label class="target-picker">조회 대상<select id="targetPicker">${state.rows
+        .map(
+          ({ target }) =>
+            `<option value="${esc(target.id)}"${target.id === state.selected ? " selected" : ""}>${esc(target.name)}${target.demo ? " · 데모" : ""}</option>`,
+        )
+        .join("")}</select></label>`
+    : "";
   const body = {
     overview: () =>
-      hero +
-      cards() +
-      '<div class="grid"><div>' +
-      fleet +
-      telemetry() +
-      "</div><div>" +
-      trend() +
-      '<section class="panel">' +
-      moduleHead("MODEL ROSTER", "서빙 모델") +
-      models() +
-      "</section></div></div>",
+      state.detail
+        ? cards() +
+          `<div class="grid"><div>${signalView()}${modelPanel}</div><div>${inventory}${telemetry()}</div></div>`
+        : setup,
     fleet: () =>
-      '<div class="grid"><div>' +
-      fleet +
-      detailPanel() +
-      "</div><div>" +
-      telemetry() +
-      trend() +
-      "</div></div>",
+      `<div class="grid inventory"><div>${inventory}</div><div>${detailPanel()}${state.detail ? telemetry() : ""}</div></div>`,
     models: () =>
-      '<section class="panel">' +
-      moduleHead("MODEL ROSTER", "전체 모델") +
-      models(true) +
-      "</section>" +
-      gatewayPanel(),
-    opt: () => workflow() + trialPanel() + gatewayPanel(),
-    mcp: () =>
-      '<section class="panel">' +
-      moduleHead("MCP INTERFACE", "도구 연결") +
-      "<p>선택한 서버의 모델·리소스를 조회하고 최적화 가설의 실행 계획을 가져옵니다.</p>" +
-      row("Streamable HTTP", location.origin + "/mcp") +
-      row("로컬 stdio", "python -m console.mcp_tools") +
-      '<p class="sub">ChatGPT·Claude 원격 연결은 접근 가능한 HTTPS 또는 지원 터널과 조직 인증 설정이 필요합니다. 설치 가이드에 클라이언트별 연결 예시가 있습니다.</p>' +
-      ["list_targets", "inspect_target", "diagnose_target", "plan_optimization"]
+      `<section class="panel">${moduleHead("전체 모델")}${models(true)}</section>${context}${gatewayPanel()}`,
+    opt: () => context + workflow(),
+    mcp: () => `<div class="grid"><section class="panel">${moduleHead("연결 방식")}
+      <h3>Streamable HTTP</h3><pre>${esc(location.origin)}/mcp</pre>
+      <h3>로컬 stdio</h3><pre>python -m console.mcp_tools</pre>
+      <p class="sub">원격 클라이언트에서 연결하려면 접근 가능한 HTTPS 주소와 조직 인증 설정이 필요합니다.</p></section>
+      <section class="panel">${moduleHead("사용 가능한 도구")}
+      ${[
+        ["list_targets", "등록 대상 조회"],
+        ["inspect_target", "모델과 리소스 조회"],
+        ["diagnose_target", "병목 진단"],
+        ["plan_optimization", "비교 계획 조회"],
+      ]
         .map(
-          (t) =>
-            '<div class="modelrow"><b>' +
-            t +
-            '</b><span class="pill">READ</span></div>',
+          ([name, desc]) =>
+            `<div class="modelrow"><div class="stack"><b>${name}</b><small>${desc}</small></div></div>`,
         )
-        .join("") +
-      "</section>",
+        .join("")}</section></div>`,
   };
-  $("#body").innerHTML = body[state.view]();
+  $("#body").innerHTML = state.loaded
+    ? body[state.view]()
+    : empty("워크스페이스를 불러오는 중입니다.");
   requestAnimationFrame(draw);
   scope();
 }
@@ -660,8 +651,13 @@ document.addEventListener("click", async (e) => {
       return;
     }
     if (d.nav) {
-      state.view = d.nav;
+      location.hash = d.nav;
+      return;
+    }
+    if (d.signal && Object.hasOwn(signals, d.signal)) {
+      state.signal = d.signal;
       render();
+      document.querySelector('[data-signal="' + d.signal + '"]').focus();
       return;
     }
     if (d.target) {
@@ -707,7 +703,7 @@ document.addEventListener("click", async (e) => {
       m.job = job.id;
       m.content +=
         "\n비교를 시작했습니다. 최적화 화면에서 판정서를 확인할 수 있습니다.";
-      state.view = "opt";
+      location.hash = "opt";
       await sync();
       return;
     }
@@ -750,8 +746,7 @@ document.addEventListener("click", async (e) => {
       return;
     }
     if (d.op === "fleet") {
-      state.view = "fleet";
-      render();
+      location.hash = "fleet";
       return;
     }
     if (d.op === "refresh") {
@@ -782,7 +777,7 @@ document.addEventListener("click", async (e) => {
       }
       return;
     }
-    if (b.id === "add") $("#register").showModal();
+    if (b.id === "add" || d.op === "register") $("#register").showModal();
     if (b.id === "token") $("#access").showModal();
   } catch (e) {
     error(e);
@@ -840,8 +835,18 @@ $("#regform").onsubmit = async (e) => {
     f.querySelector("[type=submit]").disabled = false;
   }
 };
+document.addEventListener("change", (event) => {
+  if (event.target.id === "targetPicker")
+    selectTarget(event.target.value).catch(error);
+});
+function navigate() {
+  const view = location.hash.slice(1);
+  state.view = Object.hasOwn(views, view) ? view : "overview";
+  render();
+}
+window.addEventListener("hashchange", navigate);
 window.addEventListener("resize", draw);
-render();
+navigate();
 sync().catch(error);
 setInterval(() => {
   if (!document.hidden) sync().catch(error);
