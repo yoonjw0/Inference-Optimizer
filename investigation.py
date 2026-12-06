@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from statistics import median
 
-from bench import compare, load_rows, pct
+from bench import compare, load_rows, pct, workload_digest
 
 RECIPES = json.loads(Path(__file__).with_name("recipes.json").read_text())
 METRICS = {
@@ -88,17 +88,38 @@ def evaluate_pair(recipe, before, after, factor, min_quality):
                 ttft_margin_ms=guard["ttft_margin_ms"]), meta
 
 
+def hardware_trial(folder, manifest):
+    path = Path(folder) / "trial.json"
+    if not path.exists():
+        return None
+    trial = json.loads(path.read_text())
+    if not isinstance(trial, dict) or not isinstance(trial.get("device"), dict):
+        raise ValueError(f"{path}: invalid hardware trial record")
+    digest = workload_digest(manifest)
+    if (not isinstance(trial.get("trial_pair_id"), str) or not trial["trial_pair_id"].strip()
+            or trial.get("workload_sha256") != digest
+            or trial.get("changed_variable") != "hardware"
+            or trial.get("backend") != manifest["backend"]
+            or trial["device"].get("name") != manifest["device_label"]):
+        raise ValueError(f"{path}: hardware trial does not match the run manifest")
+    return {"trial_pair_id": trial["trial_pair_id"], "workload_sha256": digest}
+
+
 def investigate(recipe_id, pairs, factor=1.2, min_quality=.9):
     recipe = recipe_for(recipe_id)
     results = []
     signatures = None
     seen = set()
+    hardware_records = []
     for before,after in pairs:
         paths = {Path(before).resolve(), Path(after).resolve()}
         if len(paths)!=2 or paths & seen:
             raise ValueError("Independent repetitions require distinct run directories")
         seen.update(paths)
         row,meta = evaluate_pair(recipe,before,after,factor,min_quality)
+        if recipe["axis"] == "hardware":
+            for folder, manifest in zip((before, after), meta):
+                hardware_records.append(hardware_trial(folder, manifest))
         current=[{k:v for k,v in m.items() if k != "started_utc"} for m in meta]
         if signatures is not None and current != signatures:
             raise ValueError("Conditions changed between repetitions")
@@ -112,7 +133,12 @@ def investigate(recipe_id, pairs, factor=1.2, min_quality=.9):
     else:
         verdict="consistent_improvement" if len(results)>1 else "single_run_improvement"
     gains=[r["improvement_pct"] for r in results if r["improvement_pct"] is not None]
-    return dict(recipe=recipe_id,hypothesis=recipe["hypothesis"],axis=recipe["axis"],metric=recipe["metric"],
+    evidence = {}
+    if any(hardware_records):
+        if not all(record == hardware_records[0] for record in hardware_records):
+            raise ValueError("All hardware runs must share the same trial pair and workload")
+        evidence = hardware_records[0]
+    return dict(**evidence, recipe=recipe_id,hypothesis=recipe["hypothesis"],axis=recipe["axis"],metric=recipe["metric"],
                 verdict=verdict,median_improvement_pct=median(gains) if gains and len(gains)==len(results) else None,
                 ttft_factor=factor,min_quality=min_quality,repetitions=results)
 
@@ -124,6 +150,11 @@ def report(result):
            f"판정 **{result['verdict']}** · 목표 지표 **{name} ({unit})**","",
            "| 기준 → 후보 | 기준값 | 후보값 | 개선율 (%) | TTFT 여유 (ms) | 판정 근거 |",
            "|---|---:|---:|---:|---:|---|"]
+    if "trial_pair_id" in result:
+        lines[3:3] = [
+            f"비교 ID · {result['trial_pair_id']}",
+            f"워크로드 SHA-256 · {result['workload_sha256']}", "",
+        ]
     for r in result["repetitions"]:
         why=", ".join(r["reasons"]) or "passed"
         lines.append(f"| {r['reference']} → {r['candidate']} | {fmt(r['before'])} | {fmt(r['after'])} | {fmt(r['improvement_pct'])} | {fmt(r['ttft_margin_ms'])} | {why} |")

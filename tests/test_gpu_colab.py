@@ -81,6 +81,33 @@ class ColabTest(unittest.TestCase):
                     self.assertIsNone(trial["cu_per_valid"])
                     self.assertEqual(len(archive.read(f"r{repeat}/requests.jsonl").splitlines()), 60)
 
+    def test_hardware_report_binds_each_repeat_to_the_same_trial(self):
+        from investigation import investigate, report
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for gpu in ("A100", "H100"):
+                subprocess.run([sys.executable, str(ROOT/"docs/gpu/colab_trial.py"), gpu,
+                                "--pair", "offline", "--out", str(root/gpu)], check=True)
+            pairs = [(root/"A100"/f"r{i}", root/"H100"/f"r{i}") for i in (1, 2, 3)]
+            result = investigate("accelerator", pairs)
+            self.assertEqual(result["verdict"], "inconclusive")
+            self.assertEqual(result["trial_pair_id"], "offline")
+            self.assertIn(result["workload_sha256"], report(result))
+            path = pairs[-1][1]/"trial.json"
+            trial = json.loads(path.read_text())
+            for key, value in (("trial_pair_id", "different"), ("workload_sha256", "incorrect")):
+                path.write_text(json.dumps({**trial, key: value}))
+                with self.assertRaises(ValueError):
+                    investigate("accelerator", pairs)
+            for malformed in (None, [], {**trial, "device": {}}):
+                path.write_text(json.dumps(malformed))
+                with self.assertRaises(ValueError):
+                    investigate("accelerator", pairs)
+            path.unlink()
+            with self.assertRaises(ValueError):
+                investigate("accelerator", pairs)
+
     def test_gpu_preflight(self):
         worker = module("worker")
         for description in ["A100,81920,555,Enabled", "A100,40536,555,Disabled", "H100,81920,555,Disabled", "A100,81920,555,Disabled\nA100,81920,555,Disabled"]:

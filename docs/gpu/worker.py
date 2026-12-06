@@ -1,14 +1,13 @@
 """One side of the accelerator comparison, inside a fresh working directory."""
 import argparse
 from contextlib import nullcontext
-import hashlib
 import json
 from pathlib import Path
 import subprocess
 import sys
 
 from agent import ROOT
-from bench import dump, load_rows, run
+from bench import dump, load_rows, run, workload_digest
 from engine import AWQ, REVISIONS, VERSION, plan
 from trial_server import serve
 
@@ -55,13 +54,11 @@ def main():
                 profile=config["profile"], device=hardware["name"])
             summary = run(settings)
         manifest = json.loads((folder/"manifest.json").read_text())
-        inputs = dict(workload, cases_sha=manifest["cases_sha"], corpus_sha=manifest["corpus_sha"])
-        workload_hash = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
         rows = load_rows(folder/"requests.jsonl")
         valid = sum(row["valid"] and row["in_window"] and not row["error"] for row in rows)
         duration = summary["window_s"]
         cu = duration*args.cu_hour/3600 if not args.fixture and args.cu_hour is not None else None
-        dump(folder/"trial.json", dict(trial_pair_id=args.pair, workload_sha256=workload_hash,
+        dump(folder/"trial.json", dict(trial_pair_id=args.pair, workload_sha256=workload_digest(manifest),
             changed_variable="hardware", backend=settings.backend, device=hardware,
             valid_in_window=valid, valid_per_s=valid/duration, tpot_samples=sum(row["tpot_ms"] is not None for row in rows),
             cu_per_hour=args.cu_hour, window_cu=cu, cu_per_valid=cu/valid if cu is not None and valid else None))

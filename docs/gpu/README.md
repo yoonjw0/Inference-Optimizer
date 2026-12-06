@@ -29,4 +29,4 @@ python3 docs/gpu/colab_trial.py A100 --allocate --minutes "$MINUTES" --cu-hour "
   --pair first-80g --out runs/live/A100
 ~~~
 
-H100도 같은 절차로 수행. 위 비교 명령에서 mock을 live로 변경. 각 r1~r3의 trial.json에서 trial_pair_id, workload_sha256 일치 확인. summary.json의 정답·출처 동시 일치율 90% 이상, 기존 정답 회귀 0건, 오류 0건, P95 TTFT ≤ 기준 × 1.2 적용. TPOT는 유효 표본 수와 함께 판독. 고정 측정창 유효 처리량은 창 안에 정답과 출처를 맞혀 완료한 건수/초. 추정 건당 CU는 (창 길이 × CU/시간 ÷ 3600) / 유효 건수. 유효 건수 0이면 null. 구독료 배분·전체 런타임 청구량은 별도.
+H100도 같은 절차로 수행. 위 비교 명령에서 mock을 live로 변경. 비교 명령은 각 반복의 trial.json과 manifest.json에서 장비·실행 방식·워크로드를 대조. 일부 trial 누락 또는 비교 ID 불일치 시 판정 중단. 판정서에 비교 ID와 워크로드 SHA-256 기록. summary.json의 정답·출처 동시 일치율 90% 이상, 기존 정답 회귀 0건, 오류 0건, P95 TTFT ≤ 기준 × 1.2 적용. TPOT는 유효 표본 수와 함께 판독. 고정 측정창 유효 처리량은 창 안에 정답과 출처를 맞혀 완료한 건수/초. 추정 건당 CU는 (창 길이 × CU/시간 ÷ 3600) / 유효 건수. 유효 건수 0이면 null. 구독료 배분·전체 런타임 청구량은 별도.

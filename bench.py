@@ -26,6 +26,14 @@ def dump(path, obj):
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False)+"\n")
 
 
+def workload_digest(manifest):
+    inputs = {k: manifest[k] for k in (
+        "scenario", "qps", "qa_workers", "faq_workers", "warmup", "cases_sha", "corpus_sha"
+    )}
+    inputs["count"] = manifest["qa_count"]
+    return hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+
+
 def fingerprint(paths):
     h = hashlib.sha256()
     for p in sorted(paths):
