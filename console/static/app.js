@@ -39,7 +39,7 @@ function error(e) {
   $("#error").textContent = e?.message || "";
 }
 async function api(path, method = "GET", data) {
-  const token = sessionStorage.getItem("pit.token");
+  const token = sessionStorage.getItem("inference-optimizer.token");
   const r = await fetch(path, {
     method,
     headers: {
@@ -464,7 +464,7 @@ function render() {
     state.loaded && !state.rows.length && state.view === "overview";
   $("#heading").textContent = title;
   $("#description").textContent = description;
-  document.title = title + " · Pit Droid";
+  document.title = title + " · Inference-Optimizer";
   document.querySelectorAll("[data-nav]").forEach((button) => {
     if (button.dataset.nav === state.view)
       button.setAttribute("aria-current", "page");
@@ -473,8 +473,7 @@ function render() {
   const inventory = `<section class="panel">${moduleHead("서빙 대상", state.view === "overview" ? inline("fleet", "대상 관리 →") : "")}${list()}</section>`;
   const setup = `<section class="setup"><div><h2>첫 서빙 대상을 연결하세요</h2>
     <p>추론 서버나 모델 API를 등록하면 수집이 시작됩니다.<br>데모에서는 샘플 서버의 GPU와 요청 큐를 살펴볼 수 있습니다.</p>
-    <button class="light" data-op="register">대상 등록 →</button></div>
-    <div class="machine" role="img" aria-label="Pit Droid GPU 정비 로봇"></div></section>`;
+    <button class="light" data-op="register">대상 등록 →</button></div></section>`;
   const modelPanel = `<section class="panel">${moduleHead("서빙 모델")}${models()}</section>`;
   const context = state.rows.length
     ? `<label class="target-picker">조회 대상<select id="targetPicker">${state.rows
@@ -678,8 +677,8 @@ document.addEventListener("click", async (e) => {
       const r = await fetch(
         "/api/targets/" + state.selected + "/trials/" + d.job + "/" + d.file,
         {
-          headers: sessionStorage.getItem("pit.token")
-            ? { Authorization: "Bearer " + sessionStorage.getItem("pit.token") }
+          headers: sessionStorage.getItem("inference-optimizer.token")
+            ? { Authorization: "Bearer " + sessionStorage.getItem("inference-optimizer.token") }
             : {},
         },
       );
@@ -732,7 +731,7 @@ document.addEventListener("click", async (e) => {
           row("계획 대상 모델", p.candidate?.model) +
           '<p class="sub">준비한 GPU 호스트에서 실행하면 기준·후보를 기동해 비교합니다.</p><pre>' +
           esc(
-            "python3 pitdroid.py tune " +
+            "python3 inference_optimizer.py tune " +
               d.plan +
               " --start --device GPU --repeats 2 --out runs/" +
               d.plan,
@@ -800,7 +799,7 @@ $("#ask").onsubmit = (e) => {
 };
 $("#authform").onsubmit = async (e) => {
   e.preventDefault();
-  sessionStorage.setItem("pit.token", $("#authvalue").value);
+  sessionStorage.setItem("inference-optimizer.token", $("#authvalue").value);
   $("#authvalue").value = "";
   $("#access").close();
   try {
