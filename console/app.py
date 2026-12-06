@@ -21,9 +21,10 @@ from console.collect import address, cached_catalog, collect, credentials
 from console.mcp_tools import make_mcp
 from console.registry import Registry
 from console.trials import Trials
-from investigation import RECIPES
-from lab import parser
-from tuning import dispatch
+from console.wiki import routes as wiki_routes
+from optimizer.investigation import RECIPES
+from optimizer.cli import parser
+from optimizer.tuning import dispatch
 
 ROOT = Path(__file__).resolve().parent
 
@@ -71,6 +72,10 @@ def public(detail):
     }
 
 
+class OperatorNote(BaseModel):
+    body: str = Field(min_length=1, max_length=1200)
+
+
 def create(directory=None, transport=None, polling=True):
     db = Registry(directory)
     trials = Trials(db)
@@ -101,6 +106,7 @@ def create(directory=None, transport=None, polling=True):
             rows = [public(d) for d in db.inventory()]
             return dict(
                 targets=rows,
+                recipes=[{k: r[k] for k in ("id", "name", "hypothesis", "metric")} for r in RECIPES],
                 poll_seconds=interval,
                 now=time(),
                 agent_model=os.getenv("INFERENCE_OPTIMIZER_AGENT_MODEL")
@@ -113,7 +119,7 @@ def create(directory=None, transport=None, polling=True):
             return dispatch(parser().parse_args(["tune", key]))
         d = public(db.detail(key))
         if op == "detail":
-            return dict(d, runner=trials.mode(d["target"]), trials=trials.rows(key))
+            return dict(d, **trials.runner_details(d["target"]), trials=trials.rows(key))
         return diagnose(d, model)
 
     mcp = make_mcp(reader)
@@ -148,6 +154,8 @@ def create(directory=None, transport=None, polling=True):
         redoc_url=None,
         openapi_url=None,
     )
+
+    app.include_router(wiki_routes(db))
 
     @app.middleware("http")
     async def access(req, call_next):
@@ -220,7 +228,7 @@ def create(directory=None, transport=None, polling=True):
 
     @app.get("/api/targets/{key}")
     async def detail(key: str):
-        return await reader("detail", key, None)
+        return {**await reader("detail", key, None), **db.workspace(key)}
 
     @app.delete("/api/targets/{key}")
     async def remove(key: str):
@@ -229,6 +237,18 @@ def create(directory=None, transport=None, polling=True):
             raise ValueError("실행 중인 비교가 끝난 뒤 등록을 해제하세요.")
         db.remove(key)
         return {"removed": key}
+
+    @app.put("/api/targets/{key}/planned/{recipe}")
+    async def queue_plan(key: str, recipe: str):
+        if recipe not in {r["id"] for r in RECIPES}:
+            raise ValueError("등록되지 않은 가설입니다.")
+        db.queue_plan(key, recipe)
+        return {"recipe": recipe}
+
+    @app.post("/api/targets/{key}/notes", status_code=201)
+    async def note(key: str, note: OperatorNote):
+        db.note(key, note.body)
+        return {"saved": True}
 
     @app.post("/api/targets/{key}/refresh")
     async def sample(key: str):
@@ -259,6 +279,10 @@ def create(directory=None, transport=None, polling=True):
     @app.get("/api/targets/{key}/trials/{job}/{name}")
     async def artifact(key: str, job: str, name: str):
         return FileResponse(trials.artifact(key, job, name), filename=name)
+
+    @app.get("/api/reports/{key}/{job}")
+    def performance(key: str, job: str):
+        return trials.performance(key, job)
 
     @app.put("/api/targets/{key}/policy")
     async def policy(key: str, q: Policy):

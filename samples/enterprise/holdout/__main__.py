@@ -11,7 +11,7 @@ from urllib.error import HTTPError
 from urllib.request import urlopen
 from uuid import uuid4
 
-from agent import Index
+from optimizer.agent import Index
 from .. import __main__ as workflow
 
 HERE = Path(__file__).resolve().parent
@@ -46,7 +46,7 @@ def deployment_id(model):
     return model.get("deployment_id", model["name"] + "@" + model["revision"])
 
 
-def replay(config, index, folder, case):
+def replay(config, index, folder, case, version="holdout-v1"):
     stage = case.get("fault_stage")
     injected = False
 
@@ -64,7 +64,7 @@ def replay(config, index, folder, case):
     request = (case["agent"], case["question"], case["query"], image)
     row = workflow.execute(config, index, request, None, CAPTION, opener=transport)
     row["case_id"] = case["id"]
-    row["agent_version"] = case["agent"] + "@holdout-v1"
+    row["agent_version"] = case["agent"] + "@" + version
     row["steps"] = []
     for span in row["spans"]:
         if "model" in span:
@@ -74,6 +74,9 @@ def replay(config, index, folder, case):
             row["steps"].append({"step": span["stage"], "deployment_id": deployment})
     row["fault_injected"] = injected
     last = row["spans"][-1] if row["spans"] else {}
+    if not stage and last.get("stage") == "answer" and not last.get("error"):
+        row["answer_match"] = answer_matches(case, row)
+        row["source_match"] = row.get("source") == case["source"]
     if stage and injected and last["stage"] == stage and last.get("error") == "HTTPError" and "error" in row and "answer" not in row:
         status = "fault_contained"
     elif last.get("error") or stage or last.get("stage") != "answer":
@@ -87,8 +90,12 @@ def replay(config, index, folder, case):
 
 
 def correct(case, row):
+    return answer_matches(case, row) and row.get("source") == case["source"]
+
+
+def answer_matches(case, row):
     answer = row.get("answer")
-    if "error" in row or not isinstance(answer, str) or row.get("source") != case["source"]:
+    if "error" in row or not isinstance(answer, str):
         return False
     value = answer.strip().casefold().rstrip(".")
     value = re.sub(r"(?<=\d),(?=\d{3}\b)", "", value)
@@ -97,6 +104,8 @@ def correct(case, row):
         "camera": {"camera", "a camera"},
         "rocket": {"rocket", "a rocket"},
     }
+    if "aliases" in case:
+        return value in {a.casefold() for a in [case["answer"], *case["aliases"]]}
     return value in allowed.get(case["answer"], {case["answer"].casefold()})
 
 
@@ -127,7 +136,7 @@ def decision(summary, rows):
     }
 
 
-def run(config, candidate, out, photo_dir=None):
+def run(config, candidate, out, photo_dir=None, suite="original"):
     for model in [*config["models"].values(), candidate]:
         if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", model["revision"]):
             raise ValueError("Supply an immutable model revision")
@@ -139,20 +148,26 @@ def run(config, candidate, out, photo_dir=None):
     if deployment_id(original) == deployment_id(candidate):
         raise ValueError("Distinct text deployments require distinct deployment_id values")
     arms = {"baseline": config, "candidate": {**config, "models": {**config["models"], "text": candidate}}}
-    raw = (HERE / "cases.jsonl").read_bytes()
+    field = suite == "field-v2"
+    suite_dir = HERE / "field-v2" if field else HERE
+    raw = (suite_dir / "cases.jsonl").read_bytes()
     cases = [json.loads(line) for line in raw.splitlines()]
     summary = {"axis": "model", "case_sha256": sha256(raw).hexdigest(), "pairs": [], "agents": {},
                "models": {a: {role: {k: m[k] for k in ("name", "checkpoint", "revision")} for role, m in c["models"].items()} for a, c in arms.items()}}
     by_trace = {}
     with TemporaryDirectory() as temp:
-        folder = Path(temp)
-        summary["corpus_sha256"] = prepare(folder, photo_dir)
+        if field:
+            folder = suite_dir / "inputs"
+            summary["corpus_sha256"] = {p.name: sha256(p.read_bytes()).hexdigest() for p in sorted(folder.iterdir())}
+        else:
+            folder = Path(temp)
+            summary["corpus_sha256"] = prepare(folder, photo_dir)
         out.mkdir(exist_ok=False, parents=True)
         with closing(Index(folder)) as index, (out / "requests.jsonl").open("x") as log:
             for n, case in enumerate(cases):
                 pair = {"case_id": case["id"], "agent": case["agent"]}
                 for arm in (("baseline", "candidate") if n % 2 == 0 else ("candidate", "baseline")):
-                    row = replay(arms[arm], index, folder, case)
+                    row = replay(arms[arm], index, folder, case, "field-v2" if field else "holdout-v1")
                     log.write(json.dumps({**row, "arm": arm}, ensure_ascii=False) + "\n")
                     log.flush()
                     by_trace[row["trace_id"]] = row
@@ -181,8 +196,9 @@ def main():
     parser.add_argument("--candidate-text", type=Path, required=True)
     parser.add_argument("--photo-dir", type=Path)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--suite", choices=["original", "field-v2"], default="original")
     args = parser.parse_args()
-    verdict = run(json.loads(args.config.read_text()), json.loads(args.candidate_text.read_text()), args.out, args.photo_dir)
+    verdict = run(json.loads(args.config.read_text()), json.loads(args.candidate_text.read_text()), args.out, args.photo_dir, args.suite)
     print(verdict)
     return {"passed_holdout": 0, "quality_regression": 1, "hold": 2}[verdict]
 
