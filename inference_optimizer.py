@@ -1,4 +1,4 @@
-"""Pit Droid command line."""
+"""Inference-Optimizer command line."""
 import subprocess
 import sys
 from lab import main

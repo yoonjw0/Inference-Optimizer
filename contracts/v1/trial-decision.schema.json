@@ -154,5 +154,5 @@
   ],
   "additionalProperties": false,
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Pit Droid trial decision v1"
+  "title": "Inference-Optimizer trial decision v1"
 }

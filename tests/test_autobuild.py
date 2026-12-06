@@ -16,7 +16,7 @@ from autobuild import digest, read_build
 from bench import dump
 from engine import VERSION
 from autobuild import config_for
-from pitstop import serve
+from trial_server import serve
 from lab import parser
 from test_lab import Handler
 from tuning import dispatch
@@ -124,9 +124,9 @@ class AutobuildTest(unittest.TestCase):
 
         with TemporaryDirectory() as tmp:
             path = Path(tmp)/"engine.log"
-            with patch("pitstop.subprocess.check_output", side_effect=docker_output), \
-                 patch("pitstop.subprocess.run", side_effect=docker_run), \
-                 patch("pitstop.wait_for_model", side_effect=TimeoutError("unready")):
+            with patch("trial_server.subprocess.check_output", side_effect=docker_output), \
+                 patch("trial_server.subprocess.run", side_effect=docker_run), \
+                 patch("trial_server.wait_for_model", side_effect=TimeoutError("unready")):
                 with self.assertRaises(TimeoutError):
                     with serve(config_for("apc"), path):
                         self.fail("Unready endpoint yielded")

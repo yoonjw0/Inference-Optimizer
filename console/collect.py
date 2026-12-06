@@ -32,7 +32,7 @@ def credentials(target):
     name = target.get("credential")
     if not name:
         return {}
-    item = json.loads(os.getenv("PIT_CREDENTIALS") or "{}").get(name)
+    item = json.loads(os.getenv("INFERENCE_OPTIMIZER_CREDENTIALS") or "{}").get(name)
     if not item or address(item["base"]) != target["base"]:
         raise ValueError("연결 별칭과 허용된 API 주소가 일치하지 않습니다.")
     if target["provider"] == "anthropic":

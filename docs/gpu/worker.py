@@ -10,7 +10,7 @@ import sys
 from agent import ROOT
 from bench import dump, load_rows, run
 from engine import AWQ, REVISIONS, VERSION, plan
-from pitstop import serve
+from trial_server import serve
 
 
 def check_gpu(requested):
@@ -49,7 +49,7 @@ def main():
         folder = out/f"r{repeat}"
         server = nullcontext("") if args.fixture else serve(config, out/f"r{repeat}.log", timeout=600)
         with server as base:
-            settings = argparse.Namespace(**workload, out=folder, base=base, corpus=ROOT/"corpus",
+            settings = argparse.Namespace(**workload, out=folder, base=base, corpus=ROOT/"samples/benchmark/documents",
                 cases=None, faq_cases=None, backend="fixture" if args.fixture else "live",
                 model=AWQ, revision=config["revision"], engine=config["engine"],
                 profile=config["profile"], device=hardware["name"])

@@ -53,8 +53,8 @@ async def verify(rx, tx):
 
 async def main():
     root = Path(__file__).resolve().parents[2]
-    url = os.getenv("PIT_CONSOLE_URL", "http://127.0.0.1:8787")
-    token = os.getenv("PIT_MCP_TOKEN") or os.getenv("PIT_ADMIN_TOKEN")
+    url = os.getenv("INFERENCE_OPTIMIZER_CONSOLE_URL", "http://127.0.0.1:8787")
+    token = os.getenv("INFERENCE_OPTIMIZER_MCP_TOKEN") or os.getenv("INFERENCE_OPTIMIZER_ADMIN_TOKEN")
     headers = {"Authorization": "Bearer " + token} if token else {}
     async with httpx.AsyncClient(trust_env=False, headers=headers) as http:
         async with streamable_http_client(url + "/mcp", http_client=http) as (
@@ -68,8 +68,8 @@ async def main():
         args=["-m", "console.mcp_tools"],
         env={
             "PYTHONPATH": str(root),
-            "PIT_CONSOLE_URL": url,
-            "PIT_ADMIN_TOKEN": os.getenv("PIT_ADMIN_TOKEN", ""),
+            "INFERENCE_OPTIMIZER_CONSOLE_URL": url,
+            "INFERENCE_OPTIMIZER_ADMIN_TOKEN": os.getenv("INFERENCE_OPTIMIZER_ADMIN_TOKEN", ""),
         },
     )
     async with stdio_client(args) as (rx, tx):
