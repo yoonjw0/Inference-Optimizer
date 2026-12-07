@@ -2,9 +2,32 @@
 
 from collections import Counter, defaultdict
 import json
+import re
 from statistics import median
 
 from optimizer.bench import fingerprint
+
+
+# These shipped case sets predate the natural-language travel questions.
+LEGACY_CASE_SETS = {
+    "qa": "c98c6fc2de54f4f457f684d812bb32b1d7899e5c257a94eb0265e492c93923c3",
+    "prefix": "71a557513bdf7fb7f40db9f9fb52b9ce5170b42128b82cedd4da8903c568543e",
+    "rotated": "8cbad53d5635bcbeccccfac46f3d50d9cc9a80de9438e233d082fc6c1f62eda3",
+    "unknown": "80c41a067cf0f10902160a13e812f6d0b683e93a2b479b381d4be54c21a29a4a",
+    "vision": "ab0cd5eb52f4b63feda8a2a8e1a290c1b1d03f780526b5ce24898f0c39a6a0bf",
+}
+
+
+def archived_question(scenario, case):
+    if scenario == "unknown" and case == "absent":
+        return "ZXMISSING 제타행성은?"
+    match = re.fullmatch(r"(TRV0[0-9])-([123])", case)
+    if match and scenario in {"qa", "prefix", "rotated"}:
+        field = ("숙박한도", "초과승인자", "분실증빙")[int(match[2]) - 1]
+        return f"{match[1]}의 {field} 값만 알려줘."
+    if scenario == "vision":
+        return {"tray-top": "트레이 그림 윗줄에 사용 중인 슬롯은 몇 개인가? 숫자만 답해.",
+                "tray-bottom": "트레이 그림 아랫줄에 사용 중인 슬롯은 몇 개인가? 숫자만 답해."}.get(case)
 
 
 def records(path):
@@ -58,6 +81,8 @@ def review(folder, result, cases_dir):
 
     def pair(case, before, after):
         question = (before or {}).get("question") or (after or {}).get("question") or questions.get(case)
+        if not question and scenario in LEGACY_CASE_SETS and manifest.get("cases_sha") == LEGACY_CASE_SETS[scenario]:
+            question = archived_question(scenario, case)
         return dict(case=case, question=question, baseline=response(before), candidate=response(after))
 
     requests = []

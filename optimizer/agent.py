@@ -131,6 +131,10 @@ def parse_reply(raw):
     return json.loads(re.sub(r"^```(?:json)?\s*|\s*```$","",raw.strip()))
 
 
+# Phrases used by the synthetic travel-policy workload.
+TRAVEL_FIELDS = {"숙박한도": "숙박비는 1박에", "초과승인자": "누구에게 승인", "분실증빙": "영수증을 잃어버렸어요"}
+
+
 def fixture(index, ids, question, mode):
     for key in ids:
         text, img = index.docs[key]
@@ -139,7 +143,7 @@ def fixture(index, ids, question, mode):
         for line in text.splitlines():
             if " = " in line:
                 field, value = line.split(" = ", 1)
-                if field in question:
+                if field in question or (field in TRAVEL_FIELDS and TRAVEL_FIELDS[field] in question):
                     return {"answer":value, "source":key, "question":f"{key} 문서의 {field} 값은?"}
     return {"answer":"UNKNOWN","source":""}
 
