@@ -34,7 +34,7 @@ const studyWiki = (() => {
           entries.map(x => `<a class="wiki-entry" href="#wiki/${encodeURIComponent(x.id)}">
           <span class="wiki-type">${categories[x.category]}</span><span><strong>${esc(x.title)}</strong>
           <small>${esc(x.summary)}</small></span><i class="ui-icon" style="--glyph:url(/static/assets/icons/chevron-right.svg)" aria-hidden="true"></i></a>`).join("") +
-          (entries.length ? "" : '<p class="empty">일치하는 문서가 없어요. 검색어나 분류를 바꿔보세요.</p>');
+          (entries.length ? "" : '<p class="empty">검색 조건에 맞는 문서가 없습니다.</p>');
       } catch (e) { if (root.isConnected && ticket === request) results.textContent = e.message; }
     }
     chips(); refresh();
@@ -60,7 +60,7 @@ const studyWiki = (() => {
       <button type="button" aria-label="닫기">×</button></div>
       <label>분류<select name="category">${Object.entries(categories).map(([k,v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
       <label>Markdown 파일<input name="file" type="file" accept=".md,.markdown,text/markdown,text/plain" required></label>
-      <p class="sub">첫 줄은 # 제목, 다음 문단은 요약으로 작성하세요. 최대 256 KiB. 등록한 글은 이 콘솔의 사용자에게 표시돼요.</p>
+      <p class="sub">첫 줄에 # 제목을 쓰고 다음 문단에 요약을 입력하세요. 최대 256 KiB까지 등록할 수 있습니다. 등록한 글은 콘솔 사용자에게 공개됩니다.</p>
       <p role="alert" class="errtext"></p><button class="primary wide">등록</button></form>`;
     root.append(dialog); dialog.showModal();
     dialog.onclose = () => dialog.remove();
@@ -97,7 +97,7 @@ const studyWiki = (() => {
       document.title = article.title + " · 기술 백서";
       root.innerHTML = `<a class="wiki-back" href="#wiki">← 전체 문서</a>
         <div class="wiki-reading"><article>${article.html}</article>
-        <aside aria-label="문서 차례">${article.outline.length ? "<strong>이 문서에서</strong>" : ""}
+        <aside aria-label="문서 차례">${article.outline.length ? "<strong>목차</strong>" : ""}
         ${article.outline.map(h => `<button data-section="${esc(h.id)}">${esc(h.text)}</button>`).join("")}</aside></div>`;
       root.querySelector("aside").onclick = e => {
         const target = e.target.closest("[data-section]");
