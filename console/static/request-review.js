@@ -109,7 +109,7 @@ const requestReview = (() => {
       ${rows ? `<table aria-label="Slow requests"><thead><tr><th scope="col">Request / Model</th><th scope="col">TTFT <small>ms</small></th><th scope="col" aria-sort="descending">${source==="Gateway"?"RTT":"E2E"} ↓ <small>ms</small></th></tr></thead><tbody>${rows}</tbody></table>`
       : '<p class="trace-empty">저장된 요청이 없습니다. 비교 실행을 완료하거나 게이트웨이로 요청을 보내세요.</p>'}</section>
       <section class="trace-detail">${active ? traceDetails(active,run,Number(node.dataset.repeat))
-      : '<header><h2>Trace breakdown</h2></header><p class="trace-empty">요청을 수집하면 구간별 시간이 표시됩니다.</p>'}</section>`;
+      : '<header><h2>Trace breakdown</h2></header><p class="trace-empty">수집된 요청이 없습니다.</p>'}</section>`;
     const activeButton = () => node.querySelector(".current [data-trace-id]");
     node.onclick = event => {
       const toggle = event.target.closest("[data-trace-source]");
@@ -153,7 +153,7 @@ const requestReview = (() => {
       const index = Math.min(selected.regression ?? (sample ? -1 : 0), data.regressions.length - 1);
       content = `<label>품질 회귀 ${data.regressions.length}건<select data-review-drop>${sample ? `<option value="-1" ${index===-1?"selected":""}>선택한 기준 요청 · ${esc(sample.case)}</option>` : ""}${data.regressions.map((r,i)=>`<option value="${i}" ${i===index?"selected":""}>${esc(r.case)} · ${esc(r.question || "질문 원문 미기록")}</option>`).join("")}</select></label>${comparison(index === -1 ? sample : data.regressions[index])}`;
     } else if (!sample) {
-      content = '<p class="sub">이 회차에 표시할 요청별 완료 시간 기록이 없습니다.</p>';
+      content = '<p class="sub">이 회차에는 요청별 완료 시간이 없습니다.</p>';
     } else if (view === "reports") {
       content = `<p>판정서에 기록된 회귀 ${data.regression_count == null ? "미집계" : data.regression_count + "건"} · 선택한 요청의 전후 응답</p>${comparison(sample)}`;
     } else if (view === "pipeline") {

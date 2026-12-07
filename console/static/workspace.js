@@ -17,7 +17,7 @@ const workspace = (() => {
     });
   const labelMode = (run) => (run.mode === "live" ? "GPU 실측" : "CPU 리허설");
   const needTarget = () =>
-    `<section class="panel">${empty("먼저 추론 서버나 모델 API를 연결하세요.")}${link("integrations", "연동 열기")}</section>`;
+    `<section class="panel">${empty("연결된 엔드포인트가 없습니다.")}${link("integrations", "연동 열기")}</section>`;
   const filters = (items, active, key) =>
     `<div class="work-filters">${items.map(([v, l]) => `<button data-${key}="${v}" aria-pressed="${active === v}">${l}</button>`).join("")}</div>`;
   const stageNames = ["계획 대기", "실행 중", "판정 완료", "확인 필요"];
@@ -140,7 +140,7 @@ const workspace = (() => {
           (e) =>
             `<div class="feed-row"><time>${stamp(e.at)}</time><div><small>${eventKinds[e.kind]}</small><strong>${esc(e.title)}</strong>${e.detail ? `<p>${esc(e.detail)}</p>` : ""}</div>${e.report ? `<button class="inline" data-report="${esc(e.report)}">리포트 →</button>` : ""}</div>`,
         )
-        .join("") || empty("표시할 기록이 없어요.")
+        .join("") || empty("활동 기록이 없습니다.")
     );
   }
   function activity(context, notesOnly = false) {
@@ -191,7 +191,7 @@ const workspace = (() => {
   const cache = new Map();
   function reportBody(run, data) {
     const pairs = data.repetitions;
-    if (!pairs.length) return empty("이 판정서에는 반복별 측정값이 없어요.");
+    if (!pairs.length) return empty("회차별 측정값이 없습니다.");
     repeat = Math.min(repeat, pairs.length - 1);
     const pair = pairs[repeat],
       a = pair.baseline,
@@ -228,7 +228,7 @@ const workspace = (() => {
       ${data.retest ? `<p><strong>재검증 조건</strong>　${esc(data.retest)}</p>` : ""}
       ${Object.keys(data.controls || {}).length ? `<details><summary>고정한 측정 조건</summary>${Object.entries(data.controls).map(([key,value]) => row(esc(key),esc(value))).join("")}</details>` : ""}
       ${pair.reasons.length ? `<p class="sub">${pair.reasons.map((k) => esc(decisionReasons[k] || k)).join(" · ")}</p>` : ""}
-      ${run.mode === "fixture" ? '<p class="sub">CPU 리허설의 지연은 합성 요청 경로에서 측정한 값이에요. GPU 엔진 속도는 전용 장비 비교 후 확인할 수 있어요.</p>' : ""}
+      ${run.mode === "fixture" ? '<p class="sub">합성 요청의 CPU 측정값입니다. GPU 지연은 측정하지 않았습니다.</p>' : ""}
       <button class="quiet" data-job="${esc(run.id)}" data-file="decision.md">판정서 다운로드</button></section>${requestReview.panel("reports", run, repeat)}`;
   }
   function reports(context) {
@@ -238,7 +238,7 @@ const workspace = (() => {
     if (!runs.length)
       return (
         context +
-        `<section class="panel">${empty("비교 실행을 완료하면 지연·처리량과 품질 변화가 여기에 표시돼요.")}${link("pipeline", "최적화 파이프라인")}</section>`
+        `<section class="panel">${empty("완료된 비교 실행이 없습니다.")}${link("pipeline", "최적화 파이프라인")}</section>`
       );
     const run = runs.find((r) => r.id === reportId) || runs[0];
     if (reportId !== run.id) {
@@ -299,7 +299,7 @@ const workspace = (() => {
   function settings() {
     return `<section class="panel settings-panel"><h2>화면 설정</h2><label>시작 화면<select id="homePref">${navigation.flatMap(({label,pages}) => pages.filter(([id]) => Object.hasOwn(views,id)).map(([id,page],i) =>
         `<option value="${id}" ${(pref("home") || "overview")===id ? "selected" : ""}>${i===0 ? label : label+" / "+page}</option>`)).join("")}</select></label>
-      <label class="check"><input type="checkbox" id="refreshPref" ${pref("refresh") !== "off" ? "checked" : ""}> 화면 데이터 자동 갱신 (10초)</label><p class="sub">이 브라우저에 저장돼요. 시작 화면은 주소에 메뉴가 지정되지 않았을 때 열려요.</p></section>`;
+      <label class="check"><input type="checkbox" id="refreshPref" ${pref("refresh") !== "off" ? "checked" : ""}> 화면 데이터 자동 갱신 (10초)</label><p class="sub">설정은 이 브라우저에 저장됩니다. 메뉴 링크로 접속하면 해당 메뉴가 열립니다.</p></section>`;
   }
   function accessSettings() {
     return `<section class="panel settings-panel">${moduleHead("콘솔 연결", '<button id="token" class="quiet">접속 토큰 설정</button>')}
