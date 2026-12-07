@@ -655,7 +655,7 @@ function render() {
     requests: () => state.detail ? context + workspace.requestPanel("overview", state.detail) : setup,
     diagnostics: () => state.detail ? context + servingOptimization.diagnostics(state.detail) : setup,
     optimization: () => state.detail ? context + servingOptimization.recommendations(state.detail) : setup,
-    health: () => state.detail ? context + `<div class="overview-lead">${signalView()}<section class="panel scope-metrics">${moduleHead("서빙 현황")}${cards()}</section></div><div class="grid"><div>${modelPanel}</div><div>${telemetry()}${attentionPanel()}</div></div>` : setup,
+    health: () => state.detail ? context + `<div class="overview-lead"><section class="panel scope-metrics">${moduleHead("서빙 현황")}${cards()}</section></div><div class="grid"><div>${modelPanel}</div><div>${telemetry()}${attentionPanel()}</div></div>${resourceHistory.view(state.detail)}` : setup,
     notes: () => workspace.activity(context, true),
     "access-settings": () => workspace.accessSettings(),
     pipeline: () => workspace.pipeline(context),
@@ -671,7 +671,7 @@ function render() {
         ? `${fleetDashboard.view()}${servingOptimization.overview(state.detail)}${workspace.dashboard(state.detail)}<div class="grid"><div>${attentionPanel()}</div><div>${inventory}</div></div>`
         : setup,
     fleet: () =>
-      `<div class="grid inventory"><div>${inventory}</div><div>${detailPanel()}${state.detail ? telemetry() : ""}</div></div>`,
+      `<div class="grid inventory"><div>${inventory}</div><div>${detailPanel()}${state.detail ? telemetry() : ""}</div></div>${state.detail ? resourceHistory.view(state.detail) : ""}`,
     models: () =>
       modelBoard.view(context, trialPanel() + gatewayPanel()),
     opt: () => state.detail ? context + servingOptimization.experiments(state.detail) + trialPanel() : setup,
