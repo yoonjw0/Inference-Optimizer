@@ -16,9 +16,7 @@ const requestReview = (() => {
         <p>이 요청에서 수집한 값은 모델 API의 왕복 시간입니다. 엔진 대기열과 KV 캐시 상태는 최근 수집값에서 확인할 수 있습니다.</p>
         <button class="quiet" data-gateway-diagnosis="${esc(active.model)}">서빙 지표로 진단</button></section>`;
     }
-    if (view !== "overview" || !rows.length) return "";
-    return `<section class="panel"><h2>게이트웨이 요청</h2><p class="sub">최근 요청 최대 100건에서 왕복 시간이 긴 순서 · ${detail.target.demo ? "합성 데모" : "게이트웨이 관측"}</p>
-      ${rows.map(r=>`<div class="modelrow"><span class="stack"><b>${esc(r.model)}</b><small>#${r.id} · ${esc(new Date(r.at*1000).toLocaleTimeString("ko-KR"))} · ${r.failed ? "오류" : "완료"}</small></span><button class="inline" data-gateway-request="${r.id}">${ms(r.ms)} →</button></div>`).join("")}</section>`;
+    return "";
   }
   document.addEventListener("click", async event => {
     const b = event.target.closest("[data-gateway-request], [data-gateway-diagnosis]");
@@ -38,7 +36,8 @@ const requestReview = (() => {
     }
   });
   function panel(view, run, repeat = 0) {
-    if (!run) return view === "overview" ? '<section class="panel"><h2>느린 요청</h2><p class="sub">비교 실행을 완료하면 기준 설정에서 오래 걸린 요청과 구간별 시간이 표시됩니다.</p><a class="action-link" href="#opt">비교 설정 열기 →</a></section>' : "";
+    if (view === "overview") return `<div class="trace-explorer" data-review-view="overview" data-review-run="${esc(run?.id || "")}" data-repeat="${repeat+1}"><p>요청 기록 조회 중…</p></div>`;
+    if (!run) return "";
     return `<section class="panel req-review" data-review-view="${view}" data-review-run="${esc(run.id)}" data-repeat="${repeat + 1}" tabindex="-1" aria-label="요청 분석"><p>요청 기록 조회 중…</p></section>`;
   }
   function answerCard(label, record) {
@@ -51,6 +50,94 @@ const requestReview = (() => {
   function comparison(pair) {
     return `<h3>${esc(pair.question || pair.case)}</h3><div class="req-answers">${answerCard("기준",pair.baseline)}${answerCard("후보",pair.candidate)}</div>`;
   }
+  const sourcesByTarget = new Map();
+  const narrow = matchMedia("(max-width: 800px)");
+  const numeric = v => v == null ? "—" : v.toLocaleString("ko-KR", {maximumFractionDigits: 3});
+
+  function traceDetails(item, run, repeat) {
+    const benchmark = Boolean(item.sample);
+    const sample = item.sample;
+    const stages = benchmark ? [
+      ["Request dispatch", sample.dispatch], ["Retrieval", sample.stages.retrieve],
+      ["Prompt assembly", sample.stages.build_prompt],
+      [run.mode === "fixture" ? "Fixture response" : "Model call", sample.stages.generate]
+    ] : [["Gateway round trip", item.e2e]];
+    const durations = stages.map(([label,value]) => {
+      const width = item.e2e > 0 && value != null ? Math.min(100, 100 * value / item.e2e) : 0;
+      return `<div class="trace-stage"><span>${label}</span><strong>${ms(value)}</strong>
+        <div class="trace-track" aria-hidden="true"><i style="width:${width}%"></i></div></div>`;
+    }).join("");
+    const action = benchmark
+      ? `<a class="action-link" href="#pipeline" data-review-pipeline="${esc(run.id)}" data-report-repeat="${repeat-1}">비교 조건 보기 →</a>`
+      : `<button class="inline" data-gateway-request="${esc(item.id)}">서빙 지표 보기 →</button>`;
+    return `<div class="trace-detail-head"><button type="button" class="trace-back" data-trace-back>← 목록</button><h2 tabindex="-1">Trace breakdown</h2></div>
+      <div class="trace-detail-body"><h3>${esc(item.title)}</h3><p class="trace-model">${esc(item.model)}</p>
+      <dl class="trace-kpis"><div><dt>${benchmark ? "End-to-end" : "Round trip"}</dt><dd>${ms(item.e2e)}</dd></div>
+      <div><dt>TTFT</dt><dd>${ms(item.ttft)}</dd></div></dl>
+      ${durations}<p class="trace-id">${benchmark ? "Trace ID" : "Request ID"} <code>${esc(item.id)}</code></p>${action}</div>`;
+  }
+
+  function paintOverview(node, key, run, data, focus) {
+    const detail = state.detail;
+    const gateway = (detail.slow_gateway || []).map(r => ({
+      id:String(r.id), title:"Request #" + r.id, subtitle:(r.failed ? "오류" : "완료") + " · " + new Date(r.at*1000).toLocaleTimeString("ko-KR"),
+      model:r.model, e2e:r.ms, ttft:null
+    }));
+    const baseline = (data?.slow || []).map(r => ({
+      id:r.baseline.trace, title:r.question || r.case, subtitle:r.case, model:data.baseline_model || run.model,
+      e2e:r.baseline.e2e, ttft:r.ttft, sample:r
+    }));
+    const entry = history.state?.ioTrace;
+    const requested = entry?.key === key ? entry.source : sourcesByTarget.get(detail.target.id);
+    const source = gateway.length && (requested === "Gateway" || !baseline.length) ? "Gateway" : "Benchmark";
+    const items = source === "Gateway" ? gateway : baseline;
+    const field = source === "Benchmark" ? "trace" : "gateway";
+    const selection = selections.get(key) || {};
+    const isDetail = entry?.key === key && entry.source === source && items.some(r=>r.id === entry.id);
+    const active = items.find(r => r.id === (isDetail ? entry.id : selection[field])) || items[0];
+    if (isDetail && selection[field] !== active.id) selections.set(key,{...selection,[field]:active.id});
+    node.dataset.screen = isDetail ? "detail" : "list";
+    const context = source === "Gateway" ? `최근 100건 이내 · 왕복 지연순${detail.target.demo ? " · 합성 데모" : ""}`
+      : run ? `${modeName(run)} · ${node.dataset.repeat}회차 · 기준 요청 ${data?.count ?? 0}건` : "기준 요청 기록 없음";
+    const switches = gateway.length && baseline.length ? `<div class="trace-sources">${["Benchmark","Gateway"].map(s =>
+      `<button data-trace-source="${s}" aria-pressed="${s===source}">${s}</button>`).join("")}</div>` : "";
+    const rows = items.map(r=>`<tr data-row-id="${esc(r.id)}" class="${r===active?"current":""}"><td>
+      <button type="button" data-trace-id="${esc(r.id)}" aria-pressed="${r===active}"><strong>${esc(r.title)}</strong>
+      <small>${esc(r.subtitle)} · ${esc(r.model)}</small></button></td>
+      <td>${numeric(r.ttft)}</td><td>${numeric(r.e2e)}</td></tr>`).join("");
+    node.innerHTML = `<section class="trace-list"><header><h2>Slow requests</h2><p>${context}</p>${switches}</header>
+      ${rows ? `<table aria-label="Slow requests"><thead><tr><th scope="col">Request / Model</th><th scope="col">TTFT <small>ms</small></th><th scope="col" aria-sort="descending">${source==="Gateway"?"RTT":"E2E"} ↓ <small>ms</small></th></tr></thead><tbody>${rows}</tbody></table>`
+      : '<p class="trace-empty">저장된 요청이 없습니다. 비교 실행을 완료하거나 게이트웨이로 요청을 보내세요.</p>'}</section>
+      <section class="trace-detail">${active ? traceDetails(active,run,Number(node.dataset.repeat))
+      : '<header><h2>Trace breakdown</h2></header><p class="trace-empty">요청을 수집하면 구간별 시간이 표시됩니다.</p>'}</section>`;
+    const activeButton = () => node.querySelector(".current [data-trace-id]");
+    node.onclick = event => {
+      const toggle = event.target.closest("[data-trace-source]");
+      if (toggle) {
+        sourcesByTarget.set(detail.target.id,toggle.dataset.traceSource);
+        paintOverview(node,key,run,data);
+        node.querySelector('[data-trace-source][aria-pressed="true"]')?.focus();
+        return;
+      }
+      if (event.target.closest("[data-trace-back]")) { history.back(); return; }
+      const row = event.target.closest("[data-row-id]");
+      if (!row) return;
+      const id = row.dataset.rowId;
+      selections.set(key,{...selection,[field]:id});
+      if (narrow.matches) history.pushState({...history.state, ioTrace:{key,source,id,target:detail.target.id,run:run?.id,repeat:Number(node.dataset.repeat)}}, "");
+      else if (entry?.key === key) history.replaceState({...history.state, ioTrace:{key,source,id,target:detail.target.id,run:run?.id,repeat:Number(node.dataset.repeat)}}, "");
+      paintOverview(node,key,run,data,narrow.matches ? "detail" : "row");
+    };
+    if (focus === "row") activeButton()?.focus();
+    if (focus === "detail") node.querySelector(".trace-detail h2")?.focus();
+  }
+
+  window.addEventListener("popstate", () => {
+    if (state.view === "overview" && document.querySelector(".trace-explorer")) {
+      hydrate(history.state?.ioTrace ? "detail" : "row");
+    }
+  });
+
   function paint(node, key, run, data) {
     const view = node.dataset.reviewView;
     const selected = selections.get(key) || {};
@@ -81,23 +168,13 @@ const requestReview = (() => {
         content += '<p>이 요청에는 반복 문서의 후속 질문을 확인할 근거가 부족합니다. 다른 요청이나 수집된 서빙 지표를 확인하세요.</p>';
       }
       content += `<button class="inline" data-report="${esc(run.id)}" data-report-repeat="${Number(node.dataset.repeat)-1}">이 회차 리포트 →</button>`;
-    } else {
-      const measures = [["요청 발행 지연",sample.dispatch],["문서 검색",sample.stages.retrieve],["프롬프트 구성",sample.stages.build_prompt],[run.mode === "fixture" ? "합성 응답 생성" : "모델 호출 전체",sample.stages.generate]];
-      content = `<label>기준 요청 ${data.count}건 중 완료 시간이 긴 ${data.slow.length}건<select data-review-sample>${data.slow.map(r=>`<option value="${esc(r.baseline.trace)}" ${r===sample?"selected":""}>${esc(r.question || r.case)} · ${ms(r.baseline.e2e)}</option>`).join("")}</select></label>
-        <div class="req-times">${measures.map(([label,value])=>`<div><small>${label}</small><b>${ms(value)}</b></div>`).join("")}</div>
-        <p>요청 시작 기준 · 첫 토큰 ${ms(sample.ttft)} · 완료 ${ms(sample.baseline.e2e)}</p>
-        ${sample.baseline.e2e > 0 && sample.dispatch > sample.baseline.e2e / 2
-          ? `<p class="sub">부하 생성기가 요청을 발행하기까지 완료 시간의 ${Math.round(100 * sample.dispatch / sample.baseline.e2e)}%를 사용했습니다.</p>` : ""}
-        <a class="action-link" href="#pipeline" data-review-pipeline="${esc(run.id)}" data-report-repeat="${Number(node.dataset.repeat)-1}">이 요청의 비교 후보 보기 →</a>`;
     }
     node.innerHTML = `<h2>${title}</h2>${meta}${content}`;
     const update = (field, value) => {
       selections.set(key, {...selected, [field]:value});
       paint(node, key, run, data);
-      node.querySelector(field === "trace" ? "[data-review-sample]" : "[data-review-drop]")?.focus();
+      node.querySelector("[data-review-drop]")?.focus();
     };
-    const pick = node.querySelector("[data-review-sample]");
-    if (pick) pick.onchange = () => update("trace", pick.value);
     const drop = node.querySelector("[data-review-drop]");
     if (drop) drop.onchange = () => update("regression", Number(drop.value));
     const configure = node.querySelector("[data-review-config]");
@@ -107,16 +184,21 @@ const requestReview = (() => {
       location.hash = "opt";
     };
   }
-  async function hydrate() {
+  async function hydrate(focus) {
     const node = document.querySelector("[data-review-view]");
     if (!node) return;
     const run = state.detail?.trials.find(r => r.id === node.dataset.reviewRun);
-    if (!run) return;
+    if (!run) {
+      if (node.dataset.reviewView === "overview" && state.detail) paintOverview(node,state.detail.target.id,null,null,focus);
+      return;
+    }
     const url = "/api/reports/" + [state.detail.target.id,run.id,"requests",node.dataset.repeat].map(encodeURIComponent).join("/");
     try {
       if (!results.has(url)) results.set(url, api(url));
       const data = await results.get(url);
-      if (node.isConnected) paint(node, url, run, data);
+      if (!node.isConnected) return;
+      if (node.dataset.reviewView === "overview") paintOverview(node,url,run,data,focus);
+      else paint(node,url,run,data);
     } catch (e) {
       results.delete(url);
       if (node.isConnected) node.textContent = "요청 기록 조회 실패 · " + e.message;

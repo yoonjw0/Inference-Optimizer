@@ -25,7 +25,7 @@ const state = {
   agent: null,
 };
 const views = {
-  overview: ["대시보드", "서빙 인프라의 연결 상태와 주요 성능 지표"],
+  overview: ["대시보드", "요청별 응답 시간과 Trace"],
   pipeline: ["최적화 파이프라인", "계획한 기법, 진행 중인 비교와 검토할 판정"],
   activity: ["활동 기록", "선택한 서빙 대상의 비교 실행, 정책 변경과 운영 메모"],
   evidence: ["응용 품질 비교", "출장·설비 샘플의 CPU 실측과 요청별 판정 근거"],
@@ -113,6 +113,8 @@ async function sync() {
   state.recipes = data.recipes || [];
   state.poll = data.poll_seconds;
   state.agent = data.agent_model;
+  if (!state.loaded && state.view === "overview" && history.state?.ioTrace?.target)
+    state.selected = history.state.ioTrace.target;
   if (!state.rows.some((r) => r.target.id === state.selected))
     state.selected = state.rows[0]?.target.id || "";
   const d = state.selected ? await api("/api/targets/" + state.selected) : null;
@@ -577,6 +579,7 @@ function gatewayPanel() {
 }
 function render() {
   document.body.dataset.view = state.view;
+  $("#dashboardTarget")?.remove();
   const group = sectionMenu(state.view);
   const description = views[state.view][1];
   $("#demo").hidden = !["overview","fleet"].includes(state.view) || state.rows.some((r) => r.target.demo) || (state.loaded && !state.rows.length && state.view === "overview");
@@ -606,8 +609,11 @@ function render() {
         )
         .join("")}</select></label>`
     : "";
+  if (state.view === "overview" && state.detail) {
+    $("#add").insertAdjacentHTML("beforebegin", `<div id="dashboardTarget">${context}</div>`);
+  }
   const body = {
-    health: () => state.detail ? context + `<div class="grid"><div>${signalView()}${modelPanel}</div><div>${telemetry()}${attentionPanel()}</div></div>` : setup,
+    health: () => state.detail ? context + `<div class="overview-lead">${signalView()}<section class="panel scope-metrics">${moduleHead("서빙 현황")}${cards()}</section></div><div class="grid"><div>${modelPanel}</div><div>${telemetry()}${attentionPanel()}</div></div>` : setup,
     notes: () => workspace.activity(context, true),
     "access-settings": () => workspace.accessSettings(),
     pipeline: () => workspace.pipeline(context),
@@ -618,8 +624,7 @@ function render() {
     settings: () => workspace.settings(),
     overview: () =>
       state.detail
-        ? `<div class="overview-lead">${signalView()}<section class="panel scope-metrics">${moduleHead("서빙 현황")}${cards()}</section></div>
-          ${workspace.dashboard(state.detail)}<div class="grid"><div>${attentionPanel()}${modelPanel}</div><div>${inventory}${telemetry()}</div></div>`
+        ? `${workspace.dashboard(state.detail)}<div class="grid"><div>${attentionPanel()}${modelPanel}</div><div>${inventory}${telemetry()}</div></div>`
         : setup,
     fleet: () =>
       `<div class="grid inventory"><div>${inventory}</div><div>${detailPanel()}${state.detail ? telemetry() : ""}</div></div>`,

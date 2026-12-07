@@ -594,3 +594,57 @@ main .titlebar h1 {
 .trace-arm, .trace-question { overflow-wrap: anywhere; }
 .trace-arm .detailrow strong, .trace-arm pre { white-space: pre-wrap; min-width: 0; }
 .trace-arm summary { cursor: pointer; }
+
+.trace-explorer {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:20px}
+.trace-explorer section {min-width:0;background:white;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.trace-explorer header,.trace-detail-head {padding:17px 20px;border-bottom:1px solid var(--rule)}
+.trace-explorer h2 {font-size:18px;letter-spacing:-.025em}
+.trace-explorer header p,.trace-model,.trace-id,.trace-empty {color:var(--muted);font-size:13px}
+.trace-explorer header p {margin:3px 0 0}
+.trace-list table {width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;font-variant-numeric:tabular-nums}
+.trace-list th,.trace-list td {padding:10px 12px;text-align:right}
+.trace-list th {background:#f7f9fc;color:var(--muted);font-size:12px;font-weight:570}
+.trace-list th small {font-weight:400}
+.trace-list th:first-child,.trace-list td:first-child {text-align:left;width:64%;padding-left:20px}
+.trace-list tr+tr {border-top:1px solid var(--rule)}
+.trace-list tbody tr {cursor:pointer}
+.trace-list tr.current {box-shadow:inset 3px 0 var(--accent);background:#edf4ff}
+.trace-list tbody tr:hover {background:#f1f5fb}
+.trace-list td:last-child {font-weight:660}
+.trace-list td button {display:block;text-align:left;width:100%;padding:3px 0;line-height:1.4}
+.trace-list td strong,.trace-list td small {display:block;overflow-wrap:anywhere}
+.trace-list td small {font-size:11px;color:var(--muted);margin-top:3px}
+.trace-detail-body {padding:16px 20px}
+.trace-detail h3 {font-size:16px;overflow-wrap:anywhere}
+.trace-model,.trace-id {overflow-wrap:anywhere}
+.trace-kpis {display:flex;gap:30px;margin:16px 0 18px}
+.trace-kpis dt,.trace-stage {font-size:12px;color:var(--muted)}
+.trace-kpis dd {margin:2px 0;font-size:20px;font-weight:650;letter-spacing:-.035em}
+.trace-stage {display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:4px;margin:10px 0}
+.trace-stage strong {font-variant-numeric:tabular-nums;color:var(--ink);font-weight:550}
+.trace-track {grid-column:1/-1;background:#edf0f5;height:4px;border-radius:4px;overflow:hidden}
+.trace-track i {display:block;height:100%;background:var(--accent)}
+.trace-id {font-size:11px;margin:15px 0 8px}
+.trace-empty {padding:20px}
+.trace-back {display:none}
+.trace-sources {display:flex;gap:6px;margin-top:10px}
+.trace-sources button {padding:4px 9px;border:1px solid var(--rule);border-radius:5px;font-size:12px}
+.trace-sources [aria-pressed=true] {background:var(--tint);color:var(--accent)}
+@media(max-width:800px){
+  .trace-explorer {grid-template-columns:minmax(0,1fr)}
+  .trace-explorer[data-screen=list] .trace-detail,.trace-explorer[data-screen=detail] .trace-list {display:none}
+  #body:has(.trace-explorer[data-screen=detail]) > :not(.trace-explorer) {display:none}
+  .trace-detail-head {display:flex;align-items:center;gap:14px}
+  .trace-back {display:inline-flex;align-items:center;color:var(--accent);min-height:40px}
+  .trace-list th,.trace-list td {padding:9px 6px}
+  .trace-list td:first-child,.trace-list th:first-child {padding-left:14px;width:55%}
+  .trace-list th small {display:block}
+}
+
+
+#dashboardTarget .target-picker {margin:0;font-size:12px}
+#dashboardTarget select {max-width:min(45vw,290px);margin:0}
+@media(max-width:800px){
+  main:has(.trace-explorer[data-screen=detail]) > :is(.titlebar,#sectionMenu){display:none}
+  main:has(.trace-explorer[data-screen=detail]) .trace-explorer{margin-top:16px}
+}
