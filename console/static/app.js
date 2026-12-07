@@ -25,21 +25,21 @@ const state = {
   agent: null,
 };
 const views = {
-  overview: ["대시보드", "요청별 응답 시간과 Trace"],
-  pipeline: ["최적화 파이프라인", "계획한 기법, 진행 중인 비교와 검토할 판정"],
-  activity: ["활동 기록", "선택한 엔드포인트의 비교 실행, 정책 변경과 운영 메모"],
-  evidence: ["응용 품질 비교", "출장·설비 샘플의 CPU 실측과 요청별 판정 근거"],
-  reports: ["성능 리포트", "동일 워크로드에서 측정한 지연·처리량과 응답 품질"],
-  integrations: ["연동", "추론 서버, 모델 API와 외부 클라이언트 연결"],
-  settings: ["설정", "시작 화면, 자동 갱신과 콘솔 접속 설정"],
-  health: ["Serving Health", "엔드포인트별 자원 사용량, 모델 응답 및 대기 요청"],
-  notes: ["Operator Notes", "선택한 엔드포인트에 남긴 운영 메모"],
-  "access-settings": ["Access", "현재 탭의 운영 토큰과 서버 연결 정보"],
-  fleet: ["Endpoints", "엔드포인트별 연결 정보와 하드웨어 구성"],
-  models: ["모델 벤치마크", "모델별 공개 평가 결과와 내 서빙 환경의 관측값"],
-  opt: ["비교 실행", "엔드포인트별 병목 진단 및 설정 비교"],
-  wiki: ["기술 백서", "추론 엔진의 동작 원리, 구성별 적용 절차와 검증 기록"],
-  mcp: ["MCP 연결", "외부 클라이언트에서 사용할 연결 주소와 조회 도구"],
+  overview: "대시보드",
+  pipeline: "최적화 파이프라인",
+  activity: "활동 기록",
+  evidence: "응용 품질 비교",
+  reports: "성능 리포트",
+  integrations: "연동",
+  settings: "설정",
+  health: "Serving Health",
+  notes: "Operator Notes",
+  "access-settings": "Access",
+  fleet: "Endpoints",
+  models: "모델 벤치마크",
+  opt: "비교 실행",
+  wiki: "기술 백서",
+  mcp: "MCP 연결",
 };
 // Route keys stay stable so saved links and workspace preferences continue to work.
 const navigation = [
@@ -142,7 +142,7 @@ const inline = (op, label) =>
 function list() {
   if (!state.rows.length)
     return empty(
-      "추론 서버나 모델 API를 등록하면 모델과 연결 상태가 여기에 표시됩니다.",
+      "등록된 엔드포인트가 없습니다.",
     );
   return state.rows
     .map(
@@ -263,7 +263,7 @@ function telemetry() {
   return (
     '<section class="panel">' +
     moduleHead("리소스 모니터링", "<small>" + esc(t?.name || "") + "</small>") +
-    (t ? lines : empty("엔드포인트를 선택하면 수집된 리소스를 확인할 수 있습니다.")) +
+    (t ? lines : empty("엔드포인트를 선택하세요.")) +
     (s.issues?.length
       ? '<p class="micro warn">' + esc(s.issues.join(" / ")) + "</p>"
       : "") +
@@ -404,7 +404,7 @@ function trialPanel() {
       .join("") +
     (d.trials?.length
       ? ""
-      : empty("판정서와 통과한 GPU 구성은 비교가 끝나면 여기에 표시됩니다.")) +
+      : empty("비교 실행 기록이 없습니다.")) +
     "</section>"
   );
 }
@@ -559,7 +559,7 @@ function gatewayPanel() {
     moduleHead("모델별 출력 정책") +
     (Object.entries(d.policies)
       .map(([m, c]) => row(esc(m), "출력 한도 " + c))
-      .join("") || empty("설정한 출력 한도가 없어요.")) +
+      .join("") || empty("설정된 출력 한도가 없습니다.")) +
     (d.changes.length
       ? "<h3>최근 변경</h3>" +
         d.changes
@@ -581,12 +581,11 @@ function render() {
   document.body.dataset.view = state.view;
   $("#dashboardTarget")?.remove();
   const group = sectionMenu(state.view);
-  const description = views[state.view][1];
   $("#demo").hidden = !["overview","fleet"].includes(state.view) || state.rows.some((r) => r.target.demo) || (state.loaded && !state.rows.length && state.view === "overview");
   $("#add").hidden = !["fleet","overview"].includes(state.view) || (state.loaded && !state.rows.length && state.view === "overview");
   $("#heading").textContent = group.label;
-  $("#description").textContent = description;
-  document.title = group.label + " · " + (group.pages.find(([id])=>id===state.view)?.[1] || views[state.view][0]) + " · Inference-Optimizer";
+  $("#description").textContent = "";
+  document.title = group.label + " · " + (group.pages.find(([id])=>id===state.view)?.[1] || views[state.view]) + " · Inference-Optimizer";
   const wiki = state.view === "wiki";
   $("#clock").hidden = wiki;
   if (wiki) {
@@ -596,9 +595,8 @@ function render() {
   }
   const inventory = `<section class="panel">${moduleHead("Endpoints", state.view === "overview" ? inline("fleet", "관리 →") : "")}${list()}</section>`;
   const setup = `<section class="setup"><div><h2>추론 서버 또는 모델 API 연결</h2>
-    <p>사용 중인 추론 서버나 모델 API에서 수집을 시작하세요.</p>
     <button class="light" data-op="register">엔드포인트 등록 →</button></div>
-    <div class="setup-demo"><h3>샘플 환경 둘러보기</h3><p>합성 A100 서버와 모델 2개로 병목을 진단하고,<br>CPU에서 설정 비교부터 판정서 확인까지 체험</p>
+    <div class="setup-demo"><h3>CPU 데모</h3><p>A100 지표는 합성 데이터입니다. 설정 비교는 CPU에서 실행합니다.</p>
     <button class="inline" data-op="demo">데모 연결 →</button></div></section>`;
   const modelPanel = `<section class="panel">${moduleHead("서빙 모델")}${models()}</section>`;
   const context = state.rows.length
@@ -721,8 +719,7 @@ function chatRender() {
           "</div>",
       )
       .join("") ||
-    `<div class="chat-welcome"><span class="chat-mark">${workspaceIcon()}</span><h3>${state.selected?"어떤 상태를 확인할까요?":"엔드포인트를 연결하세요"}</h3>
-      <p>${state.selected?esc(state.detail?.target.name || "")+"의 관측값으로 병목과 비교할 설정을 확인하세요.":"추론 서버 또는 모델 API를 연결하면 이곳에서 진단을 시작할 수 있어요."}</p>
+    `<div class="chat-welcome"><span class="chat-mark">${workspaceIcon()}</span><h3>${state.selected?esc(state.detail?.target.name || "엔드포인트 진단"):"연결된 엔드포인트가 없습니다."}</h3>
       ${state.selected?"":'<a href="#integrations" id="chatConnect">연동 열기 →</a>'}</div>`;
   $("#chips").innerHTML = state.selected
     ? ["병목 진단", "GPU 사양", "출력 한도 512 적용"]
@@ -880,7 +877,7 @@ document.addEventListener("click", async (e) => {
       });
       m.job = job.id;
       m.content +=
-        "\n비교 실행을 시작했어요. 완료 후 성능 리포트에서 판정서를 확인하세요.";
+        "\n비교 실행을 시작했습니다. 완료된 결과는 성능 리포트에 저장됩니다.";
       location.hash = "opt";
       await sync();
       return;
