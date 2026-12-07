@@ -7,7 +7,7 @@
 검색할 문서는 `--corpus`로, 정답표는 그 폴더 밖의 JSONL 파일로 두고 `--cases`로 지정하세요. 다음은 출장 규정의 금액과 출처를 함께 검증하는 한 문항입니다.
 
 ~~~json
-{"id":"내규-01","question":"TRV00의 숙박한도 값은?","query":"TRV00V0","answer":"80000원","source":"TRV00V0.md"}
+{"id":"내규-01","question":"서울 출장 때 숙박비는 1박에 얼마까지 쓸 수 있나요?","query":"TRV00V0","answer":"80000원","source":"TRV00V0.md"}
 ~~~
 
 | 입력 | 작성 방법 |
