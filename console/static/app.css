@@ -646,3 +646,5 @@ button:not(:disabled):active { translate:0 1px; }
 .score-legend { display:flex; gap:18px; flex-wrap:wrap; }
 .score-legend span::before { content:""; display:inline-block; width:7px; height:7px; margin-right:4px; border:1.5px solid var(--accent); border-radius:50%; background:white; }
 .score-legend span:last-child::before {background:var(--accent);}
+
+#description:empty { display: none; }
