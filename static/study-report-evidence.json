@@ -1,0 +1,205 @@
+{
+  "caption-cache": {
+    "as_is": {
+      "requests": 6,
+      "valid": 6,
+      "calls": {
+        "answer": 6,
+        "describe_image": 4
+      },
+      "model_ms": 1947.5,
+      "median_e2e_ms": 336.3,
+      "image_ms": 285.5,
+      "errors": 0
+    },
+    "to_be": {
+      "requests": 6,
+      "valid": 6,
+      "calls": {
+        "answer": 6,
+        "describe_image": 2
+      },
+      "model_ms": 1993.3,
+      "median_e2e_ms": 330.5,
+      "image_ms": 176.5,
+      "errors": 0
+    },
+    "verdict": "candidate_passed_sample",
+    "change": "caption-cache",
+    "workload_sha256": "8203ef4cbabd88e7c413936f53cc7cc11b61e099f55cf5ce100fa690c515d882"
+  },
+  "caption-prompt": {
+    "as_is": {
+      "requests": 6,
+      "valid": 2,
+      "calls": {
+        "answer": 6,
+        "describe_image": 4
+      },
+      "model_ms": 1478.3,
+      "median_e2e_ms": 245.9,
+      "image_ms": 79.1,
+      "errors": 0
+    },
+    "to_be": {
+      "requests": 6,
+      "valid": 6,
+      "calls": {
+        "answer": 6,
+        "describe_image": 4
+      },
+      "model_ms": 1767.1,
+      "median_e2e_ms": 301.1,
+      "image_ms": 240.1,
+      "errors": 0
+    },
+    "verdict": "candidate_passed_sample",
+    "change": "caption-prompt",
+    "workload_sha256": "8203ef4cbabd88e7c413936f53cc7cc11b61e099f55cf5ce100fa690c515d882"
+  },
+  "quantization": [
+    {
+      "name": "shared-text-holdout",
+      "n": 6,
+      "baseline": 3,
+      "candidate": 2,
+      "regressions": 1,
+      "verdict": "reject"
+    },
+    {
+      "name": "field-v2",
+      "n": 12,
+      "baseline": 3,
+      "candidate": 2,
+      "regressions": 3,
+      "verdict": "reject"
+    },
+    {
+      "name": "office-v3",
+      "n": 32,
+      "baseline": 5,
+      "candidate": 2,
+      "regressions": 5,
+      "verdict": "reject"
+    },
+    {
+      "name": "team-v1",
+      "n": 20,
+      "baseline": 0,
+      "candidate": 0,
+      "regressions": 0,
+      "verdict": "hold"
+    }
+  ],
+  "native": [
+    {
+      "device": "Apple M3 CPU",
+      "server": "llama.cpp b13024",
+      "points": [
+        {
+          "name": "cold",
+          "ms": 2026.784,
+          "cached": 0,
+          "evaluated": 492
+        },
+        {
+          "name": "warm_seed",
+          "ms": 201.265,
+          "cached": 484,
+          "evaluated": 2
+        },
+        {
+          "name": "warm_reuse",
+          "ms": 79.207,
+          "cached": 484,
+          "evaluated": 4
+        },
+        {
+          "name": "rotated",
+          "ms": 7979.243,
+          "cached": 0,
+          "evaluated": 578
+        }
+      ]
+    },
+    {
+      "device": "Apple M3 Metal",
+      "server": "llama.cpp b13024",
+      "points": [
+        {
+          "name": "cold",
+          "ms": 265.803,
+          "cached": 0,
+          "evaluated": 492
+        },
+        {
+          "name": "warm_seed",
+          "ms": 41.92,
+          "cached": 484,
+          "evaluated": 2
+        },
+        {
+          "name": "warm_reuse",
+          "ms": 284.801,
+          "cached": 484,
+          "evaluated": 4
+        },
+        {
+          "name": "rotated",
+          "ms": 589.004,
+          "cached": 0,
+          "evaluated": 578
+        }
+      ]
+    }
+  ],
+  "fixture": {
+    "verdict": "inconclusive",
+    "pairs": [
+      {
+        "name": "prefix/r1",
+        "n": 30,
+        "regressions": 0,
+        "reasons": [
+          "fixture_only",
+          "baseline_unusable",
+          "missing_ttft",
+          "objective_unavailable"
+        ]
+      },
+      {
+        "name": "prefix/r2",
+        "n": 30,
+        "regressions": 0,
+        "reasons": [
+          "fixture_only",
+          "baseline_unusable",
+          "missing_ttft",
+          "objective_unavailable"
+        ]
+      },
+      {
+        "name": "rotated/r1",
+        "n": 30,
+        "regressions": 0,
+        "reasons": [
+          "fixture_only",
+          "baseline_unusable",
+          "missing_ttft",
+          "objective_unavailable"
+        ]
+      },
+      {
+        "name": "rotated/r2",
+        "n": 30,
+        "regressions": 0,
+        "reasons": [
+          "fixture_only",
+          "baseline_unusable",
+          "missing_ttft",
+          "objective_unavailable"
+        ]
+      }
+    ]
+  }
+}

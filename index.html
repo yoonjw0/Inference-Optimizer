@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Inference-Optimizer · 서빙 관제</title>
+    <link rel="stylesheet" href="./static/app.css" />
+    <link rel="stylesheet" href="./static/wiki.css" />
+    <script src="./static/benchmark-chart.js?v=bench-review-3" defer></script>
+    <script src="./static/benchmark-evidence.js?v=bench-review-2" defer></script>
+    <script src="./static/benchmark.js?v=bench-review-2" defer></script>
+    <script src="./static/wiki.js" defer></script>
+    <link rel="stylesheet" href="./static/workspace.css" />
+    <link rel="stylesheet" href="./static/benchmark-evidence.css?v=bench-review-2" />
+    <script src="./static/request-review.js?v=serving-optimization-1" defer></script>
+    <script src="./static/workspace.js?v=optimization-report-1" defer></script>
+    <script src="./static/service-examples.js" defer></script>
+    <script src="./static/services.js" defer></script>
+    <link rel="stylesheet" href="./static/serving-optimization.css?v=2" />
+    <script src="./static/serving-optimization.js?v=3" defer></script>
+    <link rel="stylesheet" href="./static/optimization-report.css?v=1" />
+    <script src="./static/optimization-report.js?v=1" defer></script>
+    <script src="./static/embedding-report.js?v=1" defer></script>
+    <script src="./static/llm-report.js?v=2" defer></script>
+    <link rel="stylesheet" href="./static/study-report.css?v=1" />
+    <script src="./static/study-report.js?v=1" defer></script>
+    <script src="./static/snapshot.js" defer></script>
+    <script src="./static/app.js?v=study-report-1800" defer></script>
+  </head>
+  <body><div style="position:fixed;bottom:8px;right:8px;z-index:20;background:#f1f5f9;color:#334155;padding:5px 8px;border-radius:4px;font:11px system-ui;pointer-events:none">Presentation snapshot · Read only</div>
+    <a class="skip-console" href="#body">본문으로 건너뛰기</a>
+    <header class="mobile-bar"><a href="#overview">Inference-Optimizer</a><button id="menuToggle" aria-label="메뉴 열기" aria-controls="sidebar" aria-expanded="false"><i class="ui-icon" style="--glyph:url(./static/assets/icons/menu.svg)" aria-hidden="true"></i></button></header>
+    <button id="menuBackdrop" aria-label="메뉴 닫기" hidden></button>
+    <aside id="sidebar">
+      <a class="wordmark" href="#overview"><span class="brand-icon"><i class="ui-icon" style="--glyph:url(./static/assets/icons/activity.svg)" aria-hidden="true"></i></span><span>Inference-Optimizer</span></a>
+      <nav id="mainMenu" aria-label="Main menu" lang="en"></nav>
+    </aside>
+    <main class="wrap">
+      <div class="titlebar">
+        <div>
+          <h1 id="heading">Dashboard</h1>
+          <p id="description"></p>
+        </div>
+        <div class="actions">
+          <button id="demo" class="quiet">데모 연결</button
+          ><button id="add" class="primary"><i class="ui-icon" style="--glyph:url(./static/assets/icons/plus.svg)" aria-hidden="true"></i>엔드포인트 등록</button>
+        </div>
+      </div>
+      <nav id="sectionMenu" aria-label="Section navigation" lang="en"></nav>
+      <div id="error" role="alert" hidden></div>
+      <section id="body" tabindex="-1" aria-label="콘솔 작업 영역"></section>
+      <footer><span>Inference-Optimizer</span><span id="clock"></span></footer>
+    </main>
+    <button id="launcher" aria-label="진단 채팅 열기" title="진단 채팅" aria-expanded="false" aria-controls="chat"><i class="ui-icon" style="--glyph:url(./static/assets/icons/messages-square.svg)" aria-hidden="true"></i></button>
+    <aside id="chat" hidden role="dialog" aria-label="진단 대화">
+      <div class="chathead">
+        <div class="assistant-id">
+          <i class="mark"></i>
+          <div><strong>진단 어시스턴트</strong><small id="chatMode">서빙 진단</small></div>
+        </div>
+        <button id="closeChat" aria-label="채팅 닫기"><i class="ui-icon" style="--glyph:url(./static/assets/icons/x.svg)" aria-hidden="true"></i></button>
+      </div>
+      <div class="scope">
+        <label>Endpoint<select id="chatTarget"></select></label
+        ><label>모델<select id="chatModel"></select></label>
+      </div>
+      <div id="thread" aria-live="polite"></div>
+      <div id="chips"></div>
+      <form id="ask">
+        <input
+          id="question"
+          aria-label="에이전트에게 질문"
+          placeholder="선택한 모델에 대해 질문하세요"
+          maxlength="4000"
+          required
+        /><button aria-label="전송"><i class="ui-icon" style="--glyph:url(./static/assets/icons/arrow-up.svg)" aria-hidden="true"></i></button>
+      </form>
+    </aside>
+    <dialog id="register">
+      <form id="regform">
+        <div class="dialogtitle">
+          <h2>엔드포인트 등록</h2>
+          <button type="button" data-close aria-label="닫기"><i class="ui-icon" style="--glyph:url(./static/assets/icons/x.svg)" aria-hidden="true"></i></button>
+        </div>
+        <label
+          >연결 유형<select name="kind">
+            <option value="server">추론 서버</option>
+            <option value="api">모델 API</option>
+          </select></label
+        ><label
+          >표시 이름<input
+            name="name"
+            placeholder="예: Seoul GPU 01"
+            required
+            maxlength="80" /></label
+        ><label
+          >API Base URL<input
+            name="base"
+            type="url"
+            placeholder="http://gpu-01:8000/v1"
+            required
+        /></label>
+        <div class="pair">
+          <label
+            >API 규격<select name="provider">
+              <option value="openai">OpenAI 호환</option>
+              <option value="anthropic">Anthropic</option>
+            </select></label
+          ><label
+            >인증 연결 별칭<input
+              name="credential"
+              placeholder="예: production"
+          /></label>
+        </div>
+        <details open id="exporters">
+          <summary>호스트 수집기</summary>
+          <label class="check"
+            ><input type="checkbox" name="auto_exporters" checked /> 같은
+            호스트의 표준 포트 9100·9400 자동 수집</label
+          ><label
+            >Node Exporter URL<input
+              name="node"
+              type="url"
+              placeholder="http://gpu-01:9100/metrics" /></label
+          ><label
+            >DCGM Exporter URL<input
+              name="gpu"
+              type="url"
+              placeholder="http://gpu-01:9400/metrics"
+          /></label>
+        </details>
+        <label
+          >게이트웨이 출력 토큰 필드<select name="token_field">
+            <option>max_completion_tokens</option>
+            <option>max_tokens</option>
+          </select></label
+        >
+        <p id="regerr" class="errtext"></p>
+        <button class="primary wide" type="submit">등록하고 수집</button>
+      </form>
+    </dialog>
+    <dialog id="access">
+      <form id="authform">
+        <div class="dialogtitle">
+          <h2>접속 설정</h2>
+          <button type="button" data-close aria-label="닫기"><i class="ui-icon" style="--glyph:url(./static/assets/icons/x.svg)" aria-hidden="true"></i></button>
+        </div>
+        <label
+          >운영 토큰<input type="password" id="authvalue" autocomplete="off"
+        /></label>
+        <p>현재 탭에서만 사용합니다.</p>
+        <button class="primary wide">연결</button>
+      </form>
+    </dialog>
+    <dialog id="info">
+      <div class="dialogtitle">
+        <h2 id="infoTitle"></h2>
+        <button data-close aria-label="닫기"><i class="ui-icon" style="--glyph:url(./static/assets/icons/x.svg)" aria-hidden="true"></i></button>
+      </div>
+      <div id="infoBody"></div>
+    </dialog>
+  </body>
+</html>

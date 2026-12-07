@@ -1,0 +1,179 @@
+{
+  "models": {
+    "text": {
+      "name": "qwen-policy",
+      "base": "http://127.0.0.1:8791/v1"
+    },
+    "vision": {
+      "name": "smolvlm-inspection",
+      "base": "http://127.0.0.1:8792/v1"
+    },
+    "qa": {
+      "name": "Qwen/Qwen3-32B-AWQ",
+      "base": "http://127.0.0.1:8000/v1"
+    },
+    "multimodal": {
+      "name": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "base": "http://127.0.0.1:8000/v1"
+    }
+  },
+  "paths": {
+    "rag": {
+      "qa": "문서 질의",
+      "multimodal": "이미지 질의"
+    },
+    "policy-qa": {
+      "text": "답변 생성",
+      "vision": "사진 첨부 시 판독"
+    },
+    "inspection": {
+      "text": "답변 생성",
+      "vision": "사진 판독"
+    }
+  },
+  "cases": [
+    {
+      "agent": "policy-qa",
+      "case_id": "B-P01",
+      "baseline": {
+        "trace_id": "ebe574499241482aa49bea834481f68e",
+        "status": "correct"
+      },
+      "candidate": {
+        "trace_id": "fad781dc862e46e18edc72a972fe8e88",
+        "status": "incorrect"
+      },
+      "regression": true
+    },
+    {
+      "agent": "policy-qa",
+      "case_id": "B-P02",
+      "baseline": {
+        "trace_id": "779a2962e624447884ca9e10a266987d",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "8d5b4e2f40c644278445a832a7526b95",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "agent": "policy-qa",
+      "case_id": "B-P03",
+      "baseline": {
+        "trace_id": "3c6a06a5c2b645029e800bc62201ae6e",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "16738dde5553479db8c60b0af72d7abc",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "agent": "policy-qa",
+      "case_id": "B-P04",
+      "baseline": {
+        "trace_id": "9fe069c9b027408e9aafb995ea75a6df",
+        "status": "fault_contained"
+      },
+      "candidate": {
+        "trace_id": "46b8d0eeee0544e8a1a40677fa8c1144",
+        "status": "fault_contained"
+      },
+      "regression": false
+    },
+    {
+      "agent": "inspection",
+      "case_id": "B-I01",
+      "baseline": {
+        "trace_id": "6623f2f66ef844a7a165e6cb1320de6e",
+        "status": "correct"
+      },
+      "candidate": {
+        "trace_id": "149783c4681d4e7994c77e32241f557f",
+        "status": "correct"
+      },
+      "regression": false
+    },
+    {
+      "agent": "inspection",
+      "case_id": "B-I02",
+      "baseline": {
+        "trace_id": "5e4af41c91cb40d18556d08a798a8612",
+        "status": "correct"
+      },
+      "candidate": {
+        "trace_id": "250083361baa403a9cd71f59ae2d41e4",
+        "status": "correct"
+      },
+      "regression": false
+    },
+    {
+      "agent": "inspection",
+      "case_id": "B-I03",
+      "baseline": {
+        "trace_id": "a1dd4b9c16f344e1a0dbf1c5b5dfcf35",
+        "status": "incorrect"
+      },
+      "candidate": {
+        "trace_id": "bc798d3e8e54474e9010f1460b28c541",
+        "status": "incorrect"
+      },
+      "regression": false
+    },
+    {
+      "agent": "inspection",
+      "case_id": "B-I04",
+      "baseline": {
+        "trace_id": "0c7eaca9f76344639664b5e85692d08e",
+        "status": "fault_contained"
+      },
+      "candidate": {
+        "trace_id": "defd01a0cd9b434bba1cafe73f552a1b",
+        "status": "fault_contained"
+      },
+      "regression": false
+    },
+    {
+      "agent": "inspection",
+      "case_id": "B-I05",
+      "baseline": {
+        "trace_id": "8605fe18dde44ccb9f28ee8d5dc9db64",
+        "status": "fault_contained"
+      },
+      "candidate": {
+        "trace_id": "d958b417fdff49cb992fa0c2da8fbf7b",
+        "status": "fault_contained"
+      },
+      "regression": false
+    }
+  ],
+  "cache": {
+    "as_is": {
+      "requests": 6,
+      "valid": 6,
+      "calls": {
+        "answer": 6,
+        "describe_image": 4
+      },
+      "model_ms": 1947.5,
+      "median_e2e_ms": 336.3,
+      "image_ms": 285.5,
+      "errors": 0
+    },
+    "to_be": {
+      "requests": 6,
+      "valid": 6,
+      "calls": {
+        "answer": 6,
+        "describe_image": 2
+      },
+      "model_ms": 1993.3,
+      "median_e2e_ms": 330.5,
+      "image_ms": 176.5,
+      "errors": 0
+    }
+  }
+}

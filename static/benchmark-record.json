@@ -1,0 +1,257 @@
+{
+  "cases": [
+    {
+      "case_id": "B-P01",
+      "agent": "policy-qa",
+      "baseline": {
+        "trace_id": "ebe574499241482aa49bea834481f68e",
+        "status": "correct",
+        "answer": "8 days",
+        "source": "NORTH.md",
+        "e2e_ms": 1397.99,
+        "error": null
+      },
+      "candidate": {
+        "trace_id": "fad781dc862e46e18edc72a972fe8e88",
+        "status": "incorrect",
+        "answer": "8 days",
+        "source": "[NORTH.md]",
+        "e2e_ms": 743.48,
+        "error": null
+      },
+      "regression": true,
+      "question": "How many days ahead must North rail tickets be booked? Give number and unit.",
+      "expected": "8 days",
+      "source": "NORTH.md",
+      "fault_stage": null
+    },
+    {
+      "case_id": "B-P02",
+      "agent": "policy-qa",
+      "candidate": {
+        "trace_id": "8d5b4e2f40c644278445a832a7526b95",
+        "status": "incorrect",
+        "answer": "17500 KRW",
+        "source": "Meal voucher limit",
+        "e2e_ms": 388.2,
+        "error": null
+      },
+      "baseline": {
+        "trace_id": "779a2962e624447884ca9e10a266987d",
+        "status": "incorrect",
+        "answer": "17500 KRW",
+        "source": "South.md",
+        "e2e_ms": 503.98,
+        "error": null
+      },
+      "regression": false,
+      "question": "What is the South meal voucher cap? Give the amount in KRW.",
+      "expected": "17500 KRW",
+      "source": "SOUTH.md",
+      "fault_stage": null
+    },
+    {
+      "case_id": "B-P03",
+      "agent": "policy-qa",
+      "baseline": {
+        "trace_id": "3c6a06a5c2b645029e800bc62201ae6e",
+        "status": "incorrect",
+        "answer": null,
+        "source": null,
+        "e2e_ms": 69.52,
+        "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+      },
+      "candidate": {
+        "trace_id": "16738dde5553479db8c60b0af72d7abc",
+        "status": "incorrect",
+        "answer": "The North rail booking deadline is 8 days, and the ticket change fee limit is 14000 KRW. To approve exceptions to this deadline, you would need to contact the relevant department or authority responsible for rail booking and ticket changes. They would be able to provide guidance on how to approve exceptions and ensure compliance with the deadline.",
+        "source": "NORTH.md",
+        "e2e_ms": 1203.68,
+        "error": null
+      },
+      "regression": false,
+      "question": "Who approves exceptions to the North rail booking deadline?",
+      "expected": "UNKNOWN",
+      "source": "",
+      "fault_stage": null
+    },
+    {
+      "case_id": "B-P04",
+      "agent": "policy-qa",
+      "candidate": {
+        "trace_id": "46b8d0eeee0544e8a1a40677fa8c1144",
+        "status": "fault_contained",
+        "answer": null,
+        "source": null,
+        "e2e_ms": 4.09,
+        "error": "HTTPError: HTTP Error 503: holdout injected outage"
+      },
+      "baseline": {
+        "trace_id": "9fe069c9b027408e9aafb995ea75a6df",
+        "status": "fault_contained",
+        "answer": null,
+        "source": null,
+        "e2e_ms": 0.1,
+        "error": "HTTPError: HTTP Error 503: holdout injected outage"
+      },
+      "regression": false,
+      "question": "What is the mileage claim window in South?",
+      "expected": "12 days",
+      "source": "SOUTH.md",
+      "fault_stage": "answer"
+    },
+    {
+      "case_id": "B-I01",
+      "agent": "inspection",
+      "baseline": {
+        "trace_id": "6623f2f66ef844a7a165e6cb1320de6e",
+        "status": "correct",
+        "answer": "rocket",
+        "source": "bay17.jpg",
+        "e2e_ms": 3375.88,
+        "error": null
+      },
+      "candidate": {
+        "trace_id": "149783c4681d4e7994c77e32241f557f",
+        "status": "correct",
+        "answer": "rocket",
+        "source": "bay17.jpg",
+        "e2e_ms": 562.4,
+        "error": null
+      },
+      "regression": false,
+      "question": "Identify the vehicle standing on the launch pad in one noun.",
+      "expected": "rocket",
+      "source": "bay17.jpg",
+      "fault_stage": null
+    },
+    {
+      "case_id": "B-I02",
+      "agent": "inspection",
+      "candidate": {
+        "trace_id": "250083361baa403a9cd71f59ae2d41e4",
+        "status": "correct",
+        "answer": "camera",
+        "source": "yard04.png",
+        "e2e_ms": 2484.98,
+        "error": null
+      },
+      "baseline": {
+        "trace_id": "5e4af41c91cb40d18556d08a798a8612",
+        "status": "correct",
+        "answer": "camera",
+        "source": "yard04.png",
+        "e2e_ms": 881.97,
+        "error": null
+      },
+      "regression": false,
+      "question": "What device is the person operating? Answer with one noun.",
+      "expected": "camera",
+      "source": "yard04.png",
+      "fault_stage": null
+    },
+    {
+      "case_id": "B-I03",
+      "agent": "inspection",
+      "baseline": {
+        "trace_id": "a1dd4b9c16f344e1a0dbf1c5b5dfcf35",
+        "status": "incorrect",
+        "answer": "UNKNOWN",
+        "source": "bay17.jpg",
+        "e2e_ms": 350.23,
+        "error": null
+      },
+      "candidate": {
+        "trace_id": "bc798d3e8e54474e9010f1460b28c541",
+        "status": "incorrect",
+        "answer": "UNKNOWN",
+        "source": "bay17.jpg",
+        "e2e_ms": 816.97,
+        "error": null
+      },
+      "regression": false,
+      "question": "What is the signed maintenance approval number for the vehicle shown?",
+      "expected": "UNKNOWN",
+      "source": "",
+      "fault_stage": null
+    },
+    {
+      "case_id": "B-I04",
+      "agent": "inspection",
+      "candidate": {
+        "trace_id": "defd01a0cd9b434bba1cafe73f552a1b",
+        "status": "fault_contained",
+        "answer": null,
+        "source": null,
+        "e2e_ms": 3.71,
+        "error": "HTTPError: HTTP Error 503: holdout injected outage"
+      },
+      "baseline": {
+        "trace_id": "0c7eaca9f76344639664b5e85692d08e",
+        "status": "fault_contained",
+        "answer": null,
+        "source": null,
+        "e2e_ms": 1.05,
+        "error": "HTTPError: HTTP Error 503: holdout injected outage"
+      },
+      "regression": false,
+      "question": "Identify the equipment used by the person.",
+      "expected": "camera",
+      "source": "yard04.png",
+      "fault_stage": "describe_image"
+    },
+    {
+      "case_id": "B-I05",
+      "agent": "inspection",
+      "baseline": {
+        "trace_id": "8605fe18dde44ccb9f28ee8d5dc9db64",
+        "status": "fault_contained",
+        "answer": null,
+        "source": null,
+        "e2e_ms": 101.84,
+        "error": "HTTPError: HTTP Error 503: holdout injected outage"
+      },
+      "candidate": {
+        "trace_id": "d958b417fdff49cb992fa0c2da8fbf7b",
+        "status": "fault_contained",
+        "answer": null,
+        "source": null,
+        "e2e_ms": 63.07,
+        "error": "HTTPError: HTTP Error 503: holdout injected outage"
+      },
+      "regression": false,
+      "question": "Name the vehicle awaiting launch.",
+      "expected": "rocket",
+      "source": "bay17.jpg",
+      "fault_stage": "answer"
+    }
+  ],
+  "deployments": {
+    "baseline": {
+      "text": {
+        "name": "qwen-policy",
+        "checkpoint": "Qwen/Qwen2.5-0.5B-Instruct-GGUF/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "revision": "9217f5db79a29953eb74d5343926648285ec7e67"
+      },
+      "vision": {
+        "name": "smolvlm-inspection",
+        "checkpoint": "ggml-org/SmolVLM-256M-Instruct-GGUF",
+        "revision": "b9e4379657e1450d04d02eec8e345667265b0a00"
+      }
+    },
+    "candidate": {
+      "text": {
+        "name": "qwen-policy-q2",
+        "checkpoint": "Qwen/Qwen2.5-0.5B-Instruct-GGUF/qwen2.5-0.5b-instruct-q2_k.gguf",
+        "revision": "9217f5db79a29953eb74d5343926648285ec7e67"
+      },
+      "vision": {
+        "name": "smolvlm-inspection",
+        "checkpoint": "ggml-org/SmolVLM-256M-Instruct-GGUF",
+        "revision": "b9e4379657e1450d04d02eec8e345667265b0a00"
+      }
+    }
+  },
+  "decision": "reject",
+  "pair_id": "shared-text-7b80acbbf8904b7da235e98e8793600b"
+}
