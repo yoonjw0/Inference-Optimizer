@@ -38,9 +38,11 @@ const workspace = (() => {
     return groups;
   }
   function requestPanel(view, d) {
-    const run = d.trials.find(r => r.id === reportId && r.status === "complete")
+    const entry = view === "overview" && history.state?.ioTrace?.target === d.target.id ? history.state.ioTrace : null;
+    const run = d.trials.find(r => r.id === (entry?.run || reportId) && r.status === "complete")
       || d.trials.find(r => r.status === "complete");
-    return requestReview.gatewayPanel(view, d) + requestReview.panel(view, run, run?.id === reportId ? repeat : 0);
+    const round = entry?.run && entry.run === run?.id ? entry.repeat - 1 : run?.id === reportId ? repeat : 0;
+    return requestReview.gatewayPanel(view, d) + requestReview.panel(view, run, round);
   }
   function pipeline(context) {
     const d = state.detail;
