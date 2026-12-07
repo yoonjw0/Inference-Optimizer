@@ -11,7 +11,7 @@ const serviceMap = (() => {
   const action = (key, text, style="quiet") => `<button type="button" class="${style}" data-app-action="${key}">${text}</button>`;
   const sample = () => action("examples","샘플 앱 보기 →","inline");
   const apps = () => state.services || [];
-  const current = () => apps().find(s=>s.id===selectedId) || apps()[0];
+  const current = () => {const id=sessionStorage.getItem("io.demo.app");if(id){selectedId=id;sessionStorage.removeItem("io.demo.app")}return apps().find(s=>s.id===selectedId) || apps()[0];};
   function registration() {
     return `<form data-app-form="register" class="app-form">
       <label>애플리케이션 이름<textarea name="names" required rows="3" placeholder="이름을 입력하거나 기존 목록을 한 줄에 하나씩 붙여넣으세요">${esc(draft)}</textarea></label>
@@ -52,7 +52,7 @@ const serviceMap = (() => {
     const s=current();
     if(!s) return `<section class="app-start"><header>${icon("layers-3")}<h2>애플리케이션 등록</h2></header>${registration()}</section>
       <div class="app-foot">${sample()}</div>`;
-    return `<div class="app-toolbar"><strong>애플리케이션 ${apps().length}개</strong><div>${sample()} ${action("register","+ 등록","primary")}</div></div>
+    return `<div class="app-toolbar"><strong>애플리케이션 ${apps().length}개 · 합성 운영 데이터</strong><div>${sample()} ${action("register","+ 등록","primary")}</div></div>
       ${notice?`<p class="app-notice" role="status">${esc(notice)}</p>`:""}
       <div class="app-layout"><div class="app-list" aria-label="애플리케이션 목록">${apps().map(a=>
         `<button data-app-id="${esc(a.id)}" aria-pressed="${a.id===s.id}"><strong>${esc(a.name)}</strong><small>모델 ${a.bindings.length} · 시나리오 ${a.scenarios?.length || 0}</small></button>`).join("")}</div>${detail(s)}</div>`;

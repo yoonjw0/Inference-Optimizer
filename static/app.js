@@ -668,7 +668,7 @@ function render() {
     settings: () => workspace.settings(),
     overview: () =>
       state.detail
-        ? `${servingOptimization.overview(state.detail)}${workspace.dashboard(state.detail)}<div class="grid"><div>${attentionPanel()}</div><div>${inventory}</div></div>`
+        ? `${fleetDashboard.view()}${servingOptimization.overview(state.detail)}${workspace.dashboard(state.detail)}<div class="grid"><div>${attentionPanel()}</div><div>${inventory}</div></div>`
         : setup,
     fleet: () =>
       `<div class="grid inventory"><div>${inventory}</div><div>${detailPanel()}${state.detail ? telemetry() : ""}</div></div>`,
