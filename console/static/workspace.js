@@ -291,10 +291,10 @@ const workspace = (() => {
     const tile = (g, title, body, action) =>
       `<section class="panel connector"><span class="tile">${glyph(g)}</span><h2>${title}</h2><p>${body}</p>${action}</section>`;
     return `<div class="connectors">
-      ${tile("server", "추론 서버", "서빙 엔진, GPU, KV 캐시, 대기 요청을 한 대상에서 수집", '<button class="quiet" data-connect="server">서버 연결</button>')}
+      ${tile("server", "추론 서버", "서빙 엔진과 GPU의 메트릭 수집", '<button class="quiet" data-connect="server">서버 연결</button>')}
       ${tile("network", "모델 API", "OpenAI 호환 또는 Anthropic 엔드포인트의 모델 목록과 응답 상태 확인", '<button class="quiet" data-connect="api">API 연결</button>')}
       ${tile("cable", "MCP", "외부 클라이언트에서 수집값·진단·비교 계획 조회", link("mcp", "연결 정보"))}</div>
-      <section class="panel">${moduleHead("등록한 서빙 대상", link("fleet", "상세 관리"))}${list()}</section>`;
+      <section class="panel">${moduleHead("Endpoints", link("fleet", "상세 관리"))}${list()}</section>`;
   }
   function settings() {
     return `<section class="panel settings-panel"><h2>화면 설정</h2><label>시작 화면<select id="homePref">${navigation.flatMap(({label,pages}) => pages.filter(([id]) => Object.hasOwn(views,id)).map(([id,page],i) =>
