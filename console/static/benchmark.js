@@ -56,7 +56,7 @@ const modelBoard = (() => {
       ${rows.map(name=>{const m=detail.traffic.find(s=>s.model===name);return `<tr><th><span class="rank-name">${logo(name)}${esc(name)}</span></th>
         <td>${fmt(m?.requests)}</td><td>${fmt(m?.errors)}</td><td>${fmt(m?.tokens)}</td><td>${fmt(m?.last_ms," ms")}</td><td>
         <button class="quiet" data-model="${esc(name)}" data-owner="${esc(detail.target.id)}">진단</button></td></tr>`;}).join("")}</tbody></table></div>
-        <p class="sub">— 수집 전 · 선택한 대상의 게이트웨이를 경유한 요청 기준</p>` : empty("서빙 대상을 등록하거나 데모를 연결하세요.")}
+        <p class="sub">— 수집 전 · 선택한 엔드포인트의 게이트웨이를 경유한 요청 기준</p>` : empty("엔드포인트를 등록하거나 데모를 연결하세요.")}
       </section>${gateway}`;
   }
   function view(context, gateway) {
