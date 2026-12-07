@@ -27,17 +27,17 @@ const state = {
 const views = {
   overview: ["대시보드", "요청별 응답 시간과 Trace"],
   pipeline: ["최적화 파이프라인", "계획한 기법, 진행 중인 비교와 검토할 판정"],
-  activity: ["활동 기록", "선택한 서빙 대상의 비교 실행, 정책 변경과 운영 메모"],
+  activity: ["활동 기록", "선택한 엔드포인트의 비교 실행, 정책 변경과 운영 메모"],
   evidence: ["응용 품질 비교", "출장·설비 샘플의 CPU 실측과 요청별 판정 근거"],
   reports: ["성능 리포트", "동일 워크로드에서 측정한 지연·처리량과 응답 품질"],
   integrations: ["연동", "추론 서버, 모델 API와 외부 클라이언트 연결"],
   settings: ["설정", "시작 화면, 자동 갱신과 콘솔 접속 설정"],
-  health: ["Serving Health", "선택한 대상에서 수집된 자원 지표, 모델 응답과 우선 확인 항목"],
-  notes: ["Operator Notes", "선택한 서빙 대상에 남긴 운영 메모"],
+  health: ["Serving Health", "엔드포인트별 자원 사용량, 모델 응답 및 대기 요청"],
+  notes: ["Operator Notes", "선택한 엔드포인트에 남긴 운영 메모"],
   "access-settings": ["Access", "현재 탭의 운영 토큰과 서버 연결 정보"],
-  fleet: ["서빙 대상", "엔드포인트별 연결 정보와 하드웨어 구성"],
+  fleet: ["Endpoints", "엔드포인트별 연결 정보와 하드웨어 구성"],
   models: ["모델 벤치마크", "모델별 공개 평가 결과와 내 서빙 환경의 관측값"],
-  opt: ["비교 실행", "대상의 병목 진단부터 설정 비교와 결과 검토까지"],
+  opt: ["비교 실행", "엔드포인트별 병목 진단 및 설정 비교"],
   wiki: ["기술 백서", "추론 엔진의 동작 원리, 구성별 적용 절차와 검증 기록"],
   mcp: ["MCP 연결", "외부 클라이언트에서 사용할 연결 주소와 조회 도구"],
 };
@@ -47,7 +47,7 @@ const navigation = [
   {label:"Pipeline", icon:"columns-3", pages:[["pipeline","Run Board"],["opt","Configuration"]]},
   {label:"Activity", icon:"clock-3", pages:[["activity","Timeline"],["notes","Operator Notes"]]},
   {label:"Reports", icon:"file-chart-column", pages:[["reports","Performance"],["evidence","Quality Reviews"],["models","Model Benchmarks"],["wiki","Technical Library"]]},
-  {label:"Integrations", icon:"cable", pages:[["integrations","Connections"],["fleet","Targets"],["mcp","MCP"]]},
+  {label:"Integrations", icon:"cable", pages:[["integrations","Connections"],["fleet","Endpoints"],["mcp","MCP"]]},
   {label:"Settings", icon:"settings-2", pages:[["settings","Preferences"],["access-settings","Access"]]},
 ];
 function setupMenu() {
@@ -187,14 +187,14 @@ function cards() {
   const q = state.rows.filter((r) => r.latest.waiting != null);
   const metrics = [
     [
-      "등록 대상",
+      "등록 엔드포인트",
       total,
       "서버 " +
         state.rows.filter((r) => r.target.kind === "server").length +
         " · API " +
         state.rows.filter((r) => r.target.kind === "api").length,
     ],
-    ["연결된 대상", online, "모델 목록 API 기준"],
+    ["연결된 엔드포인트", online, "모델 목록 API 기준"],
     ["서빙 모델", count, "엔드포인트별 모델 수"],
     [
       "대기 요청",
@@ -263,7 +263,7 @@ function telemetry() {
   return (
     '<section class="panel">' +
     moduleHead("리소스 모니터링", "<small>" + esc(t?.name || "") + "</small>") +
-    (t ? lines : empty("대상을 선택하면 수집된 리소스를 확인할 수 있습니다.")) +
+    (t ? lines : empty("엔드포인트를 선택하면 수집된 리소스를 확인할 수 있습니다.")) +
     (s.issues?.length
       ? '<p class="micro warn">' + esc(s.issues.join(" / ")) + "</p>"
       : "") +
@@ -512,20 +512,20 @@ function workflow() {
     ).join("")}</section>
     <section class="panel preview">${moduleHead(esc(planTitle(state.recipe)), "<small>실행 계획</small>")}
       <div id="planPreview" data-recipe="${state.recipe}">계획 조회 중…</div></section></div>
-    <div class="diagnosis-strip"><span>${d ? esc(d.target.name) : "연결된 대상 없음"}${d?.target.demo ? " · 합성 데모" : ""}</span>
-    ${d ? inline("diagnose", "병목 진단 →") : inline("register", "대상 등록 →")}</div>${trialPanel()}`;
+    <div class="diagnosis-strip"><span>${d ? esc(d.target.name) : "연결된 엔드포인트 없음"}${d?.target.demo ? " · 합성 데모" : ""}</span>
+    ${d ? inline("diagnose", "병목 진단 →") : inline("register", "엔드포인트 등록 →")}</div>${trialPanel()}`;
 }
 
 function attentionPanel() {
   const items = state.rows.map(({target, latest}) => {
     const issues = latest.issues || [];
     const queue = latest.waiting;
-    const reason = latest.status !== "online" ? "모델 목록 응답 확인 필요"
-      : issues.length ? "수집 항목 확인 필요" : queue > 0 ? `대기 요청 ${fmt(queue)}건` : "";
+    const reason = latest.status !== "online" ? (latest.status ? "모델 목록 조회 실패" : "수집 전")
+      : issues.length ? `메트릭 수집 실패 ${issues.length}건` : queue > 0 ? `대기 요청 ${fmt(queue)}건` : "";
     const priority = latest.status !== "online" ? 0 : issues.length ? 1 : 2;
     return {target, reason, priority, queue};
   }).filter(item => item.reason).sort((a,b) => a.priority - b.priority || (b.queue || 0) - (a.queue || 0));
-  return `<section class="panel attention">${moduleHead("먼저 볼 대상", `<small>${items.length}개</small>`)}
+  return `<section class="panel attention">${moduleHead("오류 및 대기 요청", `<small>${items.length}개</small>`)}
     ${items.map(({target, reason}) =>
       `<button class="attention-row" data-inspect="${esc(target.id)}"><span class="stack"><strong>${esc(target.name)}</strong><small>${esc(reason)}${target.demo ? " · 합성 데모" : ""}</small></span><span>상세 →</span></button>`
     ).join("") || empty("현재 연결·수집 오류나 대기 요청이 없습니다.")}</section>`;
@@ -594,15 +594,15 @@ function render() {
     $("#demo").hidden = $("#add").hidden = true;
     return;
   }
-  const inventory = `<section class="panel">${moduleHead("서빙 대상", state.view === "overview" ? inline("fleet", "대상 관리 →") : "")}${list()}</section>`;
-  const setup = `<section class="setup"><div><h2>첫 서빙 대상을 연결하세요</h2>
+  const inventory = `<section class="panel">${moduleHead("Endpoints", state.view === "overview" ? inline("fleet", "관리 →") : "")}${list()}</section>`;
+  const setup = `<section class="setup"><div><h2>추론 서버 또는 모델 API 연결</h2>
     <p>사용 중인 추론 서버나 모델 API에서 수집을 시작하세요.</p>
-    <button class="light" data-op="register">대상 등록 →</button></div>
+    <button class="light" data-op="register">엔드포인트 등록 →</button></div>
     <div class="setup-demo"><h3>샘플 환경 둘러보기</h3><p>합성 A100 서버와 모델 2개로 병목을 진단하고,<br>CPU에서 설정 비교부터 판정서 확인까지 체험</p>
     <button class="inline" data-op="demo">데모 연결 →</button></div></section>`;
   const modelPanel = `<section class="panel">${moduleHead("서빙 모델")}${models()}</section>`;
   const context = state.rows.length
-    ? `<label class="target-picker">조회 대상<select id="targetPicker">${state.rows
+    ? `<label class="target-picker">Endpoint<select id="targetPicker">${state.rows
         .map(
           ({ target }) =>
             `<option value="${esc(target.id)}"${target.id === state.selected ? " selected" : ""}>${esc(target.name)}${target.demo ? " · 데모" : ""}</option>`,
@@ -637,7 +637,7 @@ function render() {
       <p class="sub">원격 클라이언트에서 연결하려면 접근 가능한 HTTPS 주소와 조직 인증 설정이 필요합니다.</p></section>
       <section class="panel">${moduleHead("사용 가능한 도구")}
       ${[
-        ["list_targets", "등록 대상 조회"],
+        ["list_targets", "등록 엔드포인트 조회"],
         ["inspect_target", "모델과 리소스 조회"],
         ["diagnose_target", "병목 진단"],
         ["plan_optimization", "비교 계획 조회"],
@@ -721,7 +721,7 @@ function chatRender() {
           "</div>",
       )
       .join("") ||
-    `<div class="chat-welcome"><span class="chat-mark">${workspaceIcon()}</span><h3>${state.selected?"어떤 상태를 확인할까요?":"서빙 대상을 연결하세요"}</h3>
+    `<div class="chat-welcome"><span class="chat-mark">${workspaceIcon()}</span><h3>${state.selected?"어떤 상태를 확인할까요?":"엔드포인트를 연결하세요"}</h3>
       <p>${state.selected?esc(state.detail?.target.name || "")+"의 관측값으로 병목과 비교할 설정을 확인하세요.":"추론 서버 또는 모델 API를 연결하면 이곳에서 진단을 시작할 수 있어요."}</p>
       ${state.selected?"":'<a href="#integrations" id="chatConnect">연동 열기 →</a>'}</div>`;
   $("#chips").innerHTML = state.selected
@@ -928,7 +928,7 @@ document.addEventListener("click", async (e) => {
     }
     if (
       d.op === "remove" &&
-      confirm("이 대상과 콘솔에 저장된 관측 이력·게이트웨이 정책을 삭제할까요?")
+      confirm("이 엔드포인트와 콘솔에 저장된 관측 이력·게이트웨이 정책을 삭제할까요?")
     ) {
       await api("/api/targets/" + state.selected, "DELETE");
       await sync();

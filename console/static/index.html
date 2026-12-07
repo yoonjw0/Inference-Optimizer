@@ -30,7 +30,7 @@
         </div>
         <div class="actions">
           <button id="demo" class="quiet">데모 연결</button
-          ><button id="add" class="primary"><i class="ui-icon" style="--glyph:url(/static/assets/icons/plus.svg)" aria-hidden="true"></i>대상 등록</button>
+          ><button id="add" class="primary"><i class="ui-icon" style="--glyph:url(/static/assets/icons/plus.svg)" aria-hidden="true"></i>엔드포인트 등록</button>
         </div>
       </div>
       <nav id="sectionMenu" aria-label="Section navigation" lang="en"></nav>
@@ -48,7 +48,7 @@
         <button id="closeChat" aria-label="채팅 닫기"><i class="ui-icon" style="--glyph:url(/static/assets/icons/x.svg)" aria-hidden="true"></i></button>
       </div>
       <div class="scope">
-        <label>대상<select id="chatTarget"></select></label
+        <label>Endpoint<select id="chatTarget"></select></label
         ><label>모델<select id="chatModel"></select></label>
       </div>
       <div id="thread" aria-live="polite"></div>
@@ -66,11 +66,11 @@
     <dialog id="register">
       <form id="regform">
         <div class="dialogtitle">
-          <h2>대상 등록</h2>
+          <h2>엔드포인트 등록</h2>
           <button type="button" data-close aria-label="닫기"><i class="ui-icon" style="--glyph:url(/static/assets/icons/x.svg)" aria-hidden="true"></i></button>
         </div>
         <label
-          >대상 유형<select name="kind">
+          >연결 유형<select name="kind">
             <option value="server">추론 서버</option>
             <option value="api">모델 API</option>
           </select></label
