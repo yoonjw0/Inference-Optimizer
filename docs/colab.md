@@ -42,5 +42,5 @@ python3 tools/colab/colab_trial.py A100 --allocate --minutes "$MINUTES" --cu-hou
 ~~~
 
 - **종료 확인** — 연결이 끊기거나 종료 여부가 불명확하면 `colab sessions`에서 이 실행의 세션을 찾고 `colab stop -s 세션명`으로 종료하세요. 로컬 기록은 출력 폴더의 `session.txt`입니다.
-- **결과 비교** — 위 `investigate` 명령에서 `runs/mock`을 `runs/live`로 바꿉니다. 각 회차의 `trial_pair_id`와 `workload_sha256`이 양쪽에서 일치하는지 확인하세요.
+- **결과 비교** — 위 `investigate` 명령에서 `runs/mock`을 `runs/live`로 바꿉니다. 비교 명령은 회차별 장비·실행 방식·워크로드를 대조합니다. 일부 회차의 기록이 누락되거나 비교 ID가 다르면 판정을 중단합니다. 판정서에서 비교 ID와 워크로드 SHA-256을 확인하세요.
 - **비용 해석** — `cu_per_valid`는 측정창의 추정 CU를 창 안에서 성공한 요청 수로 나눈 값입니다. 다운로드·설치를 포함한 세션 전체의 사용량은 계정 사용 내역에서 확인하세요.
