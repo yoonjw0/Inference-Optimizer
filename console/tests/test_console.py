@@ -36,10 +36,11 @@ class ConsoleTest(unittest.TestCase):
         self.addCleanup(env.stop)
         self.seen = []
         self.fail = False
+        self.failed_paths = set()
 
         def upstream(req):
             self.seen.append(req)
-            if self.fail:
+            if self.fail or req.url.path in self.failed_paths:
                 return httpx.Response(503)
             if req.url.host == "operator.test":
                 return httpx.Response(
@@ -108,11 +109,40 @@ class ConsoleTest(unittest.TestCase):
         self.assertIsNone(latest.get("gpu_util"))
         self.assertEqual(len(Registry(self.tmp.name).detail(key)["history"]), 2)
 
+    def test_catalog_gpu_and_gateway_have_independent_evidence(self):
+        self.failed_paths.add("/dcgm")
+        d = self.register("server", gpu="https://example.test/dcgm")
+        key = d["target"]["id"]
+        self.assertEqual(d["latest"]["observations"], {"catalog": "observed", "gpu": "failed"})
+        self.assertFalse(d["traffic"])
+        self.failed_paths = {"/v1/chat/completions"}
+        response = self.client.post(
+            f"/v1/{key}/chat/completions",
+            headers={"Authorization": "Bearer test-gateway"},
+            json={"model": MODELS[0], "messages": []},
+        )
+        self.assertEqual(response.status_code, 503)
+        self.failed_paths = {"/v1/models"}
+        detail = self.client.post(f"/api/targets/{key}/refresh").json()
+        self.assertEqual(detail["latest"]["observations"], {"catalog": "failed", "gpu": "observed"})
+        self.assertEqual(detail["traffic"][0]["errors"], 1)
+
+    def test_gpu_samples_can_arrive_through_a_shared_exporter(self):
+        self.failed_paths.add("/broken-gpu")
+        detail = self.register(
+            "server", node="https://example.test/dcgm", gpu="https://example.test/broken-gpu"
+        )
+        latest = detail["latest"]
+        self.assertTrue(latest["gpus"])
+        self.assertEqual(latest["observations"]["gpu"], "observed")
+        self.assertIn("gpu · 수집 불가", latest["issues"])
+
     def test_anthropic_only_reads_catalog(self):
         d = self.register(provider="anthropic")
         self.assertEqual(len(self.seen), 1)
         self.assertEqual(self.seen[0].headers["x-api-key"], "example-test-secret")
         self.assertNotIn("gpus", d["latest"])
+        self.assertEqual(d["latest"]["observations"]["gpu"], "not_exposed")
         self.assertNotIn("credential", d["target"])
 
     def test_token_scope_origin_and_credential_binding(self):

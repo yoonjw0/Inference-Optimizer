@@ -120,6 +120,11 @@ async def collect(client, target, previous):
     base = target["base"]
     root = base.removesuffix("/v1")
     data = dict(at=time(), status="offline", models=[], issues=[])
+    observations = {
+        "catalog": "failed",
+        "gpu": "not_exposed" if target["kind"] == "api" else "not_configured",
+    }
+    data["observations"] = observations
     try:
         headers = credentials(target)
         start = monotonic()
@@ -141,6 +146,7 @@ async def collect(client, target, previous):
             isinstance(m, dict) and isinstance(m.get("id"), str) for m in models
         ):
             raise ValueError("모델 ID 형식 오류")
+        observations["catalog"] = "observed"
         data.update(
             status="online",
             latency=round((monotonic() - start) * 1000, 1),
@@ -177,11 +183,18 @@ async def collect(client, target, previous):
                     for prefix, label in [("vllm:", "vLLM"), ("sglang:", "SGLang")]:
                         if any(n.startswith(prefix) for n in names):
                             data["framework"] = label
-                data.update(resources(rows))
+                values = resources(rows)
+                if key == "gpu":
+                    observations["gpu"] = "no_samples"
+                data.update(values)
         except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
+            if key == "gpu":
+                observations["gpu"] = "failed"
             data["issues"].append(key + " · 수집 불가")
 
     await asyncio.gather(*(probe(k, u) for k, u in urls.items()))
+    if data.get("gpus"):
+        observations["gpu"] = "observed"
     if "framework" not in data and "vllm" in owner:
         data["framework"] = "vLLM"
     if "framework" not in data and not owner.intersection({"vllm", "sglang"}):
