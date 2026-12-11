@@ -46,8 +46,9 @@ const navigation = [
   {label:"Dashboard", icon:"panels-top-left", pages:[["overview","Overview"],["health","Serving Health"],["services","Service Map"]]},
   {label:"Pipeline", icon:"columns-3", pages:[["pipeline","Run Board"],["opt","Configuration"]]},
   {label:"Activity", icon:"clock-3", pages:[["activity","Timeline"],["notes","Operator Notes"]]},
-  {label:"Reports", icon:"file-chart-column", pages:[["reports","Performance"],["evidence","Quality Reviews"],["models","Model Benchmarks"],["wiki","Technical Library"]]},
+  {label:"Reports", icon:"file-chart-column", pages:[["reports","Performance"],["evidence","Quality Reviews"]]},
   {label:"Integrations", icon:"cable", pages:[["integrations","Connections"],["fleet","Endpoints"],["mcp","MCP"]]},
+  {label:"Library", icon:"book-open", pages:[["wiki","Technical Library"],["models","Model Benchmarks"]]},
   {label:"Settings", icon:"settings-2", pages:[["settings","Preferences"],["access-settings","Access"]]},
 ];
 function setupMenu() {
