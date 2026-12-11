@@ -16,7 +16,7 @@ const modelBoard = (() => {
     [/claude|anthropic/i,"Claude","claude-color"], [/gemini/i,"Gemini","gemini"],
     [/gemma/i,"Gemma","gemma"], [/llama/i,"Llama","meta-color"],
     [/mistral|mixtral/i,"Mistral","mistral-color"], [/exaone/i,"EXAONE","lg-color"],
-    [/grok/i,"Grok","grok"], [/gpt|(?:^|\/)o[1-9](?:-|$)/i,"OpenAI","openai"],
+    [/grok/i,"Grok","grok"], [/gpt|text-embedding|(?:^|\/)o[1-9](?:-|$)/i,"OpenAI","openai"],
   ];
   let metric = 0, first = 0, second = 2, tab = "public";
   function logo(name) {
