@@ -26,7 +26,7 @@ const serviceMap = (() => {
     const r=targetFor(b.target);
     const peers=apps().filter(x=>x.id!==s.id && x.bindings.some(link=>depKey(link)===depKey(b)));
     const available=r?.latest?.status==="online" && r.latest.models?.includes(b.model);
-    return `<div class="service-binding"><div><strong>${esc(b.model)}</strong><small>${esc(r?.target.name)}${r?.target.demo?" · 합성 데모":""}</small>
+    return `<div class="service-binding"><div><strong class="brand-model-row">${modelBoard.logo(b.model)}<span>${esc(b.model)}</span></strong><small>${esc(r?.target.name)}${r?.target.demo?" · 합성 데모":""}</small>
       ${peers.length?`<small>이 모델을 함께 호출 · ${peers.map(x=>esc(x.name)).join(", ")}</small>`:""}</div>
       ${available?`<button class="quiet" data-app-diagnose="${esc(depKey(b))}">서빙 진단</button>`:"<small>모델 목록 미확인</small>"}</div>`;
   }

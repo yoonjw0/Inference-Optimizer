@@ -16,7 +16,7 @@ const modelBoard = (() => {
     [/claude|anthropic/i,"Claude","claude-color"], [/gemini/i,"Gemini","gemini"],
     [/gemma/i,"Gemma","gemma"], [/llama/i,"Llama","meta-color"],
     [/mistral|mixtral/i,"Mistral","mistral-color"], [/exaone/i,"EXAONE","lg-color"],
-    [/grok/i,"Grok","grok"], [/gpt|(?:^|\/)o[1-9](?:-|$)/i,"OpenAI","openai"],
+    [/grok/i,"Grok","grok"], [/gpt|text-embedding|(?:^|\/)o[1-9](?:-|$)/i,"OpenAI","openai"],
   ];
   let metric = 0, first = 0, second = 2, tab = "evidence", expanded = false;
   const descriptions = ["수학 경시 문제", "수학 문제 풀이", "대학원 수준 과학 문항", "코드 생성"];

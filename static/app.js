@@ -57,7 +57,8 @@ const navigation = [
   {label:"Optimization", icon:"layers-3", pages:[["optimization","Recommendations"]]},
   {label:"Comparisons", icon:"chart-no-axes-column-increasing", pages:[["opt","Compare"],["activity","History"]]},
   {label:"Reports", icon:"file-chart-column", pages:[["reports","Optimization Report"],["embedding-report","Embedding Report"],["llm-report","LLM Report"]]},
-  {label:"Settings", icon:"settings-2", pages:[["settings","Preferences"],["wiki","Technical Library"],["mcp","MCP"],["notes","Operator Notes"],["access-settings","Access"]]},
+  {label:"Library", icon:"book-open", pages:[["wiki","Technical Library"],["models","Model Benchmarks"]]},
+  {label:"Settings", icon:"settings-2", pages:[["settings","Preferences"],["mcp","MCP"],["notes","Operator Notes"],["access-settings","Access"]]},
 ];
 if (!operatorMode) {
   delete views["access-settings"];
