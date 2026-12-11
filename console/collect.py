@@ -116,10 +116,28 @@ def resources(rows):
     return result
 
 
+CATALOG_GRACE_SECONDS = 120
+
+
+def cached_catalog(sample, now):
+    if sample.get("status") == "online":
+        catalog = {"models": sample["models"], "at": sample["at"]}
+    else:
+        catalog = sample.get("last_catalog")
+    if catalog and 0 <= now - catalog["at"] < CATALOG_GRACE_SECONDS:
+        return catalog
+    return None
+
+
 async def collect(client, target, previous):
     base = target["base"]
     root = base.removesuffix("/v1")
     data = dict(at=time(), status="offline", models=[], issues=[])
+    observations = {
+        "catalog": "failed",
+        "gpu": "not_exposed" if target["kind"] == "api" else "not_configured",
+    }
+    data["observations"] = observations
     try:
         headers = credentials(target)
         start = monotonic()
@@ -141,6 +159,7 @@ async def collect(client, target, previous):
             isinstance(m, dict) and isinstance(m.get("id"), str) for m in models
         ):
             raise ValueError("모델 ID 형식 오류")
+        observations["catalog"] = "observed"
         data.update(
             status="online",
             latency=round((monotonic() - start) * 1000, 1),
@@ -154,6 +173,14 @@ async def collect(client, target, previous):
             else type(e).__name__
         )
         data["issues"].append("models · " + msg)
+        transient = isinstance(e, (httpx.TimeoutException, httpx.NetworkError)) or (
+            isinstance(e, httpx.HTTPStatusError)
+            and (e.response.status_code in (408, 429) or e.response.is_server_error)
+        )
+        if transient and target["provider"] == "openai":
+            catalog = cached_catalog(previous, data["at"])
+            if catalog:
+                data["last_catalog"] = catalog
         headers = {}
     if target["kind"] == "api":
         return data
@@ -177,11 +204,18 @@ async def collect(client, target, previous):
                     for prefix, label in [("vllm:", "vLLM"), ("sglang:", "SGLang")]:
                         if any(n.startswith(prefix) for n in names):
                             data["framework"] = label
-                data.update(resources(rows))
+                values = resources(rows)
+                if key == "gpu":
+                    observations["gpu"] = "no_samples"
+                data.update(values)
         except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
+            if key == "gpu":
+                observations["gpu"] = "failed"
             data["issues"].append(key + " · 수집 불가")
 
     await asyncio.gather(*(probe(k, u) for k, u in urls.items()))
+    if data.get("gpus"):
+        observations["gpu"] = "observed"
     if "framework" not in data and "vllm" in owner:
         data["framework"] = "vLLM"
     if "framework" not in data and not owner.intersection({"vllm", "sglang"}):
