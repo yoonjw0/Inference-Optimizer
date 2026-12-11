@@ -5,8 +5,8 @@ const studyWiki = (() => {
 
   function index(root) {
     root.innerHTML = `<div class="wiki-tools">
-      <label class="wiki-search"><i class="ui-icon" style="--glyph:url(./static/assets/icons/search.svg)" aria-hidden="true"></i><input type="search" placeholder="주제, 기법, 본문 검색" aria-label="백서 검색"></label>
-      <button class="primary" type="button" data-publish><i class="ui-icon" style="--glyph:url(./static/assets/icons/plus.svg)" aria-hidden="true"></i>문서 등록</button></div>
+      <label class="wiki-search"><i class="ui-icon" data-icon="search" aria-hidden="true"></i><input type="search" placeholder="주제, 기법, 본문 검색" aria-label="백서 검색"></label>
+      <button class="primary" type="button" data-publish><i class="ui-icon" data-icon="plus" aria-hidden="true"></i>문서 등록</button></div>
       <div class="wiki-categories" aria-label="문서 분류"></div>
       <div class="wiki-index"><div class="wiki-results" aria-live="polite"></div>
       <aside class="wiki-path"><h2>프리픽스 캐시 적용 순서</h2>
@@ -33,7 +33,7 @@ const studyWiki = (() => {
         results.innerHTML = `<div class="wiki-count">문서 ${entries.length}편</div>` +
           entries.map(x => `<a class="wiki-entry" href="#wiki/${encodeURIComponent(x.id)}">
           <span class="wiki-type">${categories[x.category]}</span><span><strong>${esc(x.title)}</strong>
-          <small>${esc(x.summary)}</small></span><i class="ui-icon" style="--glyph:url(./static/assets/icons/chevron-right.svg)" aria-hidden="true"></i></a>`).join("") +
+          <small>${esc(x.summary)}</small></span><i class="ui-icon" data-icon="chevron-right" aria-hidden="true"></i></a>`).join("") +
           (entries.length ? "" : '<p class="empty">검색 조건에 맞는 문서가 없습니다.</p>');
       } catch (e) { if (root.isConnected && ticket === request) results.textContent = e.message; }
     }

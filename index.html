@@ -4,39 +4,39 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Inference-Optimizer · 서빙 관제</title>
-    <link rel="stylesheet" href="./static/app.css" />
-    <link rel="stylesheet" href="./static/wiki.css" />
-    <script src="./static/benchmark-chart.js?v=bench-review-3" defer></script>
-    <script src="./static/benchmark-evidence.js?v=bench-review-2" defer></script>
-    <script src="./static/benchmark.js?v=bench-review-2" defer></script>
-    <script src="./static/wiki.js" defer></script>
-    <link rel="stylesheet" href="./static/workspace.css" />
-    <link rel="stylesheet" href="./static/benchmark-evidence.css?v=bench-review-2" />
-    <script src="./static/request-review.js?v=serving-optimization-1" defer></script>
-    <script src="./static/workspace.js?v=optimization-report-1" defer></script>
-    <script src="./static/service-examples.js" defer></script>
-    <script src="./static/services.js?v=fleet-1" defer></script>
-    <link rel="stylesheet" href="./static/serving-optimization.css?v=2" />
-    <script src="./static/serving-optimization.js?v=3" defer></script>
-    <link rel="stylesheet" href="./static/optimization-report.css?v=1" />
-    <script src="./static/optimization-report.js?v=1" defer></script>
-    <script src="./static/embedding-report.js?v=1" defer></script>
-    <script src="./static/llm-report.js?v=2" defer></script>
-    <link rel="stylesheet" href="./static/study-report.css?v=1" />
-    <script src="./static/study-report.js?v=1" defer></script>
-    <script src="./static/snapshot.js?v=resource-history-1" defer></script>
-    <link rel="stylesheet" href="./static/fleet-dashboard.css?v=2" />
-    <script src="./static/fleet-dashboard.js?v=2" defer></script>
-    <link rel="stylesheet" href="./static/resource-history.css?v=1" />
-    <script src="./static/resource-history.js?v=1" defer></script>
-    <script src="./static/app.js?v=resource-history-1" defer></script>
+    <link rel="stylesheet" href="./static/app.css?v=20261211-icons" />
+    <link rel="stylesheet" href="./static/wiki.css?v=20261211-icons" />
+    <script src="./static/benchmark-chart.js?v=20261211-icons" defer></script>
+    <script src="./static/benchmark-evidence.js?v=20261211-icons" defer></script>
+    <script src="./static/benchmark.js?v=20261211-icons" defer></script>
+    <script src="./static/wiki.js?v=20261211-icons" defer></script>
+    <link rel="stylesheet" href="./static/workspace.css?v=20261211-icons" />
+    <link rel="stylesheet" href="./static/benchmark-evidence.css?v=20261211-icons" />
+    <script src="./static/request-review.js?v=20261211-icons" defer></script>
+    <script src="./static/workspace.js?v=20261211-icons" defer></script>
+    <script src="./static/service-examples.js?v=20261211-icons" defer></script>
+    <script src="./static/services.js?v=20261211-icons" defer></script>
+    <link rel="stylesheet" href="./static/serving-optimization.css?v=20261211-icons" />
+    <script src="./static/serving-optimization.js?v=20261211-icons" defer></script>
+    <link rel="stylesheet" href="./static/optimization-report.css?v=20261211-icons" />
+    <script src="./static/optimization-report.js?v=20261211-icons" defer></script>
+    <script src="./static/embedding-report.js?v=20261211-icons" defer></script>
+    <script src="./static/llm-report.js?v=20261211-icons" defer></script>
+    <link rel="stylesheet" href="./static/study-report.css?v=20261211-icons" />
+    <script src="./static/study-report.js?v=20261211-icons" defer></script>
+    <script src="./static/snapshot.js?v=20261211-icons" defer></script>
+    <link rel="stylesheet" href="./static/fleet-dashboard.css?v=20261211-icons" />
+    <script src="./static/fleet-dashboard.js?v=20261211-icons" defer></script>
+    <link rel="stylesheet" href="./static/resource-history.css?v=20261211-icons" />
+    <script src="./static/resource-history.js?v=20261211-icons" defer></script>
+    <script src="./static/app.js?v=20261211-icons" defer></script>
   </head>
   <body><div style="position:fixed;bottom:8px;right:8px;z-index:20;background:#f1f5f9;color:#334155;padding:5px 8px;border-radius:4px;font:11px system-ui;pointer-events:none">Presentation snapshot · Read only</div>
     <a class="skip-console" href="#body">본문으로 건너뛰기</a>
-    <header class="mobile-bar"><a href="#overview">Inference-Optimizer</a><button id="menuToggle" aria-label="메뉴 열기" aria-controls="sidebar" aria-expanded="false"><i class="ui-icon" style="--glyph:url(./static/assets/icons/menu.svg)" aria-hidden="true"></i></button></header>
+    <header class="mobile-bar"><a href="#overview">Inference-Optimizer</a><button id="menuToggle" aria-label="메뉴 열기" aria-controls="sidebar" aria-expanded="false"><i class="ui-icon" data-icon="menu" aria-hidden="true"></i></button></header>
     <button id="menuBackdrop" aria-label="메뉴 닫기" hidden></button>
     <aside id="sidebar">
-      <a class="wordmark" href="#overview"><span class="brand-icon"><i class="ui-icon" style="--glyph:url(./static/assets/icons/activity.svg)" aria-hidden="true"></i></span><span>Inference-Optimizer</span></a>
+      <a class="wordmark" href="#overview"><span class="brand-icon"><i class="ui-icon" data-icon="activity" aria-hidden="true"></i></span><span>Inference-Optimizer</span></a>
       <nav id="mainMenu" aria-label="Main menu" lang="en"></nav>
     </aside>
     <main class="wrap">
@@ -47,7 +47,7 @@
         </div>
         <div class="actions">
           <button id="demo" class="quiet">데모 연결</button
-          ><button id="add" class="primary"><i class="ui-icon" style="--glyph:url(./static/assets/icons/plus.svg)" aria-hidden="true"></i>엔드포인트 등록</button>
+          ><button id="add" class="primary"><i class="ui-icon" data-icon="plus" aria-hidden="true"></i>엔드포인트 등록</button>
         </div>
       </div>
       <nav id="sectionMenu" aria-label="Section navigation" lang="en"></nav>
@@ -55,14 +55,14 @@
       <section id="body" tabindex="-1" aria-label="콘솔 작업 영역"></section>
       <footer><span>Inference-Optimizer</span><span id="clock"></span></footer>
     </main>
-    <button id="launcher" aria-label="진단 채팅 열기" title="진단 채팅" aria-expanded="false" aria-controls="chat"><i class="ui-icon" style="--glyph:url(./static/assets/icons/messages-square.svg)" aria-hidden="true"></i></button>
+    <button id="launcher" aria-label="진단 채팅 열기" title="진단 채팅" aria-expanded="false" aria-controls="chat"><i class="ui-icon" data-icon="messages-square" aria-hidden="true"></i></button>
     <aside id="chat" hidden role="dialog" aria-label="진단 대화">
       <div class="chathead">
         <div class="assistant-id">
           <i class="mark"></i>
           <div><strong>진단 어시스턴트</strong><small id="chatMode">서빙 진단</small></div>
         </div>
-        <button id="closeChat" aria-label="채팅 닫기"><i class="ui-icon" style="--glyph:url(./static/assets/icons/x.svg)" aria-hidden="true"></i></button>
+        <button id="closeChat" aria-label="채팅 닫기"><i class="ui-icon" data-icon="x" aria-hidden="true"></i></button>
       </div>
       <div class="scope">
         <label>Endpoint<select id="chatTarget"></select></label
@@ -77,14 +77,14 @@
           placeholder="선택한 모델에 대해 질문하세요"
           maxlength="4000"
           required
-        /><button aria-label="전송"><i class="ui-icon" style="--glyph:url(./static/assets/icons/arrow-up.svg)" aria-hidden="true"></i></button>
+        /><button aria-label="전송"><i class="ui-icon" data-icon="arrow-up" aria-hidden="true"></i></button>
       </form>
     </aside>
     <dialog id="register">
       <form id="regform">
         <div class="dialogtitle">
           <h2>엔드포인트 등록</h2>
-          <button type="button" data-close aria-label="닫기"><i class="ui-icon" style="--glyph:url(./static/assets/icons/x.svg)" aria-hidden="true"></i></button>
+          <button type="button" data-close aria-label="닫기"><i class="ui-icon" data-icon="x" aria-hidden="true"></i></button>
         </div>
         <label
           >연결 유형<select name="kind">
@@ -147,7 +147,7 @@
       <form id="authform">
         <div class="dialogtitle">
           <h2>접속 설정</h2>
-          <button type="button" data-close aria-label="닫기"><i class="ui-icon" style="--glyph:url(./static/assets/icons/x.svg)" aria-hidden="true"></i></button>
+          <button type="button" data-close aria-label="닫기"><i class="ui-icon" data-icon="x" aria-hidden="true"></i></button>
         </div>
         <label
           >운영 토큰<input type="password" id="authvalue" autocomplete="off"
@@ -159,7 +159,7 @@
     <dialog id="info">
       <div class="dialogtitle">
         <h2 id="infoTitle"></h2>
-        <button data-close aria-label="닫기"><i class="ui-icon" style="--glyph:url(./static/assets/icons/x.svg)" aria-hidden="true"></i></button>
+        <button data-close aria-label="닫기"><i class="ui-icon" data-icon="x" aria-hidden="true"></i></button>
       </div>
       <div id="infoBody"></div>
     </dialog>

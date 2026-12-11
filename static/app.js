@@ -65,7 +65,7 @@ if (!operatorMode) {
 }
 function setupMenu() {
   $("#mainMenu").innerHTML = navigation.map(({label,icon,pages}) =>
-    `<a href="#${pages[0][0]}" data-nav="${pages[0][0]}"><i class="ui-icon" style="--glyph:url(./static/assets/icons/${icon}.svg)" aria-hidden="true"></i>${label}</a>`
+    `<a href="#${pages[0][0]}" data-nav="${pages[0][0]}"><i class="ui-icon" data-icon="${icon}" aria-hidden="true"></i>${label}</a>`
   ).join("");
 }
 function sectionMenu(view) {
@@ -192,7 +192,7 @@ function list() {
         '" data-target="' +
         esc(t.id) +
         '"><span class="cluster"><i class="tile">' +
-        (t.kind === "api" ? '<i class="ui-icon" style="--glyph:url(./static/assets/icons/network.svg)" aria-hidden="true"></i>' : '<i class="ui-icon" style="--glyph:url(./static/assets/icons/server.svg)" aria-hidden="true"></i>') +
+        (t.kind === "api" ? '<i class="ui-icon" data-icon="network" aria-hidden="true"></i>' : '<i class="ui-icon" data-icon="server" aria-hidden="true"></i>') +
         "</i><span><b>" +
         esc(t.name) +
         "</b><small>" +
@@ -548,7 +548,7 @@ function workflow() {
     ${moduleHead("Benchmark 선택", '<a class="action-link" href="#pipeline">실행 기록 →</a>')}
     <label>전체 기법<select id="configRecipe">${state.recipes.map(r=>`<option value="${esc(r.id)}" ${r.id===state.recipe?"selected":""}>${esc(planTitle(r.id))}</option>`).join("")}</select></label>
     ${plans.map(([key, title, purpose]) =>
-      `<button class="plan-choice" data-recipe="${key}" aria-pressed="${key === state.recipe}"><span class="stack"><strong>${title}</strong><small>${purpose}</small></span><i class="ui-icon" style="--glyph:url(./static/assets/icons/arrow-up-right.svg)" aria-hidden="true"></i></button>`
+      `<button class="plan-choice" data-recipe="${key}" aria-pressed="${key === state.recipe}"><span class="stack"><strong>${title}</strong><small>${purpose}</small></span><i class="ui-icon" data-icon="arrow-up-right" aria-hidden="true"></i></button>`
     ).join("")}</section>
     <section class="panel preview">${moduleHead(esc(planTitle(state.recipe)), "<small>실행 계획</small>")}
       <div id="planPreview" data-recipe="${state.recipe}">계획 조회 중…</div></section></div>
@@ -777,7 +777,7 @@ function chatRender() {
   $("#question").disabled = !state.selected;
   if (nearEnd || state.busy.has(key)) thread.scrollTop = thread.scrollHeight;
 }
-const workspaceIcon = () => '<i class="ui-icon" style="--glyph:url(./static/assets/icons/messages-square.svg)" aria-hidden="true"></i>';
+const workspaceIcon = () => '<i class="ui-icon" data-icon="messages-square" aria-hidden="true"></i>';
 function closeChat() {
   $("#chat").hidden = true;
   $("#launcher").setAttribute("aria-expanded", "false");

@@ -7,7 +7,7 @@ const serviceMap = (() => {
   let examples = false, selectedId = "", draft = "", notice = "";
   const targetFor = id => state.rows.find(r => r.target.id === id);
   const depKey = b => JSON.stringify([b.target, b.model]);
-  const icon = name => `<i aria-hidden="true" class="ui-icon" style="--glyph:url(./static/assets/icons/${name}.svg)"></i>`;
+  const icon = name => `<i aria-hidden="true" class="ui-icon" data-icon="${name}"></i>`;
   const action = (key, text, style="quiet") => `<button type="button" class="${style}" data-app-action="${key}">${text}</button>`;
   const sample = () => action("examples","샘플 앱 보기 →","inline");
   const apps = () => state.services || [];

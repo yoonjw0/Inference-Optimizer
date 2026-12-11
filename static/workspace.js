@@ -5,7 +5,7 @@ const workspace = (() => {
     repeat = 0;
   const pref = (key) => localStorage.getItem("io.ui." + key);
   const glyph = (name) =>
-    `<i class="ui-icon" style="--glyph:url(./static/assets/icons/${name}.svg)" aria-hidden="true"></i>`;
+    `<i class="ui-icon" data-icon="${name}" aria-hidden="true"></i>`;
   const link = (view, label) =>
     `<a class="action-link" href="#${view}">${label} →</a>`;
   const stamp = (t) =>
