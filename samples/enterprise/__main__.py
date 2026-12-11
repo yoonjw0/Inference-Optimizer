@@ -177,7 +177,7 @@ def execute(config, index, case, cache, caption_prompt=SPATIAL, *, opener=urlope
             facts = [f"[{path.name}] Visual observation: {caption}", *facts]
         prompt = (
             "Answer the question using only the supplied evidence. Copy the source filename exactly. "
-            "Return only a JSON object with two string fields, answer and source. If evidence is missing answer UNKNOWN.\n"
+            "Return only a JSON object with two string fields, answer and source. If the supplied evidence does not support the answer, return answer UNKNOWN and source an empty string. Never cite a file for an UNKNOWN answer.\n"
             + (config["agents"][agent].get("instruction", "") + "\n").lstrip("\n")
             + "\n".join(facts)
             + "\nQuestion: "
